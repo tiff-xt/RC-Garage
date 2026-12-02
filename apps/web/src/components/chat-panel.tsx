@@ -1,7 +1,7 @@
 "use client";
 
 import { brand } from "@rc-garage/core";
-import { Button, cn } from "@rc-garage/ui";
+import { Button, buttonStyles, cn } from "@rc-garage/ui";
 import {
   IconArrowLeft,
   IconCircleCheck,
@@ -23,13 +23,16 @@ import {
   deleteThread,
   listMessages,
   listThreads,
+  ownKeyWouldHelp,
   sendMessage,
   setProposalStatus,
   type ChatMessage,
   type ChatThread,
 } from "@/lib/chat";
 import { describeProposal, type ChatProposal } from "@/lib/chat-types";
+import { aiProviders } from "@/lib/ai-providers";
 import { formatDate } from "@/lib/dates";
+import { useOwnKey } from "@/lib/own-key";
 import { garageService, useGarage } from "@/lib/use-garage";
 
 export interface ChatPanelProps {
@@ -189,6 +192,12 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
   const [sending, setSending] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
+  /** Shown under a problem that a trip to Settings can sort out. */
+  const [keyLink, setKeyLink] = useState<string | null>(null);
+  const ownKey = useOwnKey();
+  const provider = ownKey
+    ? aiProviders[ownKey.provider].label
+    : brand.legal.aiProvider;
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
   const inputId = useId();
   const scroller = useRef<HTMLDivElement>(null);
@@ -281,12 +290,20 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
     setSending(text);
     setDraft("");
     setProblem(null);
+    setKeyLink(null);
     const result = await sendMessage({
       message: text,
       ...(threadId ? { threadId } : vehicleId ? { vehicleId } : {}),
     });
     if (!result.ok) {
       setProblem(chatErrorMessage(result.error, result.limit));
+      setKeyLink(
+        ownKeyWouldHelp(result.error)
+          ? "Keep going with your own AI key"
+          : result.error.startsWith("own_key")
+            ? "Open your AI key settings"
+            : null,
+      );
       setDraft(text);
       setSending(null);
       return;
@@ -509,6 +526,17 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
       <p role="status" className={problem ? "text-danger-text" : "sr-only"}>
         {problem}
       </p>
+      {problem && keyLink ? (
+        <Link
+          href="/settings#ai-key"
+          className={buttonStyles({
+            variant: "secondary",
+            className: "self-start",
+          })}
+        >
+          {keyLink}
+        </Link>
+      ) : null}
 
       <form onSubmit={handleSubmit} className="flex items-end gap-2">
         <label htmlFor={inputId} className="sr-only">
@@ -539,8 +567,8 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
         {remaining !== null && remaining <= 5
           ? `${String(remaining)} ${remaining === 1 ? "message" : "messages"} left today. `
           : ""}
-        Your message and garage details go to {brand.legal.aiProvider} to write
-        the answer.{" "}
+        {ownKey ? `Using your own ${provider} key. ` : ""}
+        Your message and garage details go to {provider} to write the answer.{" "}
         <Link href="/privacy" className="text-secondary underline">
           Privacy
         </Link>

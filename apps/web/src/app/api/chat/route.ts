@@ -1,4 +1,3 @@
-import { createGroq } from "@ai-sdk/groq";
 import { RemoteGarageRepository } from "@rc-garage/db";
 import { createSupabaseBackend } from "@rc-garage/db/supabase";
 import { createClient } from "@supabase/supabase-js";
@@ -11,6 +10,7 @@ import {
 } from "ai";
 import { z } from "zod";
 import { buildSystemPrompt, buildTools } from "@/lib/assistant";
+import { ownModel, sharedModel } from "@/lib/assistant-model";
 import {
   chatRequestSchema,
   DEFAULT_DAILY_LIMIT,
@@ -32,7 +32,6 @@ import { env, features } from "@/lib/env";
 /** A reply with a tool call or two can take a while on a busy free tier. */
 export const maxDuration = 60;
 
-const DEFAULT_MODEL = "openai/gpt-oss-120b";
 /** How many earlier messages are sent to the model for context. */
 const HISTORY_LIMIT = 20;
 
@@ -59,7 +58,8 @@ function fail(error: ChatErrorCode, status: number, limit?: number): Response {
 export async function POST(request: Request): Promise<Response> {
   const url = env.NEXT_PUBLIC_SUPABASE_URL;
   const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!features.assistant || !url || !key || !env.GROQ_API_KEY) {
+  const sharedKey = env.GROQ_API_KEY;
+  if (!features.assistant || !url || !key || !sharedKey) {
     return fail("not_configured", 503);
   }
 
@@ -81,8 +81,10 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success) return fail("invalid", 400);
   const input = parsed.data;
 
-  // Daily limit. The count only covers this person's messages, because the
-  // access rules hide everyone else's.
+  // Daily limit on the site's shared key. The count only covers this
+  // person's messages, because the access rules hide everyone else's.
+  // Someone using their own key is on their own quota, so it does not apply.
+  const own = input.ownKey;
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);
   const usage = await supabase
@@ -92,7 +94,9 @@ export async function POST(request: Request): Promise<Response> {
     .gte("created_at", startOfDay.toISOString());
   if (usage.error) return fail("failed", 500);
   const usedToday = usage.count ?? 0;
-  if (usedToday >= dailyLimit) return fail("daily_limit", 429, dailyLimit);
+  if (!own && usedToday >= dailyLimit) {
+    return fail("daily_limit", 429, dailyLimit);
+  }
 
   // Find the conversation, or start one.
   let threadId = input.threadId;
@@ -166,12 +170,8 @@ export async function POST(request: Request): Promise<Response> {
   const proposals: ChatProposal[] = [];
   let text: string;
   try {
-    const groq = createGroq({
-      apiKey: env.GROQ_API_KEY,
-      ...(env.GROQ_BASE_URL ? { baseURL: env.GROQ_BASE_URL } : {}),
-    });
     const result = await generateText({
-      model: groq(env.GROQ_MODEL ?? DEFAULT_MODEL),
+      model: own ? ownModel(own) : sharedModel(sharedKey),
       instructions: buildSystemPrompt(
         garage,
         focus,
@@ -186,11 +186,19 @@ export async function POST(request: Request): Promise<Response> {
     });
     text = result.text.trim();
   } catch (error) {
-    // The free tier is one shared quota. When it runs out, say so plainly.
     const cause = RetryError.isInstance(error) ? error.lastError : error;
-    const busy = APICallError.isInstance(cause) && cause.statusCode === 429;
+    const status = APICallError.isInstance(cause) ? cause.statusCode : null;
     await undo();
-    return fail(busy ? "busy" : "failed", busy ? 503 : 502);
+    if (own) {
+      // Their key, their account: tell them what their provider said.
+      if (status === 401 || status === 403)
+        return fail("own_key_rejected", 502);
+      if (status === 429) return fail("own_key_limit", 502);
+      if (status === 400 || status === 404) return fail("own_key_model", 502);
+      return fail("failed", 502);
+    }
+    // The free tier is one shared quota. When it runs out, say so plainly.
+    return fail(status === 429 ? "busy" : "failed", status === 429 ? 503 : 502);
   }
 
   if (!text) {
@@ -219,7 +227,11 @@ export async function POST(request: Request): Promise<Response> {
     .eq("id", threadId);
 
   return reply(
-    { ok: true, threadId, remainingToday: dailyLimit - usedToday - 1 },
+    {
+      ok: true,
+      threadId,
+      remainingToday: own ? null : dailyLimit - usedToday - 1,
+    },
     200,
   );
 }
