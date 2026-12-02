@@ -68,6 +68,7 @@ export const vehicleEvents = pgTable(
     source: eventSourceEnum("source").notNull().default("manual"),
     occurredAt: timestamptz("occurred_at").notNull(),
     recordedAt: timestamptz("recorded_at").notNull().defaultNow(),
+    editedAt: timestamptz("edited_at"),
   },
   (table) => [
     index("vehicle_events_vehicle_time_idx").on(

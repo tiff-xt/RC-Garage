@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { MemoryGarageRepository } from "./memory-repository";
 import type { GarageRepository } from "./repository";
-import { createGarageService, VehicleNotFoundError } from "./services";
+import { selectHistory, selectProfile } from "./selectors";
+import {
+  createGarageService,
+  EntryLockedError,
+  PartNotFoundError,
+  VehicleNotFoundError,
+} from "./services";
 
 function setup(repo: GarageRepository = new MemoryGarageRepository()) {
   let tick = 0;
@@ -145,5 +151,195 @@ describe("garage service", () => {
     await expect(
       service.createVehicle({ ownerId: "owner", name: "  ", type: "car" }),
     ).rejects.toThrow();
+  });
+
+  it("logs one entry per changed field when a rig is edited", async () => {
+    const { service } = setup();
+    const vehicle = await service.createVehicle({
+      ownerId: "owner",
+      name: "XR5",
+      type: "car",
+      specs: { Battery: "6S" },
+    });
+
+    await service.updateVehicle({
+      vehicleId: vehicle.id,
+      name: "XR5 Race",
+      type: "car",
+      specs: { Battery: "8S", Tires: "Belted" },
+    });
+
+    const profile = await service.getVehicleProfile(vehicle.id);
+    expect(profile?.vehicle).toMatchObject({
+      name: "XR5 Race",
+      specs: { Battery: "8S", Tires: "Belted" },
+    });
+    const changes = profile?.history.filter((e) => e.type === "spec_changed");
+    expect(changes).toHaveLength(3);
+    expect(changes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ before: "XR5", after: "XR5 Race" }),
+        expect.objectContaining({
+          summary: "Changed spec: Battery",
+          before: "6S",
+          after: "8S",
+        }),
+        expect.objectContaining({
+          summary: "Added spec: Tires",
+          before: null,
+          after: "Belted",
+        }),
+      ]),
+    );
+  });
+
+  it("logs nothing when an edit changes nothing", async () => {
+    const { service } = setup();
+    const vehicle = await service.createVehicle({
+      ownerId: "owner",
+      name: "XR5",
+      type: "car",
+    });
+    await service.updateVehicle({
+      vehicleId: vehicle.id,
+      name: "XR5",
+      type: "car",
+    });
+    expect(await service.getHistory(vehicle.id)).toHaveLength(1);
+  });
+
+  it("deletes a rig with its parts and history", async () => {
+    const { repo, service } = setup();
+    const vehicle = await service.createVehicle({
+      ownerId: "owner",
+      name: "XR5",
+      type: "car",
+    });
+    await service.installPart({
+      vehicleId: vehicle.id,
+      slot: "esc",
+      name: "Max4 ESC",
+    });
+
+    await service.deleteVehicle(vehicle.id);
+
+    expect(await service.listVehicles("owner")).toEqual([]);
+    expect(await repo.listComponents(vehicle.id)).toEqual([]);
+    expect(await repo.listEvents(vehicle.id)).toEqual([]);
+    await expect(service.deleteVehicle(vehicle.id)).rejects.toBeInstanceOf(
+      VehicleNotFoundError,
+    );
+  });
+
+  it("removes a part and logs it", async () => {
+    const { repo, service } = setup();
+    const vehicle = await service.createVehicle({
+      ownerId: "owner",
+      name: "XR5",
+      type: "car",
+    });
+    await service.installPart({
+      vehicleId: vehicle.id,
+      slot: "esc",
+      name: "Max4 ESC",
+    });
+    const [part] = await repo.listComponents(vehicle.id);
+    if (!part) throw new Error("expected a part");
+
+    await service.removePart({ vehicleId: vehicle.id, componentId: part.id });
+
+    const profile = await service.getVehicleProfile(vehicle.id);
+    expect(profile?.components).toEqual([]);
+    expect(profile?.history[0]).toMatchObject({
+      type: "part_removed",
+      before: "Max4 ESC",
+    });
+    await expect(
+      service.removePart({ vehicleId: vehicle.id, componentId: part.id }),
+    ).rejects.toBeInstanceOf(PartNotFoundError);
+  });
+
+  it("lets a person correct and delete their own entries only", async () => {
+    const { service } = setup();
+    const vehicle = await service.createVehicle({
+      ownerId: "owner",
+      name: "XR5",
+      type: "car",
+    });
+    const note = await service.addNote({
+      vehicleId: vehicle.id,
+      summary: "Chnaged diff oil",
+    });
+
+    const edited = await service.updateEntry({
+      eventId: note.id,
+      summary: "Changed diff oil",
+      occurredAt: "2025-06-01T12:00:00.000Z",
+    });
+    expect(edited.editedAt).not.toBeNull();
+    expect(edited.summary).toBe("Changed diff oil");
+
+    const [created] = (await service.getHistory(vehicle.id)).filter(
+      (e) => e.type === "created",
+    );
+    if (!created) throw new Error("expected a created entry");
+    await expect(service.deleteEntry(created.id)).rejects.toBeInstanceOf(
+      EntryLockedError,
+    );
+
+    await service.deleteEntry(note.id);
+    expect(await service.getHistory(vehicle.id)).toHaveLength(1);
+  });
+
+  it("exports a garage and imports it without duplicating rigs", async () => {
+    const { service } = setup();
+    const vehicle = await service.createVehicle({
+      ownerId: "owner",
+      name: "XR5",
+      type: "car",
+    });
+    await service.installPart({
+      vehicleId: vehicle.id,
+      slot: "esc",
+      name: "Max4 ESC",
+    });
+    const backup = await service.exportGarage("owner");
+
+    const other = setup();
+    expect(await other.service.importGarage("someone", backup)).toBe(1);
+    expect(await other.service.importGarage("someone", backup)).toBe(0);
+    const profile = await other.service.getVehicleProfile(vehicle.id);
+    expect(profile?.vehicle.ownerId).toBe("someone");
+    expect(profile?.components).toHaveLength(1);
+    expect(profile?.history).toHaveLength(2);
+
+    await expect(
+      other.service.importGarage("someone", { vehicles: "nope" }),
+    ).rejects.toThrow();
+  });
+
+  it("tells listeners once per committed change", async () => {
+    let calls = 0;
+    const repo = new MemoryGarageRepository(undefined, {
+      onChange: () => {
+        calls += 1;
+      },
+    });
+    const { service } = setup(repo);
+    const vehicle = await service.createVehicle({
+      ownerId: "owner",
+      name: "XR5",
+      type: "car",
+    });
+    expect(calls).toBe(1);
+
+    await expect(
+      service.installPart({ vehicleId: "missing", slot: "esc", name: "X" }),
+    ).rejects.toThrow();
+    expect(calls).toBe(1);
+
+    const data = repo.getData();
+    expect(selectProfile(data, vehicle.id)?.history).toHaveLength(1);
+    expect(selectHistory(data, "owner")[0]?.vehicleName).toBe("XR5");
   });
 });

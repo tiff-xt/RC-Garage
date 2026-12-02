@@ -1,23 +1,51 @@
 import type { GarageRepository } from "./repository";
-import type { Component, Vehicle, VehicleEvent } from "./schemas";
+import type { Component, GarageData, Vehicle, VehicleEvent } from "./schemas";
 
-export interface GarageData {
-  vehicles: Vehicle[];
-  components: Component[];
-  events: VehicleEvent[];
+export function emptyGarageData(): GarageData {
+  return { vehicles: [], components: [], events: [] };
+}
+
+export interface MemoryGarageRepositoryOptions {
+  /**
+   * Called with a fresh copy of the data after every committed change.
+   * Guest mode uses this to save to browser storage and refresh the UI.
+   */
+  onChange?: (data: GarageData) => void;
 }
 
 /**
- * In-memory repository for local development and tests. Data lives for the
- * life of the process only.
+ * Repository that keeps everything in memory. On its own it backs tests;
+ * with `onChange` it backs guest mode, where the data is mirrored to the
+ * browser.
  */
 export class MemoryGarageRepository implements GarageRepository {
   private data: GarageData;
+  private transactionDepth = 0;
+  private readonly onChange: ((data: GarageData) => void) | undefined;
 
-  constructor(seed?: GarageData) {
-    this.data = structuredClone(
-      seed ?? { vehicles: [], components: [], events: [] },
-    );
+  constructor(seed?: GarageData, options: MemoryGarageRepositoryOptions = {}) {
+    this.data = structuredClone(seed ?? emptyGarageData());
+    this.onChange = options.onChange;
+  }
+
+  /** A copy of everything currently stored. */
+  getData(): GarageData {
+    return structuredClone(this.data);
+  }
+
+  /** Swaps in a whole new data set, for example after another tab saved. */
+  replaceData(data: GarageData, options: { silent?: boolean } = {}): void {
+    this.data = structuredClone(data);
+    if (!options.silent) this.notify();
+  }
+
+  private notify(): void {
+    if (this.transactionDepth === 0) this.onChange?.(this.getData());
+  }
+
+  private committed(): Promise<void> {
+    this.notify();
+    return Promise.resolve();
   }
 
   listVehicles(ownerId: string): Promise<Vehicle[]> {
@@ -33,13 +61,28 @@ export class MemoryGarageRepository implements GarageRepository {
 
   insertVehicle(vehicle: Vehicle): Promise<void> {
     this.data.vehicles.push(structuredClone(vehicle));
-    return Promise.resolve();
+    return this.committed();
+  }
+
+  updateVehicle(vehicle: Vehicle): Promise<void> {
+    const index = this.data.vehicles.findIndex((v) => v.id === vehicle.id);
+    if (index !== -1) this.data.vehicles[index] = structuredClone(vehicle);
+    return this.committed();
   }
 
   touchVehicle(id: string, updatedAt: string): Promise<void> {
     const vehicle = this.data.vehicles.find((v) => v.id === id);
     if (vehicle) vehicle.updatedAt = updatedAt;
-    return Promise.resolve();
+    return this.committed();
+  }
+
+  deleteVehicle(id: string): Promise<void> {
+    this.data.vehicles = this.data.vehicles.filter((v) => v.id !== id);
+    this.data.components = this.data.components.filter(
+      (c) => c.vehicleId !== id,
+    );
+    this.data.events = this.data.events.filter((e) => e.vehicleId !== id);
+    return this.committed();
   }
 
   listComponents(vehicleId: string): Promise<Component[]> {
@@ -52,13 +95,13 @@ export class MemoryGarageRepository implements GarageRepository {
 
   insertComponent(component: Component): Promise<void> {
     this.data.components.push(structuredClone(component));
-    return Promise.resolve();
+    return this.committed();
   }
 
   markComponentRemoved(id: string, removedAt: string): Promise<void> {
     const component = this.data.components.find((c) => c.id === id);
     if (component) component.removedAt = removedAt;
-    return Promise.resolve();
+    return this.committed();
   }
 
   listEvents(vehicleId: string): Promise<VehicleEvent[]> {
@@ -69,18 +112,40 @@ export class MemoryGarageRepository implements GarageRepository {
     );
   }
 
+  getEvent(id: string): Promise<VehicleEvent | null> {
+    const event = this.data.events.find((e) => e.id === id);
+    return Promise.resolve(event ? structuredClone(event) : null);
+  }
+
   appendEvent(event: VehicleEvent): Promise<void> {
     this.data.events.push(structuredClone(event));
-    return Promise.resolve();
+    return this.committed();
+  }
+
+  updateEvent(event: VehicleEvent): Promise<void> {
+    const index = this.data.events.findIndex((e) => e.id === event.id);
+    if (index !== -1) this.data.events[index] = structuredClone(event);
+    return this.committed();
+  }
+
+  deleteEvent(id: string): Promise<void> {
+    this.data.events = this.data.events.filter((e) => e.id !== id);
+    return this.committed();
   }
 
   async transaction<T>(work: (tx: GarageRepository) => Promise<T>): Promise<T> {
     const snapshot = structuredClone(this.data);
+    this.transactionDepth += 1;
+    let result: T;
     try {
-      return await work(this);
+      result = await work(this);
     } catch (error) {
       this.data = snapshot;
+      this.transactionDepth -= 1;
       throw error;
     }
+    this.transactionDepth -= 1;
+    await this.committed();
+    return result;
   }
 }

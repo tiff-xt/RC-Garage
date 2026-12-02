@@ -2,5 +2,8 @@ export * from "./brand";
 export * from "./memory-repository";
 export type * from "./repository";
 export * from "./schemas";
-export * from "./seed";
+export * from "./selectors";
 export * from "./services";
+
+/** Owner id for a garage kept in the browser, before the person has an account. */
+export const GUEST_OWNER_ID = "guest";

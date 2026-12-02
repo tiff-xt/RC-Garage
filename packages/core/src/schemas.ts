@@ -74,6 +74,8 @@ export const vehicleEventSchema = z.object({
   source: eventSourceSchema,
   occurredAt: timestamp,
   recordedAt: timestamp,
+  /** Set when a person corrects an entry they wrote. */
+  editedAt: timestamp.nullable(),
 });
 export type VehicleEvent = z.infer<typeof vehicleEventSchema>;
 
@@ -128,3 +130,69 @@ export const addNoteInputSchema = z.object({
   source: eventSourceSchema.default("manual"),
 });
 export type AddNoteInput = z.input<typeof addNoteInputSchema>;
+
+export const updateVehicleInputSchema = z.object({
+  vehicleId: id,
+  name: vehicleSchema.shape.name,
+  type: vehicleTypeSchema,
+  make: z.string().trim().max(80).optional(),
+  model: z.string().trim().max(80).optional(),
+  notes: z.string().trim().max(4000).optional(),
+  specs: z
+    .record(z.string().trim().min(1).max(60), z.string().trim().min(1).max(200))
+    .optional(),
+});
+export type UpdateVehicleInput = z.infer<typeof updateVehicleInputSchema>;
+
+export const removePartInputSchema = z.object({
+  vehicleId: id,
+  componentId: id,
+  note: z.string().max(4000).optional(),
+  occurredAt: timestamp.optional(),
+  source: eventSourceSchema.default("manual"),
+});
+export type RemovePartInput = z.input<typeof removePartInputSchema>;
+
+export const updateEntryInputSchema = z.object({
+  eventId: id,
+  summary: vehicleEventSchema.shape.summary,
+  detail: z.string().max(4000).optional(),
+  occurredAt: timestamp,
+});
+export type UpdateEntryInput = z.infer<typeof updateEntryInputSchema>;
+
+/** Everything in a garage, as stored, exported and imported. */
+export const garageDataSchema = z.object({
+  vehicles: z.array(vehicleSchema),
+  components: z.array(componentSchema),
+  events: z.array(vehicleEventSchema),
+});
+export type GarageData = z.infer<typeof garageDataSchema>;
+
+// Account forms.
+
+const email = z.email().max(254);
+const newPassword = z.string().min(8).max(200);
+
+export const signInInputSchema = z.object({
+  email,
+  password: z.string().min(1),
+});
+export type SignInInput = z.infer<typeof signInInputSchema>;
+
+export const signUpInputSchema = z
+  .object({ email, password: newPassword, confirmPassword: z.string() })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+  });
+export type SignUpInput = z.infer<typeof signUpInputSchema>;
+
+export const passwordResetRequestSchema = z.object({ email });
+export type PasswordResetRequest = z.infer<typeof passwordResetRequestSchema>;
+
+export const newPasswordInputSchema = z
+  .object({ password: newPassword, confirmPassword: z.string() })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+  });
+export type NewPasswordInput = z.infer<typeof newPasswordInputSchema>;

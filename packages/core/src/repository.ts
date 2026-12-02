@@ -2,14 +2,18 @@ import type { Component, Vehicle, VehicleEvent } from "./schemas";
 
 /**
  * Storage contract for garage data. The app only ever talks to this
- * interface, so the in-memory version used today can be swapped for a
- * Postgres one without touching services or UI.
+ * interface, so browser storage (guest mode) and Postgres (signed-in users)
+ * are interchangeable without touching services or UI.
  */
 export interface GarageRepository {
   listVehicles(ownerId: string): Promise<Vehicle[]>;
   getVehicle(id: string): Promise<Vehicle | null>;
   insertVehicle(vehicle: Vehicle): Promise<void>;
+  /** Replaces the stored vehicle with the same id. */
+  updateVehicle(vehicle: Vehicle): Promise<void>;
   touchVehicle(id: string, updatedAt: string): Promise<void>;
+  /** Deletes a vehicle together with its components and history. */
+  deleteVehicle(id: string): Promise<void>;
 
   /** Components for a vehicle, including removed ones. */
   listComponents(vehicleId: string): Promise<Component[]>;
@@ -18,7 +22,11 @@ export interface GarageRepository {
 
   /** Full history for a vehicle, in no guaranteed order. */
   listEvents(vehicleId: string): Promise<VehicleEvent[]>;
+  getEvent(id: string): Promise<VehicleEvent | null>;
   appendEvent(event: VehicleEvent): Promise<void>;
+  /** Replaces the stored event with the same id. Used for corrections only. */
+  updateEvent(event: VehicleEvent): Promise<void>;
+  deleteEvent(id: string): Promise<void>;
 
   /**
    * Runs `work` so that either every write inside it is kept or none is.
