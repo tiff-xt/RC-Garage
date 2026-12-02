@@ -49,15 +49,15 @@ export function IconSportsCar(props: VehicleIconProps) {
   );
 }
 
-/** A monster truck on oversized wheels with a wing, for bashers. */
+/** A long-bed truck on oversized wheels with a rear wing, for bashers. */
 export function IconBasher(props: VehicleIconProps) {
   return (
     <IconBase {...props}>
       <circle cx="6.5" cy="16" r="3.25" />
       <circle cx="17.5" cy="16" r="3.25" />
       <path d="M10.5 16h3" />
-      <path d="M2.75 12V10.5l5-.75 2.5-3.5h4l2.75 3.5 4 1.1V12" />
-      <path d="M1.75 6.25h3.5M3.5 6.25v3.9" />
+      <path d="M2.5 12V9.5h8.5l1.75-3.25h3.25l2.25 3.25 3.25 1V12" />
+      <path d="M1.75 5.75h3.5M3.5 5.75V9.5" />
     </IconBase>
   );
 }

@@ -127,9 +127,9 @@ export default function LandingPage() {
         >
           <div className="flex flex-col items-start gap-5">
             <h1 className="font-display text-[clamp(3.5rem,11.5vw,8rem)] leading-[0.86] font-bold tracking-wide uppercase italic">
-              Every rig.
+              Wrench now.
               <br />
-              Every wrench turn.
+              Remember later.
             </h1>
             <p className="max-w-xl text-lg text-fg-muted sm:text-xl">
               {brand.name} keeps a dated history of everything you change on
