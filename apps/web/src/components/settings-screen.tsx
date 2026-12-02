@@ -24,6 +24,7 @@ import { downloadFile } from "@/lib/download";
 import type { FormStatusState } from "@/lib/forms";
 import { useSession } from "@/lib/session";
 import { clearGarage, garageService, useGarage } from "@/lib/use-garage";
+import { AiKeyCard } from "./ai-key-card";
 import { FormStatus } from "./form-status";
 import { GarageLoading } from "./garage-states";
 
@@ -156,6 +157,9 @@ export function SettingsScreen() {
       <DisplayHeading>Settings</DisplayHeading>
 
       <AccountCard />
+
+      {/* Chat needs an account, so the key only matters once signed in. */}
+      {isGuest ? null : <AiKeyCard />}
 
       <Card className="flex flex-col gap-4">
         <SectionHeading>Your data</SectionHeading>

@@ -95,6 +95,7 @@ beforeAll(async () => {
     "0002_photos.sql",
     "0003_chat.sql",
     "0004_rig_dates.sql",
+    "0005_chat_own_key.sql",
   ]) {
     await db.exec(
       readFileSync(new URL(`../supabase/${script}`, import.meta.url), "utf8"),
@@ -378,6 +379,10 @@ describe("remote garage repository on the real database setup", () => {
       sqlAs(ALICE, insertMessage, [thread, null, "saved"]),
     ).rejects.toThrow();
 
+    // Messages are not marked as sent with a person's own key by default.
+    expect(await sqlAs(ALICE, "select own_key from messages")).toEqual([
+      { own_key: false },
+    ]);
     await sqlAs(ALICE, "update messages set proposal_status = 'confirmed'");
     await service.deleteVehicle(rig.id);
     expect(

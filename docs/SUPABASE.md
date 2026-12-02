@@ -100,3 +100,21 @@ How it is kept safe and free:
 - The daily limit counts a person's saved messages, so deleting chats frees
   up the count. It protects the shared free quota from accidents, not from
   someone determined. Tighten it before any paid plan.
+
+## People using their own AI key
+
+Signed-in people can add their own key for Groq, OpenAI, Anthropic or
+Google Gemini under Settings.
+
+- The key is kept in their browser only. It is sent with each chat message,
+  used for that one reply, and never stored or logged by the site.
+- With their own key the daily limit does not apply and the site's Groq
+  quota is not used. Their provider bills them, not you.
+- The default model for each service is in
+  `apps/web/src/lib/ai-providers.ts`. Model names go out of date, so check
+  them now and then. People can also type a model name themselves.
+- Run `packages/db/supabase/0005_chat_own_key.sql` so that messages sent
+  with a person's own key do not count toward their free messages. Chat
+  works without it, but those messages are then counted.
+- Only the Groq path has been run end to end (against a stand-in). The
+  OpenAI, Anthropic and Google paths have never made a real call.
