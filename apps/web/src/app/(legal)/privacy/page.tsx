@@ -49,7 +49,8 @@ export default function PrivacyPage() {
           scrambled (hashed) form by our sign-in provider. We never see it.
         </li>
         <li>
-          The content you add: rigs, parts, specs, notes and history entries.
+          The content you add: rigs, parts, specs, notes, history entries and
+          any photos you upload.
         </li>
         <li>
           Messages you send to the chat assistant, and the replies it gives.

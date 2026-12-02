@@ -10,6 +10,9 @@ screens say accounts are not open.
    new query, paste the whole of `packages/db/supabase/0001_init.sql` and
    run it. It creates the tables, the access rules that keep each person's
    garage private, and the function the app saves through.
+   Then do the same with `packages/db/supabase/0002_photos.sql`, which adds
+   photo galleries: a table for the photo records and a private storage
+   bucket for the image files.
 2. **Set the redirect addresses.** Under Authentication > URL Configuration,
    set Site URL to the live site address, and add these to Redirect URLs:
    - `http://localhost:3000/**`
@@ -53,6 +56,11 @@ screens say accounts are not open.
   person cannot read or change another's garage.
 - When someone signs in on a device that has a guest garage, the app offers
   to move it into their account.
+- Photos (`apps/web/src/lib/photos.ts`) are for signed-in people only. Each
+  image is shrunk in the browser to at most 1600px on its long edge before
+  upload, stored in the private `rig-photos` bucket under a folder named
+  after its owner, and shown through links that expire after an hour. A rig
+  holds up to 12 photos.
 
 ## What has and has not been tested
 
@@ -60,5 +68,5 @@ Tested: the setup script, access rules and save function (unit tests on a
 real Postgres engine), and the whole account flow in a browser against a
 local stand-in for Supabase that runs the same setup script.
 
-Not yet tested: the app against the real Supabase project, and real email
-delivery. Do the checks in the pull request description after setup.
+Not yet tested: photo uploads against real Supabase Storage. Its access
+rules were checked on a stand-in table, not the real storage service. Do the checks in the pull request description after setup.
