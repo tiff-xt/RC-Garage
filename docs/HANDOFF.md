@@ -13,8 +13,10 @@ or could lead to charges.
    `docs/SUPABASE.md`: run the setup SQL, set the redirect addresses and
    the two environment variables, then try the account flow for real.
    Public sign-up also needs a custom SMTP provider for email.
-3. **AI provider key.** Unblocks chat. Needs a decision on provider and a
-   per-user daily limit before it is switched on for anyone.
+3. **Groq key.** Chat is built and switches on when `GROQ_API_KEY` is set
+   and `0003_chat.sql` has been run. See "Switching on chat" in
+   `docs/SUPABASE.md`. It has only been tested against a stand-in model,
+   so try it for real once the key is in.
 4. **Vercel project and domain.** Unblocks a public URL.
 5. **Privacy policy and terms.** Live at `/privacy` and `/terms`, with the
    details in the `legal` block of `packages/core/src/brand.ts`. They are

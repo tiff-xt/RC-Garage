@@ -1,0 +1,550 @@
+"use client";
+
+import { brand } from "@rc-garage/core";
+import { Button, cn } from "@rc-garage/ui";
+import {
+  IconArrowLeft,
+  IconCircleCheck,
+  IconPlus,
+  IconSend2,
+  IconTrash,
+} from "@tabler/icons-react";
+import Link from "next/link";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type SyntheticEvent,
+  type KeyboardEvent,
+} from "react";
+import {
+  chatErrorMessage,
+  deleteThread,
+  listMessages,
+  listThreads,
+  sendMessage,
+  setProposalStatus,
+  type ChatMessage,
+  type ChatThread,
+} from "@/lib/chat";
+import { describeProposal, type ChatProposal } from "@/lib/chat-types";
+import { formatDate } from "@/lib/dates";
+import { garageService, useGarage } from "@/lib/use-garage";
+
+export interface ChatPanelProps {
+  /** Limits the panel to one rig's conversations and starts new ones on it. */
+  vehicleId?: string;
+  vehicleName?: string;
+  /** A shorter panel, for use inside a dialog. */
+  compact?: boolean;
+}
+
+type View = { kind: "list" } | { kind: "thread"; threadId: string | null };
+
+/** Writes one confirmed proposal to the garage, marked as coming from chat. */
+async function applyProposal(proposal: ChatProposal): Promise<void> {
+  const service = garageService();
+  switch (proposal.kind) {
+    case "install_part":
+      await service.installPart({
+        vehicleId: proposal.vehicleId,
+        slot: proposal.slot,
+        name: proposal.name,
+        ...(proposal.note ? { note: proposal.note } : {}),
+        source: "chat",
+      });
+      return;
+    case "remove_part":
+      await service.removePart({
+        vehicleId: proposal.vehicleId,
+        componentId: proposal.componentId,
+        source: "chat",
+      });
+      return;
+    case "log_entry":
+      await service.addNote({
+        vehicleId: proposal.vehicleId,
+        summary: proposal.summary,
+        ...(proposal.detail ? { detail: proposal.detail } : {}),
+        type: proposal.entryKind,
+        source: "chat",
+      });
+  }
+}
+
+interface ProposalCardProps {
+  message: ChatMessage;
+  onSettled: () => void;
+}
+
+/**
+ * The assistant never changes the garage itself. It prepares a change, and
+ * this card is where the person saves or drops it.
+ */
+function ProposalCard({ message, onSettled }: ProposalCardProps) {
+  const [working, setWorking] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function handleConfirm() {
+    setWorking(true);
+    setProblem(null);
+    let saved = 0;
+    try {
+      for (const proposal of message.proposals) {
+        await applyProposal(proposal);
+        saved += 1;
+      }
+      await setProposalStatus(message.id, "confirmed");
+      onSettled();
+    } catch {
+      if (saved > 0) {
+        // Part of it is in the history now, so close the card to stop a
+        // second press saving that part twice.
+        await setProposalStatus(message.id, "confirmed").catch(() => undefined);
+        onSettled();
+      }
+      setProblem(
+        saved > 0
+          ? "Only part of this could be saved. Check the rig's history."
+          : "This could not be saved. The rig or part may have changed since.",
+      );
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function handleDismiss() {
+    setWorking(true);
+    try {
+      await setProposalStatus(message.id, "dismissed");
+      onSettled();
+    } catch {
+      setProblem("This could not be dismissed. Try again.");
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 flex flex-col gap-3 rounded-control border border-border bg-surface p-3 text-fg">
+      <ul className="flex flex-col gap-1.5">
+        {message.proposals.map((proposal) => (
+          <li key={describeProposal(proposal)} className="font-semibold">
+            {describeProposal(proposal)}
+          </li>
+        ))}
+      </ul>
+      {message.proposalStatus === "pending" ? (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="confirm"
+            disabled={working}
+            onClick={() => void handleConfirm()}
+          >
+            Save to history
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={working}
+            onClick={() => void handleDismiss()}
+          >
+            Dismiss
+          </Button>
+        </div>
+      ) : (
+        <p className="flex items-center gap-1.5 text-sm text-fg-muted">
+          {message.proposalStatus === "confirmed" ? (
+            <>
+              <IconCircleCheck aria-hidden className="size-5" />
+              Saved to history
+            </>
+          ) : (
+            "Dismissed, nothing was saved"
+          )}
+        </p>
+      )}
+      <p role="status" className={problem ? "text-danger-text" : "sr-only"}>
+        {problem}
+      </p>
+    </div>
+  );
+}
+
+const bubble =
+  "max-w-[88%] rounded-card px-4 py-3 break-words whitespace-pre-wrap";
+const mine = cn(bubble, "self-end rounded-br-sm bg-fg text-bg");
+const theirs = cn(bubble, "self-start rounded-bl-sm bg-surface-raised");
+
+/**
+ * Conversations with the assistant: a list of earlier ones and the one that
+ * is open. The same panel serves the Chat page and the Ask dialog on a rig.
+ */
+export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
+  const garage = useGarage();
+  const [threads, setThreads] = useState<ChatThread[] | null>(null);
+  const [view, setView] = useState<View>({ kind: "thread", threadId: null });
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
+  const inputId = useId();
+  const scroller = useRef<HTMLDivElement>(null);
+  /** The conversation on screen, so a slow load of another one is ignored. */
+  const openThread = useRef<string | null>(null);
+
+  const rigNames = new Map(
+    (garage?.data.vehicles ?? []).map((vehicle) => [vehicle.id, vehicle.name]),
+  );
+
+  async function showThread(threadId: string) {
+    openThread.current = threadId;
+    try {
+      const loaded = await listMessages(threadId);
+      if (openThread.current === threadId) setMessages(loaded);
+    } catch {
+      if (openThread.current === threadId) {
+        setProblem("This chat could not be loaded. Try again.");
+      }
+    }
+  }
+
+  // First load: carry on the latest conversation about this rig, or show
+  // the list on the Chat page. With no earlier chats, start a new one.
+  useEffect(() => {
+    let cancelled = false;
+    listThreads(vehicleId)
+      .then((loaded) => {
+        if (cancelled) return;
+        setThreads(loaded);
+        const latest = loaded[0];
+        if (!latest) return;
+        if (vehicleId) {
+          setView({ kind: "thread", threadId: latest.id });
+          void showThread(latest.id);
+        } else {
+          setView({ kind: "list" });
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setThreads([]);
+        setProblem("Your chats could not be loaded. Try again.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [vehicleId]);
+
+  // Keep the newest message in view.
+  useEffect(() => {
+    const element = scroller.current;
+    if (element) element.scrollTop = element.scrollHeight;
+  }, [messages, sending]);
+
+  function refreshThreads() {
+    listThreads(vehicleId)
+      .then(setThreads)
+      .catch(() => undefined);
+  }
+
+  function handleOpen(threadId: string) {
+    setProblem(null);
+    setMessages([]);
+    setView({ kind: "thread", threadId });
+    void showThread(threadId);
+  }
+
+  function handleNew() {
+    openThread.current = null;
+    setProblem(null);
+    setMessages([]);
+    setView({ kind: "thread", threadId: null });
+  }
+
+  async function handleDelete(threadId: string) {
+    try {
+      await deleteThread(threadId);
+      setConfirmingDelete(null);
+      const left = (threads ?? []).filter((thread) => thread.id !== threadId);
+      setThreads(left);
+      if (left.length === 0) handleNew();
+    } catch {
+      setProblem("That chat could not be deleted. Try again.");
+    }
+  }
+
+  async function handleSend(text: string) {
+    const threadId = view.kind === "thread" ? view.threadId : null;
+    setSending(text);
+    setDraft("");
+    setProblem(null);
+    const result = await sendMessage({
+      message: text,
+      ...(threadId ? { threadId } : vehicleId ? { vehicleId } : {}),
+    });
+    if (!result.ok) {
+      setProblem(chatErrorMessage(result.error, result.limit));
+      setDraft(text);
+      setSending(null);
+      return;
+    }
+    setRemaining(result.remainingToday);
+    setView({ kind: "thread", threadId: result.threadId });
+    await showThread(result.threadId);
+    setSending(null);
+    refreshThreads();
+  }
+
+  function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const text = draft.trim();
+    if (text && !sending) void handleSend(text);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    // Enter sends, Shift+Enter adds a line.
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+    }
+  }
+
+  const height = compact ? "h-[46dvh]" : "h-[min(56dvh,34rem)]";
+
+  if (threads === null) {
+    return (
+      <p role="status" className="py-10 text-center text-fg-muted">
+        Loading your chats…
+      </p>
+    );
+  }
+
+  if (view.kind === "list") {
+    return (
+      <div className="flex flex-col gap-4">
+        <Button className="self-start" onClick={handleNew}>
+          <IconPlus aria-hidden className="size-5" />
+          New chat
+        </Button>
+        <p role="status" className={problem ? "text-danger-text" : "sr-only"}>
+          {problem}
+        </p>
+        <ul className="flex flex-col gap-2">
+          {threads.map((thread) => {
+            const rig = thread.vehicleId
+              ? rigNames.get(thread.vehicleId)
+              : undefined;
+            return (
+              <li
+                key={thread.id}
+                className="flex items-center gap-1 rounded-control bg-surface-raised/60 pr-1.5"
+              >
+                {confirmingDelete === thread.id ? (
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 py-2 pl-4">
+                    <p className="font-semibold">Delete this chat?</p>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="danger"
+                        onClick={() => void handleDelete(thread.id)}
+                      >
+                        Delete chat
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => {
+                          setConfirmingDelete(null);
+                        }}
+                      >
+                        Keep
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleOpen(thread.id);
+                      }}
+                      className="flex min-h-11 min-w-0 flex-1 flex-col rounded-control py-2.5 pl-4 text-left"
+                    >
+                      <span className="truncate font-semibold">
+                        {thread.title}
+                      </span>
+                      <span className="text-sm text-fg-muted">
+                        {rig ? `${rig}, ` : ""}
+                        <time dateTime={thread.updatedAt}>
+                          {formatDate(thread.updatedAt)}
+                        </time>
+                      </span>
+                    </button>
+                    <Button
+                      variant="ghost"
+                      className="w-11 shrink-0 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
+                      aria-label={`Delete chat: ${thread.title}`}
+                      onClick={() => {
+                        setConfirmingDelete(thread.id);
+                      }}
+                    >
+                      <IconTrash aria-hidden className="size-5" />
+                    </Button>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
+
+  const isNew = view.threadId === null && !sending;
+  const examples = vehicleName
+    ? [
+        `What did I change last on ${vehicleName}?`,
+        "I rebuilt the diffs today",
+        "What should I check after a hard crash?",
+      ]
+    : [
+        "What have I changed this month?",
+        "How do I pick a pinion for more top speed?",
+        "What does the KV rating on a motor mean?",
+      ];
+
+  return (
+    <div className="flex flex-col gap-3">
+      {threads.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button
+            variant="ghost"
+            className="-ml-3"
+            onClick={() => {
+              openThread.current = null;
+              setConfirmingDelete(null);
+              setView({ kind: "list" });
+            }}
+          >
+            <IconArrowLeft aria-hidden className="size-5" />
+            {vehicleName ? `Chats about ${vehicleName}` : "All chats"}
+          </Button>
+          {view.threadId ? (
+            <Button variant="secondary" onClick={handleNew}>
+              <IconPlus aria-hidden className="size-5" />
+              New chat
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div
+        ref={scroller}
+        // Scrollable regions need to be reachable by keyboard.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        role="log"
+        aria-label="Conversation"
+        className={cn(
+          "flex flex-col gap-3 overflow-y-auto rounded-control border border-border bg-bg/40 p-3 sm:p-4",
+          height,
+        )}
+      >
+        {isNew ? (
+          <div className="m-auto flex max-w-sm flex-col items-center gap-4 text-center">
+            <p className="text-fg-muted">
+              {vehicleName
+                ? `Tell me what you did to ${vehicleName}, or ask about its history.`
+                : "Tell me what you changed on a rig, or ask anything RC."}
+            </p>
+            <ul className="flex flex-col gap-2">
+              {examples.map((example) => (
+                <li key={example}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraft(example);
+                      document.getElementById(inputId)?.focus();
+                    }}
+                    className="min-h-11 w-full rounded-full border border-border px-4 py-2 text-[0.9375rem] transition-colors hover:bg-surface-raised"
+                  >
+                    {example}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {messages.map((message) => (
+          <div
+            key={message.id}
+            className={message.role === "user" ? mine : theirs}
+          >
+            <span className="sr-only">
+              {message.role === "user" ? "You: " : "Assistant: "}
+            </span>
+            {message.content}
+            {message.proposals.length > 0 ? (
+              <ProposalCard
+                message={message}
+                onSettled={() => {
+                  if (view.threadId) void showThread(view.threadId);
+                }}
+              />
+            ) : null}
+          </div>
+        ))}
+        {sending ? (
+          <>
+            <div className={mine}>
+              <span className="sr-only">You: </span>
+              {sending}
+            </div>
+            <div className={cn(theirs, "text-fg-muted")}>Working on it…</div>
+          </>
+        ) : null}
+      </div>
+
+      <p role="status" className={problem ? "text-danger-text" : "sr-only"}>
+        {problem}
+      </p>
+
+      <form onSubmit={handleSubmit} className="flex items-end gap-2">
+        <label htmlFor={inputId} className="sr-only">
+          Message
+        </label>
+        <textarea
+          id={inputId}
+          rows={2}
+          maxLength={2000}
+          value={draft}
+          onChange={(event) => {
+            setDraft(event.target.value);
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder={vehicleName ? `Message about ${vehicleName}` : "Message"}
+          className="min-h-11 w-full min-w-0 resize-none rounded-control border border-border-strong bg-surface px-3 py-2.5 text-base text-fg placeholder:text-fg-muted"
+        />
+        <Button
+          type="submit"
+          aria-label="Send"
+          className="w-11 shrink-0 rounded-full px-0"
+          disabled={!draft.trim() || sending !== null}
+        >
+          <IconSend2 aria-hidden className="size-5" />
+        </Button>
+      </form>
+      <p className="text-sm text-fg-muted">
+        {remaining !== null && remaining <= 5
+          ? `${String(remaining)} ${remaining === 1 ? "message" : "messages"} left today. `
+          : ""}
+        Your message and garage details go to {brand.legal.aiProvider} to write
+        the answer.{" "}
+        <Link href="/privacy" className="text-secondary underline">
+          Privacy
+        </Link>
+      </p>
+    </div>
+  );
+}

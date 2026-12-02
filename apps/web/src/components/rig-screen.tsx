@@ -11,6 +11,7 @@ import {
 } from "@rc-garage/ui";
 import {
   IconArrowLeft,
+  IconMessageCircle,
   IconPencil,
   IconPlus,
   IconTrash,
@@ -23,6 +24,7 @@ import type { FormStatusState } from "@/lib/forms";
 import { deletePhotoFilesForVehicle } from "@/lib/photos";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
+import { ChatPanel } from "./chat-panel";
 import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
 import { FormStatus } from "./form-status";
 import { GarageLoading, RigNotFound } from "./garage-states";
@@ -108,7 +110,13 @@ function LogTabs({ vehicleId }: { vehicleId: string }) {
   );
 }
 
-export function RigScreen({ vehicleId }: { vehicleId: string }) {
+export interface RigScreenProps {
+  vehicleId: string;
+  /** Whether the assistant is switched on for this deployment. */
+  assistantEnabled?: boolean;
+}
+
+export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   const garage = useGarage();
   const router = useRouter();
   const [editing, setEditing] = useState<ListedEntry | null>(null);
@@ -117,6 +125,7 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [editingRig, setEditingRig] = useState(false);
   const [logging, setLogging] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [partsStatus, setPartsStatus] = useState<FormStatusState | null>(null);
   const [historyStatus, setHistoryStatus] = useState<FormStatusState | null>(
     null,
@@ -181,6 +190,18 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
               </DisplayHeading>
             </div>
             <div className="flex gap-2">
+              {/* The assistant works on a garage saved to an account. */}
+              {assistantEnabled && garage.mode === "account" ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setAsking(true);
+                  }}
+                >
+                  <IconMessageCircle aria-hidden className="size-5" />
+                  Ask
+                </Button>
+              ) : null}
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -364,6 +385,15 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
         title={`Log on ${vehicle.name}`}
       >
         <LogTabs vehicleId={vehicle.id} />
+      </Dialog>
+      <Dialog
+        open={asking}
+        onClose={() => {
+          setAsking(false);
+        }}
+        title={`Ask about ${vehicle.name}`}
+      >
+        <ChatPanel vehicleId={vehicle.id} vehicleName={vehicle.name} compact />
       </Dialog>
       <Dialog
         open={editingRig}

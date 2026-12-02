@@ -46,7 +46,7 @@ packages/ui     Shared React components and the brand theme (Tailwind v4)
 | `/garage/new`, `/garage/[id]/edit`    | Add and edit a rig, including free-form specs         |
 | `/garage/[id]`                        | Rig profile: parts, specs, log forms, dated history   |
 | `/history`                            | Every change across all rigs, with filters and CSV    |
-| `/chat`                               | What the assistant will do; needs an account          |
+| `/chat`                               | The assistant; needs an account                       |
 | `/settings`                           | Backup download, backup import, delete all data       |
 | `/login`, `/signup`                   | Account screens (validation only until auth is wired) |
 | `/reset-password`, `/update-password` | Password reset request and new-password screens       |
@@ -92,7 +92,7 @@ packages/ui     Shared React components and the brand theme (Tailwind v4)
 | ------------------- | ----------------------------------------------------------- |
 | Database (Supabase) | Integration written; see `docs/SUPABASE.md` to switch it on |
 | Sign-in             | Built on Supabase Auth; open once the environment is set    |
-| AI chat             | Explainer page only; no provider or tools wired up          |
+| AI chat             | Built on Groq; off until `GROQ_API_KEY` is set              |
 | Photos              | Not started; needs file storage                             |
 | Hosting (Vercel)    | Not set up                                                  |
 | CI                  | Workflow in `.github/workflows/ci.yml`, runs once pushed    |
