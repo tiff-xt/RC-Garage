@@ -1,4 +1,5 @@
 import type { Vehicle, VehicleEvent } from "@rc-garage/core";
+import { Badge } from "@rc-garage/ui";
 import Link from "next/link";
 import { formatDate } from "@/lib/dates";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
@@ -50,6 +51,7 @@ export function VehicleCard({
       <p className="flex items-center gap-2 text-sm font-semibold text-fg-muted">
         <TypeIcon aria-hidden className="size-5" />
         {vehicleTypeLabels[vehicle.type]}
+        {vehicle.soldOn ? <Badge>Sold</Badge> : null}
       </p>
       <h2 className="font-display text-4xl leading-none font-bold tracking-wide break-words uppercase italic">
         <Link

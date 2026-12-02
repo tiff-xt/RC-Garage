@@ -55,6 +55,11 @@ export default function PrivacyPage() {
         <li>
           Messages you send to the chat assistant, and the replies it gives.
         </li>
+        <li>
+          If you choose to add your own AI key, we do not store it. It is saved
+          in your browser, sent to us with each chat message so the reply can be
+          made, and not kept or logged afterwards.
+        </li>
       </ul>
       <h3>Automatically</h3>
       <p>
@@ -107,6 +112,13 @@ export default function PrivacyPage() {
           relevant parts of your garage are sent to it. Groq says it does not
           keep this content by default and does not use it to train AI models,
           though it may hold it for a short time to investigate errors or abuse.
+        </li>
+        <li>
+          If you add your own AI key in Settings, the AI service you chose
+          (Groq, OpenAI, Anthropic or Google) instead. Your chat messages and
+          the relevant parts of your garage are sent to that service under your
+          own account with it, and its terms and privacy policy apply to how it
+          handles them.
         </li>
       </ul>
       <p>

@@ -8,6 +8,8 @@ import {
   type ChatResponse,
   type ProposalStatus,
 } from "./chat-types";
+import { aiProviders } from "./ai-providers";
+import { getOwnKey } from "./own-key";
 import { getSupabase } from "./supabase";
 
 /*
@@ -119,7 +121,7 @@ const responseSchema: z.ZodType<ChatResponse> = z.union([
   z.object({
     ok: z.literal(true),
     threadId: z.string(),
-    remainingToday: z.number(),
+    remainingToday: z.number().nullable(),
   }),
   z.object({
     ok: z.literal(false),
@@ -129,6 +131,9 @@ const responseSchema: z.ZodType<ChatResponse> = z.union([
       "invalid",
       "daily_limit",
       "busy",
+      "own_key_rejected",
+      "own_key_limit",
+      "own_key_model",
       "failed",
     ]),
     limit: z.number().optional(),
@@ -136,7 +141,9 @@ const responseSchema: z.ZodType<ChatResponse> = z.union([
 ]);
 
 /** Sends one message and waits for the assistant's reply to be saved. */
-export async function sendMessage(input: ChatRequest): Promise<ChatResponse> {
+export async function sendMessage(
+  input: Omit<ChatRequest, "ownKey">,
+): Promise<ChatResponse> {
   const { data } = await client().auth.getSession();
   const token = data.session?.access_token;
   if (!token) return { ok: false, error: "not_signed_in" };
@@ -147,7 +154,8 @@ export async function sendMessage(input: ChatRequest): Promise<ChatResponse> {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(input),
+      // A saved key of the person's own rides along and is used just once.
+      body: JSON.stringify({ ...input, ownKey: getOwnKey() ?? undefined }),
     });
     const parsed = responseSchema.safeParse(await response.json());
     return parsed.success ? parsed.data : { ok: false, error: "failed" };
@@ -156,9 +164,21 @@ export async function sendMessage(input: ChatRequest): Promise<ChatResponse> {
   }
 }
 
+/** Whether adding a key of their own would get the person past this error. */
+export function ownKeyWouldHelp(error: ChatErrorCode): boolean {
+  return error === "daily_limit" || error === "busy";
+}
+
 /** What to tell the person when a message could not be answered. */
 export function chatErrorMessage(error: ChatErrorCode, limit?: number): string {
+  const provider = aiProviders[getOwnKey()?.provider ?? "groq"].label;
   switch (error) {
+    case "own_key_rejected":
+      return `${provider} did not accept your key. Check it in Settings.`;
+    case "own_key_limit":
+      return `Your ${provider} account is at its limit or out of credit. Check it with ${provider}, or remove your key in Settings to use the free messages.`;
+    case "own_key_model":
+      return `${provider} did not accept the request. If you set a model name in Settings, check it or clear it.`;
     case "daily_limit":
       return `You have used today's ${limit ? `${String(limit)} ` : ""}messages. The count resets at midnight UTC.`;
     case "busy":
