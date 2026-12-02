@@ -4,10 +4,10 @@ import { cn } from "./cn";
 export type NoticeTone = "info" | "warning" | "danger" | "success";
 
 const tones: Record<NoticeTone, string> = {
-  info: "border-secondary",
-  warning: "border-warning",
-  danger: "border-danger-text",
-  success: "border-success",
+  info: "border-secondary/45",
+  warning: "border-warning/60",
+  danger: "border-danger-text/50",
+  success: "border-success/60",
 };
 
 export interface NoticeProps extends ComponentPropsWithRef<"div"> {

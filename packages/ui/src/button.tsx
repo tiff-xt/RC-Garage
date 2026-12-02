@@ -6,18 +6,18 @@ export type ButtonSize = "md" | "lg";
 
 const base =
   "inline-flex items-center justify-center gap-2 rounded-control font-semibold " +
-  "transition-colors disabled:cursor-not-allowed disabled:opacity-60 " +
+  "transition-[background-color,border-color,color,transform] duration-150 " +
+  "active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 " +
   "aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
 
 const variants: Record<ButtonVariant, string> = {
   // One solid red button per view.
   primary: "bg-brand text-on-brand hover:bg-brand-hover",
-  secondary:
-    "border border-border-strong bg-surface text-fg hover:bg-surface-raised",
+  secondary: "bg-surface-raised text-fg hover:bg-border-strong/25",
   ghost: "text-fg hover:bg-surface-raised",
   // Destructive actions are outlined so they never look like the primary one.
   danger:
-    "border border-current bg-transparent text-danger-text hover:bg-surface-raised",
+    "border border-current bg-transparent text-danger-text hover:bg-danger-text/10",
 };
 
 // Both sizes meet the 44px minimum touch target.

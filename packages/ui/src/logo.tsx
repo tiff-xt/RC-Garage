@@ -52,13 +52,20 @@ export function LogoMark({
 export interface LogoProps extends ComponentPropsWithRef<"span"> {
   /** Product name, passed in so the logo follows the brand config. */
   name: string;
+  /** Shows only the mark on small screens, with the name kept for screen readers. */
+  markOnlyOnMobile?: boolean;
 }
 
 /**
  * Mark plus wordmark. The first word of the name is set in red; in small
  * sizes it uses the text-safe red so it stays readable in both themes.
  */
-export function Logo({ name, className, ...props }: LogoProps) {
+export function Logo({
+  name,
+  markOnlyOnMobile = false,
+  className,
+  ...props
+}: LogoProps) {
   const [first, ...rest] = name.split(" ");
   return (
     <span
@@ -66,7 +73,12 @@ export function Logo({ name, className, ...props }: LogoProps) {
       {...props}
     >
       <LogoMark />
-      <span className="font-display text-2xl leading-none font-bold tracking-wide uppercase italic">
+      <span
+        className={cn(
+          "font-display text-2xl leading-none font-bold tracking-wide uppercase italic",
+          markOnlyOnMobile && "max-sm:sr-only",
+        )}
+      >
         <span className="text-brand-text">{first}</span>
         {rest.length > 0 ? ` ${rest.join(" ")}` : null}
       </span>

@@ -15,7 +15,12 @@
   --rcg-bg: #f2f0eb; /* Chalk */
   --rcg-surface: #ffffff; /* White */
   --rcg-surface-raised: #e9e6df;
-  --rcg-border: #d8d5ce; /* Mist: decorative dividers */
+  --rcg-border: rgb(21 23 26 / 0.1); /* hairline dividers and card edges */
+  --rcg-line: rgb(21 23 26 / 0.22); /* painted floor lines, timeline rails */
+  --rcg-glass: rgb(255 255 255 / 0.72); /* translucent bars over content */
+  --rcg-shadow:
+    0 1px 2px rgb(21 23 26 / 0.05), 0 12px 28px -16px rgb(21 23 26 / 0.22);
+  --rcg-peg: rgb(21 23 26 / 0.16); /* pegboard holes */
   --rcg-border-strong: #7a7e85; /* input and control outlines, 3:1 */
   --rcg-fg: #15171a; /* Asphalt */
   --rcg-fg-muted: #4b5058;
@@ -39,7 +44,12 @@
   --rcg-bg: #15171a; /* Asphalt */
   --rcg-surface: #23272d; /* Carbon */
   --rcg-surface-raised: #2c3138;
-  --rcg-border: #3a3f47; /* Graphite */
+  --rcg-border: rgb(242 240 235 / 0.09);
+  --rcg-line: rgb(242 240 235 / 0.2);
+  --rcg-glass: rgb(27 30 35 / 0.7);
+  --rcg-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04), 0 16px 36px -20px rgb(0 0 0 / 0.7);
+  --rcg-peg: rgb(0 0 0 / 0.45);
   --rcg-border-strong: #7d828a;
   --rcg-fg: #f2f0eb; /* Chalk */
   --rcg-fg-muted: #a3a7ae; /* Fog */
@@ -63,6 +73,9 @@
   --color-surface-raised: var(--rcg-surface-raised);
   --color-border: var(--rcg-border);
   --color-border-strong: var(--rcg-border-strong);
+  --color-line: var(--rcg-line);
+  --color-glass: var(--rcg-glass);
+  --color-peg: var(--rcg-peg);
   --color-fg: var(--rcg-fg);
   --color-fg-muted: var(--rcg-fg-muted);
 
@@ -84,8 +97,35 @@
   --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, sans-serif;
 
-  --radius-control: 0.375rem;
-  --radius-card: 0.75rem;
+  --radius-control: 0.625rem;
+  --radius-card: 1.125rem;
+
+  --shadow-card: var(--rcg-shadow);
+
+  /* Motion. Every animation answers something the person just did, apart
+     from the one bay-door reveal on the landing page. */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-log-in: log-in 0.45s var(--ease-out-quint) both;
+  --animate-pop-in: pop-in 0.2s var(--ease-out-quint) both;
+  --animate-door-up: door-up 1s 0.25s cubic-bezier(0.7, 0, 0.2, 1) both;
+
+  @keyframes log-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem) scale(0.98);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.375rem) scale(0.97);
+    }
+  }
+  @keyframes door-up {
+    to {
+      transform: translateY(-101%);
+    }
+  }
 }
 
 @layer base {
@@ -110,4 +150,72 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Translucent surface for bars that sit over scrolling content. */
+@utility glass {
+  background-color: var(--color-glass);
+  backdrop-filter: blur(18px) saturate(1.5);
+}
+
+/* Red and asphalt warning stripes, as painted on a workshop floor. */
+@utility hazard {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-brand) 0 14px,
+    var(--color-ink) 14px 28px
+  );
+}
+
+/* Pegboard: an even field of small holes. */
+@utility pegboard {
+  background-image: radial-gradient(
+    circle,
+    var(--color-peg) 0 2.5px,
+    transparent 3px
+  );
+  background-size: 28px 28px;
+}
+
+/* Corrugated slats of a roll-up garage door. */
+@utility door-slats {
+  background-color: var(--color-surface-raised);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 38px,
+    var(--color-line) 38px 40px
+  );
+}
+
+/*
+ * The header is clear at the very top of a page and turns to glass as the
+ * page scrolls under it. Browsers without scroll-driven animations keep the
+ * glass look all the time.
+ */
+.site-header {
+  background-color: var(--color-glass);
+  backdrop-filter: blur(18px) saturate(1.5);
+  border-bottom: 1px solid var(--color-border);
+}
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: header-glass linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 96px;
+  }
+  @keyframes header-glass {
+    from {
+      background-color: transparent;
+      backdrop-filter: blur(0);
+      border-bottom-color: transparent;
+    }
+  }
+}
+
+/* The native dialog fades and lifts in when opened. */
+dialog[open] {
+  animation: var(--animate-pop-in);
+}
+dialog::backdrop {
+  backdrop-filter: blur(6px);
 }
