@@ -8,6 +8,18 @@ export const brand = {
   tagline: "Every rig. Every wrench turn.",
   description:
     "Keep a full history for every RC vehicle you own, and ask what you changed, when, and what to try next.",
+  /**
+   * Details the privacy policy and terms need. Anything still in square
+   * brackets is unfilled, and the legal pages show a draft notice until
+   * none are left.
+   */
+  legal: {
+    operator: "[YOUR FULL LEGAL NAME OR COMPANY NAME]",
+    contactEmail: "[CONTACT EMAIL]",
+    governingLaw: "[YOUR US STATE]",
+    effectiveDate: "[EFFECTIVE DATE]",
+    aiProvider: "[AI PROVIDER]",
+  },
 } as const;
 
 export type Brand = typeof brand;

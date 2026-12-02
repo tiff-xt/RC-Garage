@@ -40,9 +40,16 @@ export default function SignupPage() {
       title="Create an account"
       intro="Keep every rig and its history safe, on every device."
       footer={
-        <p>
-          Already have an account? <AuthLink href="/login">Log in</AuthLink>
-        </p>
+        <>
+          <p className="text-fg-muted">
+            By creating an account you agree to the{" "}
+            <AuthLink href="/terms">Terms</AuthLink> and the{" "}
+            <AuthLink href="/privacy">Privacy Policy</AuthLink>.
+          </p>
+          <p>
+            Already have an account? <AuthLink href="/login">Log in</AuthLink>
+          </p>
+        </>
       }
       aside={
         <section

@@ -17,7 +17,11 @@ or could lead to charges.
 3. **AI provider key.** Unblocks chat. Needs a decision on provider and a
    per-user daily limit before it is switched on for anyone.
 4. **Vercel project and domain.** Unblocks a public URL.
-5. **Privacy policy and terms.** Needed before sign-up opens. Not drafted.
+5. **Privacy policy and terms.** Drafted at `/privacy` and `/terms`. Fill in
+   the five values under `legal` in `packages/core/src/brand.ts` and the one
+   highlighted sentence about the AI provider in the privacy policy. The
+   pages show a draft notice until no placeholders are left. They have not
+   been reviewed by a lawyer.
 
 ## Decisions made without her, open to change
 
