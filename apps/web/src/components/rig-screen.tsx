@@ -2,6 +2,7 @@
 
 import { selectProfile, type Component } from "@rc-garage/core";
 import {
+  Badge,
   Button,
   Card,
   cn,
@@ -19,7 +20,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { formatDate } from "@/lib/dates";
+import { formatDate, formatDay } from "@/lib/dates";
 import type { FormStatusState } from "@/lib/forms";
 import { deletePhotoFilesForVehicle } from "@/lib/photos";
 import { garageService, useGarage } from "@/lib/use-garage";
@@ -185,6 +186,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
                 <TypeIcon aria-hidden className="size-5" />
                 {vehicleTypeLabels[vehicle.type]}
                 {makeModel ? <span>, {makeModel}</span> : null}
+                {vehicle.soldOn ? <Badge>Sold</Badge> : null}
               </p>
               <DisplayHeading className="text-5xl break-words sm:text-7xl">
                 {vehicle.name}
@@ -243,6 +245,26 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
               <dt className="text-sm text-fg-muted">Log entries</dt>
               <dd className="text-lg font-semibold">{history.length}</dd>
             </div>
+            {vehicle.purchasedOn ? (
+              <div>
+                <dt className="text-sm text-fg-muted">Bought</dt>
+                <dd className="text-lg font-semibold">
+                  <time dateTime={vehicle.purchasedOn}>
+                    {formatDay(vehicle.purchasedOn)}
+                  </time>
+                </dd>
+              </div>
+            ) : null}
+            {vehicle.soldOn ? (
+              <div>
+                <dt className="text-sm text-fg-muted">Sold</dt>
+                <dd className="text-lg font-semibold">
+                  <time dateTime={vehicle.soldOn}>
+                    {formatDay(vehicle.soldOn)}
+                  </time>
+                </dd>
+              </div>
+            ) : null}
             <div>
               <dt className="text-sm text-fg-muted">Last change</dt>
               <dd className="text-lg font-semibold">

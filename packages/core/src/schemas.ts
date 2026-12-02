@@ -2,6 +2,23 @@ import { z } from "zod";
 
 const id = z.string().min(1);
 const timestamp = z.iso.datetime();
+/** A calendar day with no time, such as "2026-12-02". */
+const day = z.iso.date();
+/** A day from a form, where an empty field means "not set". */
+const optionalDay = z.union([z.literal(""), day]).optional();
+
+function soldAfterBought(value: {
+  purchasedOn?: string | undefined;
+  soldOn?: string | undefined;
+}): boolean {
+  return !value.purchasedOn || !value.soldOn
+    ? true
+    : value.soldOn >= value.purchasedOn;
+}
+const soldAfterBoughtIssue = {
+  path: ["soldOn"],
+  message: "The sell date is before the purchase date.",
+};
 
 /** Every kind of RC vehicle the garage supports. */
 export const vehicleTypes = [
@@ -27,6 +44,12 @@ export const vehicleSchema = z.object({
   notes: z.string().max(4000).nullable(),
   /** Free-form specs so each vehicle type can carry its own fields. */
   specs: z.record(z.string(), z.string()),
+  /**
+   * When the rig was bought and, if it has gone, sold. Both are optional.
+   * Garages saved before these existed load with them unset.
+   */
+  purchasedOn: day.nullable().default(null),
+  soldOn: day.nullable().default(null),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -99,15 +122,19 @@ export type Message = z.infer<typeof messageSchema>;
 
 // Inputs. Forms, API routes and AI tools all validate against these.
 
-export const createVehicleInputSchema = z.object({
-  ownerId: id,
-  name: vehicleSchema.shape.name,
-  type: vehicleTypeSchema,
-  make: z.string().trim().max(80).optional(),
-  model: z.string().trim().max(80).optional(),
-  notes: z.string().max(4000).optional(),
-  specs: z.record(z.string(), z.string()).optional(),
-});
+export const createVehicleInputSchema = z
+  .object({
+    ownerId: id,
+    name: vehicleSchema.shape.name,
+    type: vehicleTypeSchema,
+    make: z.string().trim().max(80).optional(),
+    model: z.string().trim().max(80).optional(),
+    notes: z.string().max(4000).optional(),
+    specs: z.record(z.string(), z.string()).optional(),
+    purchasedOn: optionalDay,
+    soldOn: optionalDay,
+  })
+  .refine(soldAfterBought, soldAfterBoughtIssue);
 export type CreateVehicleInput = z.infer<typeof createVehicleInputSchema>;
 
 export const installPartInputSchema = z.object({
@@ -131,17 +158,24 @@ export const addNoteInputSchema = z.object({
 });
 export type AddNoteInput = z.input<typeof addNoteInputSchema>;
 
-export const updateVehicleInputSchema = z.object({
-  vehicleId: id,
-  name: vehicleSchema.shape.name,
-  type: vehicleTypeSchema,
-  make: z.string().trim().max(80).optional(),
-  model: z.string().trim().max(80).optional(),
-  notes: z.string().trim().max(4000).optional(),
-  specs: z
-    .record(z.string().trim().min(1).max(60), z.string().trim().min(1).max(200))
-    .optional(),
-});
+export const updateVehicleInputSchema = z
+  .object({
+    vehicleId: id,
+    name: vehicleSchema.shape.name,
+    type: vehicleTypeSchema,
+    make: z.string().trim().max(80).optional(),
+    model: z.string().trim().max(80).optional(),
+    notes: z.string().trim().max(4000).optional(),
+    specs: z
+      .record(
+        z.string().trim().min(1).max(60),
+        z.string().trim().min(1).max(200),
+      )
+      .optional(),
+    purchasedOn: optionalDay,
+    soldOn: optionalDay,
+  })
+  .refine(soldAfterBought, soldAfterBoughtIssue);
 export type UpdateVehicleInput = z.infer<typeof updateVehicleInputSchema>;
 
 export const removePartInputSchema = z.object({

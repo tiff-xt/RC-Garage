@@ -67,6 +67,12 @@ export default function TermsPage() {
         incomplete, including about your own garage. Check anything that matters
         against the manufacturer&rsquo;s documentation before you rely on it.
       </p>
+      <p>
+        You can choose to run the assistant on your own account with an AI
+        service by adding your key in Settings. If you do, that service&rsquo;s
+        terms apply to your use of it, any charges it makes are yours to pay,
+        and keeping your key safe is your responsibility.
+      </p>
 
       <h2>Safety</h2>
       <p>

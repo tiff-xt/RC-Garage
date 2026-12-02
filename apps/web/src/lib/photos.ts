@@ -63,6 +63,43 @@ export async function listPhotos(vehicleId: string): Promise<RigPhoto[]> {
   return rows.map((row) => ({ ...row, url: urls.get(row.path) ?? null }));
 }
 
+const coverRows = z.array(
+  z.object({ vehicle_id: z.string(), path: z.string() }),
+);
+
+/**
+ * One photo per rig for the garage cards: the first one added. Returns a
+ * link for each rig that has photos, keyed by the rig's id.
+ */
+export async function listCovers(): Promise<Map<string, string>> {
+  const supabase = client();
+  const { data, error } = await supabase
+    .from("vehicle_photos")
+    .select("vehicle_id, path")
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Could not load photos: ${error.message}`);
+
+  const firstPath = new Map<string, string>();
+  for (const row of coverRows.parse(data)) {
+    if (!firstPath.has(row.vehicle_id)) firstPath.set(row.vehicle_id, row.path);
+  }
+  if (firstPath.size === 0) return new Map();
+
+  // One request signs every link.
+  const signed = await supabase.storage
+    .from(BUCKET)
+    .createSignedUrls([...firstPath.values()], LINK_LIFETIME);
+  const urls = new Map(
+    (signed.data ?? []).map((item) => [item.path, item.signedUrl]),
+  );
+  const covers = new Map<string, string>();
+  for (const [vehicleId, path] of firstPath) {
+    const url = urls.get(path);
+    if (url) covers.set(vehicleId, url);
+  }
+  return covers;
+}
+
 interface PreparedImage {
   blob: Blob;
   width: number;

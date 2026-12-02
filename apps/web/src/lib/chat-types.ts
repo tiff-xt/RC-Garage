@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ownKeySchema } from "./ai-providers";
 
 /*
  * Shapes shared by the chat server route and the chat screens.
@@ -48,6 +49,8 @@ export const chatRequestSchema = z.object({
   /** Ties a new conversation to a rig. Ignored for an existing one. */
   vehicleId: z.uuid().optional(),
   message: z.string().trim().min(1).max(2000),
+  /** The person's own AI key, if they have set one. Used once, never stored. */
+  ownKey: ownKeySchema.optional(),
 });
 export type ChatRequest = z.infer<typeof chatRequestSchema>;
 
@@ -57,10 +60,18 @@ export type ChatErrorCode =
   | "invalid"
   | "daily_limit"
   | "busy"
+  | "own_key_rejected"
+  | "own_key_limit"
+  | "own_key_model"
   | "failed";
 
 export type ChatResponse =
-  | { ok: true; threadId: string; remainingToday: number }
+  | {
+      ok: true;
+      threadId: string;
+      /** Null when the person uses their own key, which has no daily limit. */
+      remainingToday: number | null;
+    }
   | { ok: false; error: ChatErrorCode; limit?: number };
 
 /** One line describing a proposal, for the confirm card. */
