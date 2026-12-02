@@ -95,7 +95,9 @@ export function EditEntryDialog({ entry, onClose, onDone }: EntryDialogProps) {
             error={errors.occurredAt}
           />
           <div className="flex flex-wrap gap-3">
-            <Button type="submit">Save entry</Button>
+            <Button type="submit" variant="confirm">
+              Save entry
+            </Button>
             <Button variant="ghost" onClick={onClose}>
               Cancel
             </Button>

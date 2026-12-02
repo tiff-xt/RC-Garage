@@ -133,7 +133,12 @@ function AuthForm<Schema extends z.ZodType>({
           Show password
         </label>
       ) : null}
-      <Button type="submit" aria-disabled={isPending} className="self-start">
+      <Button
+        type="submit"
+        variant="confirm"
+        aria-disabled={isPending}
+        className="self-start"
+      >
         {isPending ? "Working…" : submitLabel}
       </Button>
       <FormStatus status={status} />

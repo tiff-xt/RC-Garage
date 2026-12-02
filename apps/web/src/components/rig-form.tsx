@@ -264,7 +264,7 @@ export function RigFormFields({
       </fieldset>
 
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" aria-disabled={isSaving}>
+        <Button type="submit" variant="confirm" aria-disabled={isSaving}>
           {isSaving ? "Saving…" : vehicle ? "Save changes" : "Add rig"}
         </Button>
         {onCancel ? (
