@@ -1,11 +1,18 @@
+"use client";
+
 import { IconDeviceMobile } from "@tabler/icons-react";
 import Link from "next/link";
+import { useSession } from "@/lib/session";
 
 /**
  * Tells a guest where their data lives and what an account adds. It is the
- * steady, low-pressure signup prompt on every app screen.
+ * steady, low-pressure signup prompt on every app screen, and disappears
+ * once someone is signed in.
  */
 export function GuestBanner() {
+  const session = useSession();
+  if (session.status !== "guest") return null;
+
   return (
     <aside
       aria-label="Guest mode"

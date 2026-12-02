@@ -1,6 +1,6 @@
 "use client";
 
-import { GUEST_OWNER_ID, selectHistory, selectVehicles } from "@rc-garage/core";
+import { selectHistory, selectVehicles } from "@rc-garage/core";
 import {
   Button,
   buttonStyles,
@@ -9,15 +9,80 @@ import {
   DisplayHeading,
   SectionHeading,
 } from "@rc-garage/ui";
-import { IconDownload, IconTrash, IconUpload } from "@tabler/icons-react";
+import {
+  IconDownload,
+  IconLogout,
+  IconTrash,
+  IconUpload,
+} from "@tabler/icons-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState, type ChangeEvent } from "react";
+import { getAuthClient } from "@/lib/auth";
 import { todayInputValue } from "@/lib/dates";
 import { downloadFile } from "@/lib/download";
 import type { FormStatusState } from "@/lib/forms";
+import { useSession } from "@/lib/session";
 import { clearGarage, garageService, useGarage } from "@/lib/use-garage";
 import { FormStatus } from "./form-status";
 import { GarageLoading } from "./garage-states";
+
+function AccountCard() {
+  const session = useSession();
+  const router = useRouter();
+
+  if (session.status === "user") {
+    return (
+      <Card className="flex flex-col gap-4">
+        <SectionHeading>Account</SectionHeading>
+        <p>
+          Signed in as <span className="font-semibold">{session.email}</span>.
+          Your garage is saved to your account and follows you to any device.
+        </p>
+        <Button
+          variant="secondary"
+          className="self-start"
+          onClick={() => {
+            void getAuthClient()
+              .signOut()
+              .then(() => {
+                router.push("/");
+              });
+          }}
+        >
+          <IconLogout aria-hidden className="size-5" />
+          Log out
+        </Button>
+        <p className="text-sm text-fg-muted">
+          To delete your account and everything in it, email us from the address
+          above.
+        </p>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="flex flex-col gap-4">
+      <SectionHeading>Account</SectionHeading>
+      <p>
+        You are using guest mode. Your garage is saved in this browser on this
+        device only, so clearing your browser data would erase it.
+      </p>
+      <p className="text-fg-muted">
+        An account backs it up, lets you open it on any device, and unlocks the
+        chat assistant.
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/signup" className={buttonStyles()}>
+          Create an account
+        </Link>
+        <Link href="/login" className={buttonStyles({ variant: "ghost" })}>
+          Log in
+        </Link>
+      </div>
+    </Card>
+  );
+}
 
 export function SettingsScreen() {
   const garage = useGarage();
@@ -27,11 +92,17 @@ export function SettingsScreen() {
 
   if (!garage) return <GarageLoading />;
 
-  const rigCount = selectVehicles(garage.data, GUEST_OWNER_ID).length;
-  const entryCount = selectHistory(garage.data, GUEST_OWNER_ID).length;
+  const { ownerId } = garage;
+  const isGuest = garage.mode === "guest";
+  const rigCount = selectVehicles(garage.data, ownerId).length;
+  const entryCount = selectHistory(garage.data, ownerId).length;
+  const rigs = rigCount === 1 ? "1 rig" : `${rigCount} rigs`;
+  const entries =
+    entryCount === 1 ? "1 history entry" : `${entryCount} history entries`;
+  const where = isGuest ? "this browser" : "your account";
 
   async function handleExport() {
-    const backup = await garageService().exportGarage(GUEST_OWNER_ID);
+    const backup = await garageService().exportGarage(ownerId);
     downloadFile(
       `rc-garage-backup-${todayInputValue()}.json`,
       JSON.stringify(backup, null, 2),
@@ -46,7 +117,7 @@ export function SettingsScreen() {
     if (!file) return;
     try {
       const added = await garageService().importGarage(
-        GUEST_OWNER_ID,
+        ownerId,
         JSON.parse(await file.text()),
       );
       setStatus({
@@ -62,7 +133,20 @@ export function SettingsScreen() {
       setStatus({
         tone: "error",
         message:
-          "That file could not be read. Choose a backup file downloaded from this page.",
+          "That file could not be loaded. Choose a backup file downloaded from this page.",
+      });
+    }
+  }
+
+  async function handleClear() {
+    setConfirmingClear(false);
+    try {
+      await clearGarage();
+      setStatus({ tone: "success", message: "All data deleted." });
+    } catch {
+      setStatus({
+        tone: "error",
+        message: "Not everything could be deleted. Try again.",
       });
     }
   }
@@ -71,35 +155,13 @@ export function SettingsScreen() {
     <div className="mx-auto flex max-w-2xl flex-col gap-8">
       <DisplayHeading>Settings</DisplayHeading>
 
-      <Card className="flex flex-col gap-4">
-        <SectionHeading>Account</SectionHeading>
-        <p>
-          You are using guest mode. Your garage is saved in this browser on this
-          device only, so clearing your browser data would erase it.
-        </p>
-        <p className="text-fg-muted">
-          An account backs it up, lets you open it on any device, and unlocks
-          the chat assistant.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/signup" className={buttonStyles()}>
-            Create an account
-          </Link>
-          <Link href="/login" className={buttonStyles({ variant: "ghost" })}>
-            Log in
-          </Link>
-        </div>
-      </Card>
+      <AccountCard />
 
       <Card className="flex flex-col gap-4">
         <SectionHeading>Your data</SectionHeading>
         <p className="text-fg-muted">
-          {rigCount === 1 ? "1 rig" : `${rigCount} rigs`} and{" "}
-          {entryCount === 1
-            ? "1 history entry"
-            : `${entryCount} history entries`}{" "}
-          on this device. Your data is yours: download it any time, and load it
-          into another browser.
+          {rigs} and {entries} in {where}. Your data is yours: download it any
+          time, and load it somewhere else.
         </p>
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={() => void handleExport()}>
@@ -124,19 +186,12 @@ export function SettingsScreen() {
           />
         </div>
         <FormStatus status={status} />
-        {garage.saveFailed ? (
-          <p className="font-medium text-danger-text">
-            <span className="font-semibold">Error: </span>
-            Your latest change could not be saved in this browser. Download a
-            backup now so you do not lose it.
-          </p>
-        ) : null}
       </Card>
 
       <Card className="flex flex-col gap-4">
         <SectionHeading>Delete everything</SectionHeading>
         <p className="text-fg-muted">
-          Removes every rig and all history from this browser. Download a backup
+          Removes every rig and all history from {where}. Download a backup
           first if you might want it back.
         </p>
         <Button
@@ -159,22 +214,11 @@ export function SettingsScreen() {
         title="Delete all data?"
       >
         <p>
-          This permanently deletes{" "}
-          {rigCount === 1 ? "1 rig" : `${rigCount} rigs`} and{" "}
-          {entryCount === 1
-            ? "1 history entry"
-            : `${entryCount} history entries`}{" "}
-          from this browser. This cannot be undone.
+          This permanently deletes {rigs} and {entries} from {where}. This
+          cannot be undone.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Button
-            variant="danger"
-            onClick={() => {
-              clearGarage();
-              setConfirmingClear(false);
-              setStatus({ tone: "success", message: "All data deleted." });
-            }}
-          >
+          <Button variant="danger" onClick={() => void handleClear()}>
             Delete everything
           </Button>
           <Button

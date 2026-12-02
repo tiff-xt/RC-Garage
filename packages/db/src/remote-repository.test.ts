@@ -1,0 +1,280 @@
+import { readFileSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { createGarageService } from "@rc-garage/core";
+import { beforeAll, describe, expect, it } from "vitest";
+import {
+  RemoteGarageRepository,
+  type GarageBackend,
+  type GarageOp,
+} from "./remote-repository";
+
+/*
+ * Runs the real setup script against an in-process Postgres, then drives the
+ * garage service through the repository as two different signed-in people.
+ * This checks the tables, the access rules and the save function together.
+ */
+
+const ALICE = "00000000-0000-4000-8000-00000000000a";
+const BOB = "00000000-0000-4000-8000-00000000000b";
+
+// The parts of Supabase that the setup script relies on.
+const supabaseStandIn = `
+  create schema auth;
+  create table auth.users (id uuid primary key);
+  create function auth.uid() returns uuid language sql stable as $$
+    select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+  $$;
+  create role authenticated nologin;
+  create role anon nologin;
+  grant usage on schema public, auth to authenticated, anon;
+  insert into auth.users (id) values ('${ALICE}'), ('${BOB}');
+`;
+
+let db: PGlite;
+
+/** A backend that acts as one signed-in person, or as a visitor when null. */
+function backendFor(userId: string | null): GarageBackend {
+  async function asUser<T>(
+    run: (query: PGlite["query"]) => Promise<T>,
+  ): Promise<T> {
+    return db.transaction(async (tx) => {
+      await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [
+        userId ?? "",
+      ]);
+      await tx.exec(`set local role ${userId ? "authenticated" : "anon"}`);
+      return run(tx.query.bind(tx) as PGlite["query"]);
+    });
+  }
+
+  return {
+    select(table, where = {}) {
+      const columns = Object.keys(where);
+      const filter = columns
+        .map((column, index) => `${column} = $${index + 1}`)
+        .join(" and ");
+      return asUser(async (query) => {
+        const result = await query(
+          `select * from ${table}${filter ? ` where ${filter}` : ""}`,
+          Object.values(where),
+        );
+        return result.rows;
+      });
+    },
+    async applyOps(ops: GarageOp[]) {
+      await asUser((query) =>
+        query("select apply_garage_ops($1::jsonb)", [JSON.stringify(ops)]),
+      );
+    },
+  };
+}
+
+function serviceFor(userId: string) {
+  const repo = new RemoteGarageRepository(backendFor(userId));
+  return { repo, service: createGarageService(repo) };
+}
+
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(supabaseStandIn);
+  await db.exec(
+    readFileSync(new URL("../supabase/0001_init.sql", import.meta.url), "utf8"),
+  );
+});
+
+describe("remote garage repository on the real database setup", () => {
+  it("runs the full garage workflow for a signed-in person", async () => {
+    const { repo, service } = serviceFor(ALICE);
+
+    const rig = await service.createVehicle({
+      ownerId: ALICE,
+      name: "XR5",
+      type: "car",
+      specs: { Battery: "6S" },
+    });
+    await service.installPart({
+      vehicleId: rig.id,
+      slot: "esc",
+      name: "Stock ESC",
+    });
+    await service.installPart({
+      vehicleId: rig.id,
+      slot: "ESC",
+      name: "Max4 ESC",
+      source: "chat",
+    });
+    await service.updateVehicle({
+      vehicleId: rig.id,
+      name: "XR5 Race",
+      type: "car",
+      specs: { Battery: "8S" },
+    });
+    const note = await service.addNote({
+      vehicleId: rig.id,
+      type: "maintenance",
+      summary: "Rebult diffs",
+    });
+    await service.updateEntry({
+      eventId: note.id,
+      summary: "Rebuilt diffs",
+      occurredAt: "2026-11-01T19:00:00.000Z",
+    });
+
+    const profile = await service.getVehicleProfile(rig.id);
+    expect(profile?.vehicle).toMatchObject({
+      name: "XR5 Race",
+      ownerId: ALICE,
+      specs: { Battery: "8S" },
+    });
+    expect(profile?.components.map((c) => c.name)).toEqual(["Max4 ESC"]);
+    expect(profile?.history.map((e) => e.type).sort()).toEqual([
+      "created",
+      "maintenance",
+      "part_installed",
+      "part_installed",
+      "spec_changed",
+      "spec_changed",
+    ]);
+    const swap = profile?.history.find((e) => e.after === "Max4 ESC");
+    expect(swap).toMatchObject({ before: "Stock ESC", source: "chat" });
+    const edited = profile?.history.find((e) => e.id === note.id);
+    expect(edited?.summary).toBe("Rebuilt diffs");
+    expect(edited?.occurredAt).toBe("2026-11-01T19:00:00.000Z");
+    expect(edited?.editedAt).not.toBeNull();
+
+    const [part] = profile?.components ?? [];
+    if (!part) throw new Error("expected a part");
+    await service.removePart({ vehicleId: rig.id, componentId: part.id });
+    await service.deleteEntry(note.id);
+
+    const all = await repo.loadAll();
+    expect(all.vehicles).toHaveLength(1);
+    expect(all.components.every((c) => c.removedAt !== null)).toBe(true);
+    expect(all.events.some((e) => e.id === note.id)).toBe(false);
+
+    await service.deleteVehicle(rig.id);
+    expect(await repo.loadAll()).toEqual({
+      vehicles: [],
+      components: [],
+      events: [],
+    });
+  });
+
+  it("keeps one person's garage invisible and untouchable to another", async () => {
+    const alice = serviceFor(ALICE);
+    const bob = serviceFor(BOB);
+    const rig = await alice.service.createVehicle({
+      ownerId: ALICE,
+      name: "Private rig",
+      type: "drone",
+    });
+
+    expect(await bob.service.listVehicles(ALICE)).toEqual([]);
+    expect(await bob.service.getVehicleProfile(rig.id)).toBeNull();
+    expect((await bob.repo.loadAll()).vehicles).toEqual([]);
+
+    // Bob sends raw changes aimed at Alice's rig.
+    const bobBackend = backendFor(BOB);
+    await bobBackend.applyOps([
+      { op: "delete_vehicle", data: { id: rig.id } },
+      {
+        op: "touch_vehicle",
+        data: { id: rig.id, updated_at: "2030-01-01T00:00:00.000Z" },
+      },
+    ]);
+    await expect(
+      bobBackend.applyOps([
+        {
+          op: "insert_component",
+          data: {
+            id: "00000000-0000-4000-8000-0000000000c1",
+            vehicle_id: rig.id,
+            slot: "esc",
+            name: "Planted part",
+            installed_at: "2026-12-01T00:00:00.000Z",
+            removed_at: null,
+          },
+        },
+      ]),
+    ).rejects.toThrow(/row-level security/);
+
+    const profile = await alice.service.getVehicleProfile(rig.id);
+    expect(profile?.vehicle.updatedAt).toBe(rig.updatedAt);
+    expect(profile?.components).toEqual([]);
+    await alice.service.deleteVehicle(rig.id);
+  });
+
+  it("always records the signed-in person as owner", async () => {
+    const backend = backendFor(ALICE);
+    const id = "00000000-0000-4000-8000-0000000000d1";
+    await backend.applyOps([
+      {
+        op: "insert_vehicle",
+        data: {
+          id,
+          owner_id: BOB,
+          name: "Mislabelled",
+          type: "boat",
+          make: null,
+          model: null,
+          notes: null,
+          specs: {},
+          created_at: "2026-12-01T00:00:00.000Z",
+          updated_at: "2026-12-01T00:00:00.000Z",
+        },
+      },
+    ]);
+    const repo = new RemoteGarageRepository(backend);
+    expect((await repo.getVehicle(id))?.ownerId).toBe(ALICE);
+    await repo.deleteVehicle(id);
+  });
+
+  it("saves a batch completely or not at all", async () => {
+    const backend = backendFor(ALICE);
+    const id = "00000000-0000-4000-8000-0000000000e1";
+    await expect(
+      backend.applyOps([
+        {
+          op: "insert_vehicle",
+          data: {
+            id,
+            name: "Half saved",
+            type: "car",
+            make: null,
+            model: null,
+            notes: null,
+            specs: {},
+            created_at: "2026-12-01T00:00:00.000Z",
+            updated_at: "2026-12-01T00:00:00.000Z",
+          },
+        },
+        {
+          op: "insert_event",
+          data: { id, vehicle_id: id, type: "not_a_type" },
+        },
+      ]),
+    ).rejects.toThrow();
+    expect(await new RemoteGarageRepository(backend).getVehicle(id)).toBeNull();
+  });
+
+  it("sends nothing when the work inside a transaction fails", async () => {
+    const { repo, service } = serviceFor(ALICE);
+    await expect(
+      service.installPart({
+        vehicleId: "00000000-0000-4000-8000-0000000000f1",
+        slot: "esc",
+        name: "Orphan",
+      }),
+    ).rejects.toThrow();
+    expect((await repo.loadAll()).components).toEqual([]);
+  });
+
+  it("gives visitors who are not signed in no access", async () => {
+    const visitor = backendFor(null);
+    await expect(visitor.select("vehicles")).rejects.toThrow(
+      /permission denied/,
+    );
+    await expect(
+      visitor.applyOps([{ op: "delete_vehicle", data: { id: ALICE } }]),
+    ).rejects.toThrow(/permission denied/);
+  });
+});
