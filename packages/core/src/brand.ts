@@ -14,7 +14,9 @@ export const brand = {
    * none are left.
    */
   legal: {
-    operator: "[YOUR FULL LEGAL NAME OR COMPANY NAME]",
+    // A plain brand name, not a registered company. Change this, and
+    // register the name, before the service takes payments.
+    operator: "RC Garage",
     contactEmail: "[CONTACT EMAIL]",
     governingLaw: "Colorado",
     effectiveDate: "[EFFECTIVE DATE]",
