@@ -39,7 +39,7 @@ export function Dialog({
       aria-labelledby={titleId}
       onClose={onClose}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-card border border-border bg-surface p-6 text-fg shadow-card backdrop:bg-black/55",
+        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-card border border-border bg-surface p-6 text-fg shadow-card backdrop:bg-black/55",
         className,
       )}
     >

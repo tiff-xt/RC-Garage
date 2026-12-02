@@ -62,13 +62,26 @@ function readSpecs(
   return { specs };
 }
 
-function RigFormFields({
-  vehicle,
-  ownerId,
-}: {
+export interface RigFormFieldsProps {
+  /** The rig being edited, or null to add a new one. */
   vehicle: Vehicle | null;
   ownerId: string;
-}) {
+  /** Called after a successful save. Defaults to opening the rig's page. */
+  onSaved?: (vehicle: Vehicle) => void;
+  /** Called by Cancel. Defaults to a link back to where the form came from. */
+  onCancel?: () => void;
+}
+
+/**
+ * The add and edit form itself, without a page around it, so it can sit in
+ * a dialog over the garage or on its own page.
+ */
+export function RigFormFields({
+  vehicle,
+  ownerId,
+  onSaved,
+  onCancel,
+}: RigFormFieldsProps) {
   const router = useRouter();
   const [rows, setRows] = useState<SpecRow[]>(() =>
     Object.entries(vehicle?.specs ?? {}).map(([name, value]) => ({
@@ -122,7 +135,8 @@ function RigFormFields({
             ownerId,
             ...fields,
           });
-      router.push(`/garage/${saved.id}`);
+      if (onSaved) onSaved(saved);
+      else router.push(`/garage/${saved.id}`);
     } catch (error) {
       setIsSaving(false);
       const fieldErrors = fieldErrorsFrom(error, messages);
@@ -130,7 +144,7 @@ function RigFormFields({
       setErrors(fieldErrors);
       setStatus({
         tone: "error",
-        message: "Not saved. Fix the fields below and try again.",
+        message: "Not saved. Fix the fields above and try again.",
       });
     }
   }
@@ -141,11 +155,9 @@ function RigFormFields({
       noValidate
       className="flex flex-col gap-6"
     >
-      <FormStatus status={status} />
       <TextField
         label="Name"
         name="name"
-        hint="What you call it, such as XR5."
         autoComplete="off"
         required
         maxLength={80}
@@ -255,10 +267,20 @@ function RigFormFields({
         <Button type="submit" aria-disabled={isSaving}>
           {isSaving ? "Saving…" : vehicle ? "Save changes" : "Add rig"}
         </Button>
-        <Link href={cancelHref} className={buttonStyles({ variant: "ghost" })}>
-          Cancel
-        </Link>
+        {onCancel ? (
+          <Button variant="ghost" onClick={onCancel}>
+            Cancel
+          </Button>
+        ) : (
+          <Link
+            href={cancelHref}
+            className={buttonStyles({ variant: "ghost" })}
+          >
+            Cancel
+          </Link>
+        )}
       </div>
+      <FormStatus status={status} />
     </form>
   );
 }

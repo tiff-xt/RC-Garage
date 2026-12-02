@@ -8,23 +8,29 @@ import {
 } from "@rc-garage/core";
 import {
   Button,
-  buttonStyles,
+  Dialog,
   DisplayHeading,
   LogoMark,
   TextField,
 } from "@rc-garage/ui";
 import { IconPlus } from "@tabler/icons-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { addSampleRig } from "@/lib/sample";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeLabels } from "@/lib/vehicle-types";
 import { GarageLoading } from "./garage-states";
+import { RigFormFields } from "./rig-form";
 import { VehicleCard } from "./vehicle-card";
 
 /** First-run view: explains the payoff and offers two ways to start. */
-function EmptyGarage({ ownerId }: { ownerId: string }) {
+function EmptyGarage({
+  ownerId,
+  onAdd,
+}: {
+  ownerId: string;
+  onAdd: () => void;
+}) {
   const router = useRouter();
   const [isAdding, setIsAdding] = useState(false);
 
@@ -51,10 +57,10 @@ function EmptyGarage({ ownerId }: { ownerId: string }) {
           the answer is here with a date on it.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/garage/new" className={buttonStyles({ size: "lg" })}>
+          <Button size="lg" onClick={onAdd}>
             <IconPlus aria-hidden className="size-5" />
             Add your first rig
-          </Link>
+          </Button>
           <Button
             variant="secondary"
             size="lg"
@@ -74,6 +80,12 @@ function EmptyGarage({ ownerId }: { ownerId: string }) {
 export function GarageScreen() {
   const garage = useGarage();
   const [query, setQuery] = useState("");
+  // Adding a rig happens in a dialog over the garage, so the list stays in
+  // view. The /garage/new page still exists for direct links.
+  const [adding, setAdding] = useState(false);
+  const openAdd = () => {
+    setAdding(true);
+  };
 
   if (!garage) return <GarageLoading />;
 
@@ -107,15 +119,15 @@ export function GarageScreen() {
           ) : null}
         </div>
         {vehicles.length > 0 ? (
-          <Link href="/garage/new" className={buttonStyles()}>
+          <Button onClick={openAdd}>
             <IconPlus aria-hidden className="size-5" />
             Add rig
-          </Link>
+          </Button>
         ) : null}
       </div>
 
       {vehicles.length === 0 ? (
-        <EmptyGarage ownerId={garage.ownerId} />
+        <EmptyGarage ownerId={garage.ownerId} onAdd={openAdd} />
       ) : (
         <>
           {vehicles.length > 3 ? (
@@ -154,19 +166,36 @@ export function GarageScreen() {
               ))}
               {needle ? null : (
                 <li>
-                  <Link
-                    href="/garage/new"
-                    className="flex h-full min-h-52 flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-line text-lg font-semibold text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+                  <button
+                    type="button"
+                    onClick={openAdd}
+                    className="flex h-full min-h-52 w-full flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-line text-lg font-semibold text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
                   >
                     <IconPlus aria-hidden className="size-8" />
                     Park another rig
-                  </Link>
+                  </button>
                 </li>
               )}
             </ul>
           )}
         </>
       )}
+
+      <Dialog
+        open={adding}
+        onClose={() => {
+          setAdding(false);
+        }}
+        title="Add rig"
+      >
+        <RigFormFields
+          vehicle={null}
+          ownerId={garage.ownerId}
+          onCancel={() => {
+            setAdding(false);
+          }}
+        />
+      </Dialog>
     </div>
   );
 }

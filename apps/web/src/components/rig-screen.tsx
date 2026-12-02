@@ -3,7 +3,6 @@
 import { selectProfile, type Component } from "@rc-garage/core";
 import {
   Button,
-  buttonStyles,
   Card,
   cn,
   Dialog,
@@ -22,6 +21,7 @@ import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
 import { FormStatus } from "./form-status";
 import { GarageLoading, RigNotFound } from "./garage-states";
 import { HistoryList, type ListedEntry } from "./history-list";
+import { RigFormFields } from "./rig-form";
 import { AddEntryForm, InstallPartForm } from "./rig-forms";
 
 const logTabs = [
@@ -111,6 +111,7 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
   const [deleting, setDeleting] = useState<ListedEntry | null>(null);
   const [removingPart, setRemovingPart] = useState<Component | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [editingRig, setEditingRig] = useState(false);
   const [partsStatus, setPartsStatus] = useState<FormStatusState | null>(null);
   const [historyStatus, setHistoryStatus] = useState<FormStatusState | null>(
     null,
@@ -171,13 +172,15 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
               </DisplayHeading>
             </div>
             <div className="flex gap-2">
-              <Link
-                href={`/garage/${vehicle.id}/edit`}
-                className={buttonStyles({ variant: "secondary" })}
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setEditingRig(true);
+                }}
               >
                 <IconPencil aria-hidden className="size-5" />
                 Edit
-              </Link>
+              </Button>
               <Button
                 variant="ghost"
                 className="w-11 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
@@ -330,6 +333,25 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
           setHistoryStatus({ tone: "success", message });
         }}
       />
+      <Dialog
+        open={editingRig}
+        onClose={() => {
+          setEditingRig(false);
+        }}
+        title={`Edit ${vehicle.name}`}
+      >
+        <RigFormFields
+          vehicle={vehicle}
+          ownerId={garage.ownerId}
+          onCancel={() => {
+            setEditingRig(false);
+          }}
+          onSaved={() => {
+            setEditingRig(false);
+            setHistoryStatus({ tone: "success", message: "Changes saved." });
+          }}
+        />
+      </Dialog>
       <Dialog
         open={removingPart !== null}
         onClose={() => {
