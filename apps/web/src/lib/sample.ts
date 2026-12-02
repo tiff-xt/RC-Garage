@@ -1,12 +1,15 @@
-import { GUEST_OWNER_ID, type GarageService } from "@rc-garage/core";
+import type { GarageService } from "@rc-garage/core";
 
 /**
  * Adds a small example rig so a first-time visitor can see what a filled-in
  * profile and history look like before typing anything. Returns its id.
  */
-export async function addSampleRig(service: GarageService): Promise<string> {
+export async function addSampleRig(
+  service: GarageService,
+  ownerId: string,
+): Promise<string> {
   const vehicle = await service.createVehicle({
-    ownerId: GUEST_OWNER_ID,
+    ownerId,
     name: "Sample rig",
     type: "truck",
     notes: "An example to show how a rig looks. Edit it or delete it.",

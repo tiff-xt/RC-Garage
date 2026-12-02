@@ -3,7 +3,10 @@
 import { Button, buttonStyles } from "@rc-garage/ui";
 import { IconMoon, IconSettings, IconSun } from "@tabler/icons-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
+import { getAuthClient } from "@/lib/auth";
+import { useSession } from "@/lib/session";
 
 /**
  * The secondary actions laid out in the header on wide screens. On phones
@@ -11,6 +14,8 @@ import { useTheme } from "next-themes";
  */
 export function HeaderActions() {
   const { resolvedTheme, setTheme } = useTheme();
+  const session = useSession();
+  const router = useRouter();
 
   return (
     <div className="hidden items-center gap-1 md:flex">
@@ -37,18 +42,35 @@ export function HeaderActions() {
       >
         <IconSettings aria-hidden className="size-5" />
       </Link>
-      <Link href="/login" className={buttonStyles({ variant: "ghost" })}>
-        Log in
-      </Link>
-      <Link
-        href="/signup"
-        className={buttonStyles({
-          variant: "secondary",
-          className: "hidden lg:inline-flex",
-        })}
-      >
-        Sign up
-      </Link>
+      {session.status === "user" ? (
+        <Button
+          variant="ghost"
+          onClick={() => {
+            void getAuthClient()
+              .signOut()
+              .then(() => {
+                router.push("/");
+              });
+          }}
+        >
+          Log out
+        </Button>
+      ) : session.status === "guest" ? (
+        <>
+          <Link href="/login" className={buttonStyles({ variant: "ghost" })}>
+            Log in
+          </Link>
+          <Link
+            href="/signup"
+            className={buttonStyles({
+              variant: "secondary",
+              className: "hidden lg:inline-flex",
+            })}
+          >
+            Sign up
+          </Link>
+        </>
+      ) : null}
     </div>
   );
 }

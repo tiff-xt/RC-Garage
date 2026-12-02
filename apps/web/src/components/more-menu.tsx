@@ -4,6 +4,7 @@ import { Button, cn } from "@rc-garage/ui";
 import {
   IconDotsVertical,
   IconLogin2,
+  IconLogout,
   IconMoon,
   IconSettings,
   IconSun,
@@ -11,10 +12,12 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { getAuthClient } from "@/lib/auth";
 import { isAppRoute, primaryNav } from "@/lib/nav";
+import { useSession } from "@/lib/session";
 
 const itemClass =
   "flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-left font-medium text-fg transition-colors hover:bg-surface-raised";
@@ -51,6 +54,8 @@ export function MoreMenu() {
   const [open, setOpen] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
   const pathname = usePathname();
+  const router = useRouter();
+  const session = useSession();
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -141,12 +146,34 @@ export function MoreMenu() {
               </button>
             </li>
             <li aria-hidden className="my-2 border-t border-border" />
-            <MenuLink href="/login" icon={IconLogin2} onNavigate={close}>
-              Log in
-            </MenuLink>
-            <MenuLink href="/signup" icon={IconUserPlus} onNavigate={close}>
-              Create an account
-            </MenuLink>
+            {session.status === "user" ? (
+              <li>
+                <button
+                  type="button"
+                  className={itemClass}
+                  onClick={() => {
+                    close();
+                    void getAuthClient()
+                      .signOut()
+                      .then(() => {
+                        router.push("/");
+                      });
+                  }}
+                >
+                  <IconLogout aria-hidden className="size-5 text-fg-muted" />
+                  Log out
+                </button>
+              </li>
+            ) : (
+              <>
+                <MenuLink href="/login" icon={IconLogin2} onNavigate={close}>
+                  Log in
+                </MenuLink>
+                <MenuLink href="/signup" icon={IconUserPlus} onNavigate={close}>
+                  Create an account
+                </MenuLink>
+              </>
+            )}
           </ul>
         ) : null}
       </div>

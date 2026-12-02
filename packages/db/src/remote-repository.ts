@@ -1,0 +1,310 @@
+import {
+  componentSchema,
+  vehicleEventSchema,
+  vehicleSchema,
+  type Component,
+  type GarageData,
+  type GarageRepository,
+  type Vehicle,
+  type VehicleEvent,
+} from "@rc-garage/core";
+import { z } from "zod";
+
+/** Tables the garage repository reads. */
+export type GarageTable = "vehicles" | "components" | "vehicle_events";
+
+/** One change in a batch sent to the `apply_garage_ops` database function. */
+export interface GarageOp {
+  op:
+    | "insert_vehicle"
+    | "update_vehicle"
+    | "touch_vehicle"
+    | "delete_vehicle"
+    | "insert_component"
+    | "remove_component"
+    | "insert_event"
+    | "update_event"
+    | "delete_event";
+  data: Record<string, unknown>;
+}
+
+/**
+ * The two things the repository needs from a database connection. Supabase
+ * provides it in the app; tests provide it with an in-process Postgres.
+ * Access rules in the database decide which rows the caller can touch.
+ */
+export interface GarageBackend {
+  /** Rows of a table where every listed column equals the given value. */
+  select(
+    table: GarageTable,
+    where?: Record<string, string>,
+  ): Promise<unknown[]>;
+  /** Applies every change in the batch, or none of them. */
+  applyOps(ops: GarageOp[]): Promise<void>;
+}
+
+// Postgres timestamps arrive as text with an offset, or as Date objects.
+// Either way they are normalised to the ISO form the rest of the app uses.
+const timestamp = z
+  .union([z.string(), z.date()])
+  .transform((value) => new Date(value).toISOString());
+
+const vehicleRow = z
+  .object({
+    id: z.string(),
+    owner_id: z.string(),
+    name: z.string(),
+    type: z.string(),
+    make: z.string().nullable(),
+    model: z.string().nullable(),
+    notes: z.string().nullable(),
+    specs: z.record(z.string(), z.string()),
+    created_at: timestamp,
+    updated_at: timestamp,
+  })
+  .transform((row) =>
+    vehicleSchema.parse({
+      id: row.id,
+      ownerId: row.owner_id,
+      name: row.name,
+      type: row.type,
+      make: row.make,
+      model: row.model,
+      notes: row.notes,
+      specs: row.specs,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }),
+  );
+
+const componentRow = z
+  .object({
+    id: z.string(),
+    vehicle_id: z.string(),
+    slot: z.string(),
+    name: z.string(),
+    installed_at: timestamp,
+    removed_at: timestamp.nullable(),
+  })
+  .transform((row) =>
+    componentSchema.parse({
+      id: row.id,
+      vehicleId: row.vehicle_id,
+      slot: row.slot,
+      name: row.name,
+      installedAt: row.installed_at,
+      removedAt: row.removed_at,
+    }),
+  );
+
+const eventRow = z
+  .object({
+    id: z.string(),
+    vehicle_id: z.string(),
+    type: z.string(),
+    summary: z.string(),
+    detail: z.string().nullable(),
+    before: z.string().nullable(),
+    after: z.string().nullable(),
+    source: z.string(),
+    occurred_at: timestamp,
+    recorded_at: timestamp,
+    edited_at: timestamp.nullable(),
+  })
+  .transform((row) =>
+    vehicleEventSchema.parse({
+      id: row.id,
+      vehicleId: row.vehicle_id,
+      type: row.type,
+      summary: row.summary,
+      detail: row.detail,
+      before: row.before,
+      after: row.after,
+      source: row.source,
+      occurredAt: row.occurred_at,
+      recordedAt: row.recorded_at,
+      editedAt: row.edited_at,
+    }),
+  );
+
+const vehicleRows = z.array(vehicleRow);
+const componentRows = z.array(componentRow);
+const eventRows = z.array(eventRow);
+
+/**
+ * Garage storage in a remote Postgres database, for signed-in people.
+ *
+ * Reads go straight to the database. Writes made inside `transaction` are
+ * collected and sent as one batch when the work finishes, and the database
+ * applies the batch as a single unit. If the work throws, nothing is sent.
+ * This relies on services reading before they write within a transaction,
+ * which they all do.
+ */
+export class RemoteGarageRepository implements GarageRepository {
+  constructor(
+    private readonly backend: GarageBackend,
+    private readonly pending: GarageOp[] | null = null,
+  ) {}
+
+  /** Everything the caller is allowed to see, in three queries. */
+  async loadAll(): Promise<GarageData> {
+    const [vehicles, components, events] = await Promise.all([
+      this.backend.select("vehicles"),
+      this.backend.select("components"),
+      this.backend.select("vehicle_events"),
+    ]);
+    return {
+      vehicles: vehicleRows.parse(vehicles),
+      components: componentRows.parse(components),
+      events: eventRows.parse(events),
+    };
+  }
+
+  private async write(op: GarageOp): Promise<void> {
+    if (this.pending) this.pending.push(op);
+    else await this.backend.applyOps([op]);
+  }
+
+  async listVehicles(ownerId: string): Promise<Vehicle[]> {
+    return vehicleRows.parse(
+      await this.backend.select("vehicles", { owner_id: ownerId }),
+    );
+  }
+
+  async getVehicle(id: string): Promise<Vehicle | null> {
+    const rows = vehicleRows.parse(
+      await this.backend.select("vehicles", { id }),
+    );
+    return rows[0] ?? null;
+  }
+
+  insertVehicle(vehicle: Vehicle): Promise<void> {
+    return this.write({
+      op: "insert_vehicle",
+      data: {
+        id: vehicle.id,
+        name: vehicle.name,
+        type: vehicle.type,
+        make: vehicle.make,
+        model: vehicle.model,
+        notes: vehicle.notes,
+        specs: vehicle.specs,
+        created_at: vehicle.createdAt,
+        updated_at: vehicle.updatedAt,
+      },
+    });
+  }
+
+  updateVehicle(vehicle: Vehicle): Promise<void> {
+    return this.write({
+      op: "update_vehicle",
+      data: {
+        id: vehicle.id,
+        name: vehicle.name,
+        type: vehicle.type,
+        make: vehicle.make,
+        model: vehicle.model,
+        notes: vehicle.notes,
+        specs: vehicle.specs,
+        updated_at: vehicle.updatedAt,
+      },
+    });
+  }
+
+  touchVehicle(id: string, updatedAt: string): Promise<void> {
+    return this.write({
+      op: "touch_vehicle",
+      data: { id, updated_at: updatedAt },
+    });
+  }
+
+  deleteVehicle(id: string): Promise<void> {
+    return this.write({ op: "delete_vehicle", data: { id } });
+  }
+
+  async listComponents(vehicleId: string): Promise<Component[]> {
+    return componentRows.parse(
+      await this.backend.select("components", { vehicle_id: vehicleId }),
+    );
+  }
+
+  insertComponent(component: Component): Promise<void> {
+    return this.write({
+      op: "insert_component",
+      data: {
+        id: component.id,
+        vehicle_id: component.vehicleId,
+        slot: component.slot,
+        name: component.name,
+        installed_at: component.installedAt,
+        removed_at: component.removedAt,
+      },
+    });
+  }
+
+  markComponentRemoved(id: string, removedAt: string): Promise<void> {
+    return this.write({
+      op: "remove_component",
+      data: { id, removed_at: removedAt },
+    });
+  }
+
+  async listEvents(vehicleId: string): Promise<VehicleEvent[]> {
+    return eventRows.parse(
+      await this.backend.select("vehicle_events", { vehicle_id: vehicleId }),
+    );
+  }
+
+  async getEvent(id: string): Promise<VehicleEvent | null> {
+    const rows = eventRows.parse(
+      await this.backend.select("vehicle_events", { id }),
+    );
+    return rows[0] ?? null;
+  }
+
+  appendEvent(event: VehicleEvent): Promise<void> {
+    return this.write({
+      op: "insert_event",
+      data: {
+        id: event.id,
+        vehicle_id: event.vehicleId,
+        type: event.type,
+        summary: event.summary,
+        detail: event.detail,
+        before: event.before,
+        after: event.after,
+        source: event.source,
+        occurred_at: event.occurredAt,
+        recorded_at: event.recordedAt,
+        edited_at: event.editedAt,
+      },
+    });
+  }
+
+  updateEvent(event: VehicleEvent): Promise<void> {
+    return this.write({
+      op: "update_event",
+      data: {
+        id: event.id,
+        summary: event.summary,
+        detail: event.detail,
+        occurred_at: event.occurredAt,
+        edited_at: event.editedAt,
+      },
+    });
+  }
+
+  deleteEvent(id: string): Promise<void> {
+    return this.write({ op: "delete_event", data: { id } });
+  }
+
+  async transaction<T>(work: (tx: GarageRepository) => Promise<T>): Promise<T> {
+    // Already collecting: join the batch that is in progress.
+    if (this.pending) return work(this);
+
+    const ops: GarageOp[] = [];
+    const result = await work(new RemoteGarageRepository(this.backend, ops));
+    if (ops.length > 0) await this.backend.applyOps(ops);
+    return result;
+  }
+}

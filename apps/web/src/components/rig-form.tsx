@@ -1,6 +1,6 @@
 "use client";
 
-import { GUEST_OWNER_ID, selectProfile, type Vehicle } from "@rc-garage/core";
+import { selectProfile, type Vehicle } from "@rc-garage/core";
 import {
   Button,
   buttonStyles,
@@ -62,7 +62,13 @@ function readSpecs(
   return { specs };
 }
 
-function RigFormFields({ vehicle }: { vehicle: Vehicle | null }) {
+function RigFormFields({
+  vehicle,
+  ownerId,
+}: {
+  vehicle: Vehicle | null;
+  ownerId: string;
+}) {
   const router = useRouter();
   const [rows, setRows] = useState<SpecRow[]>(() =>
     Object.entries(vehicle?.specs ?? {}).map(([name, value]) => ({
@@ -113,7 +119,7 @@ function RigFormFields({ vehicle }: { vehicle: Vehicle | null }) {
             ...fields,
           })
         : await garageService().createVehicle({
-            ownerId: GUEST_OWNER_ID,
+            ownerId,
             ...fields,
           });
       router.push(`/garage/${saved.id}`);
@@ -273,7 +279,7 @@ export function RigForm({ vehicleId }: { vehicleId?: string }) {
         {vehicle ? `Edit ${vehicle.name}` : "Add rig"}
       </DisplayHeading>
       <Card>
-        <RigFormFields vehicle={vehicle} />
+        <RigFormFields vehicle={vehicle} ownerId={garage.ownerId} />
       </Card>
     </div>
   );

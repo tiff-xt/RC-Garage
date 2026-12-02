@@ -66,11 +66,11 @@ packages/ui     Shared React components and the brand theme (Tailwind v4)
   the pure selectors in `packages/core/src/selectors.ts`.
 - **Swappable storage.** The service depends on the `GarageRepository`
   interface. Guest mode uses `MemoryGarageRepository` mirrored to the
-  browser; signed-in users will get a Postgres-backed implementation, and
-  `importGarage` moves a guest garage into a new account.
+  browser. Signed-in people use `RemoteGarageRepository` in `packages/db`,
+  backed by Supabase, and the app offers to move a guest garage into the
+  account on first sign-in.
 - **Swappable auth.** The account screens depend on the `AuthClient`
-  interface in `apps/web/src/lib/auth.ts`. Connecting Supabase means writing
-  one implementation and setting `accountsOpen` to true.
+  interface in `apps/web/src/lib/auth.ts`, implemented on Supabase Auth.
 - **Brand in one place.** The product name lives in
   `packages/core/src/brand.ts`. Colours, fonts and radii live in
   `packages/ui/src/theme.css` as semantic tokens with light and dark values.
@@ -88,14 +88,14 @@ packages/ui     Shared React components and the brand theme (Tailwind v4)
 
 ## Not connected yet
 
-| Piece               | Status                                                        |
-| ------------------- | ------------------------------------------------------------- |
-| Database (Supabase) | Schema written in `packages/db`; no project or migrations     |
-| Sign-in             | Screens and validation built; no provider, so accounts closed |
-| AI chat             | Explainer page only; no provider or tools wired up            |
-| Photos              | Not started; needs file storage                               |
-| Hosting (Vercel)    | Not set up                                                    |
-| CI                  | Workflow in `.github/workflows/ci.yml`, runs once pushed      |
+| Piece               | Status                                                      |
+| ------------------- | ----------------------------------------------------------- |
+| Database (Supabase) | Integration written; see `docs/SUPABASE.md` to switch it on |
+| Sign-in             | Built on Supabase Auth; open once the environment is set    |
+| AI chat             | Explainer page only; no provider or tools wired up          |
+| Photos              | Not started; needs file storage                             |
+| Hosting (Vercel)    | Not set up                                                  |
+| CI                  | Workflow in `.github/workflows/ci.yml`, runs once pushed    |
 
 See `apps/web/.env.example` for the variables these will need, and
 `docs/HANDOFF.md` for open decisions.

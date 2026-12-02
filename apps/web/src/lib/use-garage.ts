@@ -2,27 +2,54 @@
 
 import type { GarageService } from "@rc-garage/core";
 import { useSyncExternalStore } from "react";
-import { getGarageStore, type GarageSnapshot } from "./garage-store";
+import {
+  getCurrentStore,
+  getGuestStore,
+  storeFor,
+  type GarageSnapshot,
+} from "./garage-store";
+import { useSession } from "./session";
 
-const subscribe = (listener: () => void) =>
-  getGarageStore().subscribe(listener);
-const getSnapshot = () => getGarageStore().getSnapshot();
-const getServerSnapshot = () => null;
+const noSubscription = () => () => undefined;
+const noSnapshot = () => null;
 
 /**
  * The current garage, re-rendering whenever it changes. Returns null on the
- * server and during hydration, because the data only exists in the browser.
+ * server, during hydration, and until the garage has loaded.
  */
 export function useGarage(): GarageSnapshot | null {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const session = useSession();
+  const store = storeFor(session);
+  return useSyncExternalStore(
+    store ? store.subscribe : noSubscription,
+    store ? store.getSnapshot : noSnapshot,
+    noSnapshot,
+  );
+}
+
+const subscribeGuest = (listener: () => void) =>
+  getGuestStore().subscribe(listener);
+const getGuestSnapshot = () => getGuestStore().getSnapshot();
+
+/**
+ * The garage saved in this browser from guest mode, whoever is signed in.
+ * Used to offer moving it into an account.
+ */
+export function useGuestGarage(): GarageSnapshot | null {
+  return useSyncExternalStore(subscribeGuest, getGuestSnapshot, noSnapshot);
 }
 
 /** The service for making changes. Call from event handlers only. */
 export function garageService(): GarageService {
-  return getGarageStore().service;
+  return getCurrentStore().service;
 }
 
-/** Deletes everything in the guest garage. Call from event handlers only. */
-export function clearGarage(): void {
-  getGarageStore().clear();
+/** Deletes everything in the current garage. Call from event handlers only. */
+export function clearGarage(): Promise<void> {
+  return getCurrentStore().clear();
+}
+
+/** Empties the guest garage in this browser. Call from event handlers only. */
+export function clearGuestGarage(): Promise<void> {
+  return getGuestStore().clear();
 }
