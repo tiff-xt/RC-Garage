@@ -1,14 +1,15 @@
 import { brand } from "@rc-garage/core";
 import { Logo } from "@rc-garage/ui";
 import Link from "next/link";
+import { HeaderActions } from "./header-actions";
 import { MoreMenu } from "./more-menu";
 import { NavPills } from "./nav-link";
 
 /**
  * Sticky bar that is clear at the top of a page and turns to glass once
  * content scrolls under it (see `.site-header` in the theme). On phones it
- * holds only the mark and the More menu; primary navigation moves to the
- * tab bar at the bottom.
+ * holds only the mark and the More menu, and primary navigation moves to the
+ * tab bar at the bottom. On wide screens every action is laid out in the bar.
  */
 export function SiteHeader() {
   return (
@@ -22,7 +23,11 @@ export function SiteHeader() {
           <Logo name={brand.name} markOnlyOnMobile />
         </Link>
         <NavPills />
-        <MoreMenu />
+        <HeaderActions />
+        {/* The More menu is for small screens only. */}
+        <div className="md:hidden">
+          <MoreMenu />
+        </div>
       </div>
     </header>
   );
