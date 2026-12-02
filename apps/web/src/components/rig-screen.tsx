@@ -32,6 +32,7 @@ import { GarageLoading, RigNotFound } from "./garage-states";
 import { HistoryList, type ListedEntry } from "./history-list";
 import { RigFormFields } from "./rig-form";
 import { RigGallery } from "./rig-gallery";
+import { ShareRig } from "./share-rig";
 import { AddEntryForm, InstallPartForm } from "./rig-forms";
 
 const logTabs = [
@@ -191,7 +192,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
                 {vehicle.name}
               </DisplayHeading>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {/* The assistant works on a garage saved to an account. */}
               {assistantEnabled && garage.mode === "account" ? (
                 <Button
@@ -203,6 +204,11 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
                   <IconMessageCircle aria-hidden className="size-5" />
                   Ask
                 </Button>
+              ) : null}
+              {/* A guest's rigs live in their browser, so there is nothing
+                  on the server to share. */}
+              {garage.mode === "account" ? (
+                <ShareRig vehicleId={vehicle.id} vehicleName={vehicle.name} />
               ) : null}
               <Button
                 variant="secondary"

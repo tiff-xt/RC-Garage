@@ -118,3 +118,21 @@ Google Gemini under Settings.
   works without it, but those messages are then counted.
 - Only the Groq path has been run end to end (against a stand-in). The
   OpenAI, Anthropic and Google paths have never made a real call.
+
+## Sharing a rig
+
+Run `packages/db/supabase/0006_sharing.sql` to switch on share links. Until
+it is run, the Share button on a rig reports that sharing could not be
+loaded, and nothing else is affected.
+
+- A rig is private until its owner creates a link. The link carries a long
+  random token and opens a read-only page at `/shared/<token>`.
+- Visitors see the rig's name, type, make, model, photos, current parts
+  and specs, plus its history unless the owner switches that off. They do
+  not see the rig's notes, other rigs, or anything about the owner.
+- Visitors never read the tables. They can only call one database function
+  with a token, and that function decides what to hand back.
+- Stopping sharing deletes the link for good. Sharing again makes a new one.
+- Shared pages ask search engines not to list them.
+- A photo's address includes the owner's account id, a random identifier
+  that gives no access to anything.

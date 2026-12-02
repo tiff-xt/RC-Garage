@@ -128,6 +128,18 @@ export default function PrivacyPage() {
         and we would tell you first.
       </p>
 
+      <h2>Sharing a rig</h2>
+      <p>
+        Your rigs are private unless you choose to share one. If you create a
+        share link for a rig, anyone who has the link can see that rig&rsquo;s
+        name, type, make, model, photos, current parts and specs, and its
+        history log unless you switch that off. They cannot see your notes on
+        the rig, your other rigs, your email address or your account. You can
+        stop sharing at any time, and the link stops working straight away.
+        Think about what your photos and history entries show before you share
+        them.
+      </p>
+
       <h2>Where it is stored</h2>
       <p>
         Our providers store and process information in the United States and

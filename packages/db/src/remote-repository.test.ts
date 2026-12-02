@@ -42,6 +42,7 @@ const supabaseStandIn = `
   $$;
   grant usage on schema storage to authenticated, anon;
   grant select, insert, delete on storage.objects to authenticated;
+  grant select on storage.objects to anon;
 `;
 
 let db: PGlite;
@@ -96,6 +97,7 @@ beforeAll(async () => {
     "0003_chat.sql",
     "0004_rig_dates.sql",
     "0005_chat_own_key.sql",
+    "0006_sharing.sql",
   ]) {
     await db.exec(
       readFileSync(new URL(`../supabase/${script}`, import.meta.url), "utf8"),
@@ -104,13 +106,18 @@ beforeAll(async () => {
 });
 
 /** Runs raw SQL as one signed-in person, with the access rules applied. */
-async function sqlAs(userId: string, sql: string, params: unknown[] = []) {
+/** Runs SQL as one signed-in person, or as a visitor when the id is null. */
+async function sqlAs<Row = Record<string, unknown>>(
+  userId: string | null,
+  sql: string,
+  params: unknown[] = [],
+): Promise<Row[]> {
   return db.transaction(async (tx) => {
     await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [
-      userId,
+      userId ?? "",
     ]);
-    await tx.exec("set local role authenticated");
-    return (await tx.query(sql, params)).rows;
+    await tx.exec(`set local role ${userId ? "authenticated" : "anon"}`);
+    return (await tx.query<Row>(sql, params)).rows;
   });
 }
 
@@ -432,5 +439,105 @@ describe("remote garage repository on the real database setup", () => {
         [rig.id],
       ),
     ).rejects.toThrow();
+  });
+
+  it("shares one rig by link, without the owner's private details", async () => {
+    const service = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const rig = await service.createVehicle({
+      ownerId: ALICE,
+      name: "Show rig",
+      type: "truck",
+      notes: "Paid cash, do not tell anyone",
+      specs: { Battery: "8S" },
+    });
+    const other = await service.createVehicle({
+      ownerId: ALICE,
+      name: "Private rig",
+      type: "car",
+    });
+    await service.installPart({
+      vehicleId: rig.id,
+      slot: "esc",
+      name: "Max4 ESC",
+    });
+    const path = `${ALICE}/${rig.id}/shared.webp`;
+    const privatePath = `${ALICE}/${other.id}/private.webp`;
+    for (const [vehicleId, file] of [
+      [rig.id, path],
+      [other.id, privatePath],
+    ]) {
+      await sqlAs(
+        ALICE,
+        "insert into storage.objects (bucket_id, name) values ('rig-photos', $1)",
+        [file],
+      );
+      await sqlAs(
+        ALICE,
+        "insert into vehicle_photos (vehicle_id, path, width, height) values ($1, $2, 10, 10)",
+        [vehicleId, file],
+      );
+    }
+    const visitorFiles = () => sqlAs(null, "select name from storage.objects");
+    expect(await visitorFiles()).toEqual([]);
+
+    // Someone else cannot share a rig that is not theirs.
+    await expect(
+      sqlAs(BOB, "insert into vehicle_shares (vehicle_id) values ($1)", [
+        rig.id,
+      ]),
+    ).rejects.toThrow();
+
+    const [share] = await sqlAs<{ token: string }>(
+      ALICE,
+      "insert into vehicle_shares (vehicle_id) values ($1) returning token",
+      [rig.id],
+    );
+    const token = share?.token ?? "";
+    expect(token).toMatch(/^[0-9a-f]{32}$/);
+
+    const view = async (value: string) =>
+      (
+        await sqlAs<{ rig: Record<string, unknown> | null }>(
+          null,
+          "select get_shared_rig($1) as rig",
+          [value],
+        )
+      )[0]?.rig;
+    const shared = await view(token);
+    expect(shared).toMatchObject({
+      name: "Show rig",
+      type: "truck",
+      specs: { Battery: "8S" },
+      parts: [{ slot: "esc", name: "Max4 ESC" }],
+      photos: [{ path }],
+    });
+    expect((shared?.history as unknown[]).length).toBe(2);
+    // No notes, no owner, and nothing from the other rig.
+    const text = JSON.stringify(shared);
+    expect(text).not.toContain("Paid cash");
+    expect(text).not.toContain("owner");
+    expect(text).not.toContain("Private rig");
+
+    // A visitor can open the shared rig's photo and no other file.
+    expect(await visitorFiles()).toEqual([{ name: path }]);
+    // A visitor cannot read the tables, list shares, or guess with a prefix.
+    await expect(sqlAs(null, "select * from vehicle_shares")).rejects.toThrow();
+    await expect(sqlAs(null, "select * from vehicles")).rejects.toThrow();
+    expect(await view(token.slice(0, 8))).toBeNull();
+    expect(await view("")).toBeNull();
+    // Another signed-in person sees no share rows either.
+    expect(await sqlAs(BOB, "select * from vehicle_shares")).toEqual([]);
+
+    await sqlAs(ALICE, "update vehicle_shares set include_history = false");
+    expect((await view(token))?.history).toBeNull();
+
+    // Turning sharing off kills the link and the photo access with it.
+    await sqlAs(ALICE, "delete from vehicle_shares where vehicle_id = $1", [
+      rig.id,
+    ]);
+    expect(await view(token)).toBeNull();
+    expect(await visitorFiles()).toEqual([]);
   });
 });

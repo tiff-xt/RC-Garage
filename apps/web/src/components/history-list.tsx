@@ -14,8 +14,9 @@ export interface HistoryListProps {
   emptyMessage: string;
   /** Heading level for the month labels, so they fit the page outline. */
   monthHeading?: "h2" | "h3";
-  onEdit: (entry: ListedEntry) => void;
-  onDelete: (entry: ListedEntry) => void;
+  /** Leave both out for a read-only list, as on a shared rig. */
+  onEdit?: (entry: ListedEntry) => void;
+  onDelete?: (entry: ListedEntry) => void;
 }
 
 /** Plain-language line describing what changed, when an entry records one. */
@@ -123,7 +124,7 @@ export function HistoryList({
                       ) : null}
                     </p>
                   </div>
-                  {isEntryEditable(entry) ? (
+                  {onEdit && onDelete && isEntryEditable(entry) ? (
                     <div className="flex shrink-0 items-start">
                       <Button
                         variant="ghost"
