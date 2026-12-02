@@ -17,9 +17,9 @@ export const brand = {
     // A plain brand name, not a registered company. Change this, and
     // register the name, before the service takes payments.
     operator: "RC Garage",
-    contactEmail: "[CONTACT EMAIL]",
+    contactEmail: "rcgarageapp@gmail.com",
     governingLaw: "Colorado",
-    effectiveDate: "[EFFECTIVE DATE]",
+    effectiveDate: "December 2, 2026",
     aiProvider: "Groq",
   },
 } as const;
