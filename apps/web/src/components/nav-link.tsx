@@ -7,18 +7,13 @@ import type { ReactNode } from "react";
 
 export interface NavLinkProps {
   href: string;
-  /** Other path prefixes that should also mark this link as current. */
-  matchPrefixes?: readonly string[];
   children: ReactNode;
 }
 
 /** Header link that marks the current section for sighted and screen reader users. */
-export function NavLink({ href, matchPrefixes = [], children }: NavLinkProps) {
+export function NavLink({ href, children }: NavLinkProps) {
   const pathname = usePathname();
-  const isCurrent =
-    pathname === href ||
-    (href !== "/" && pathname.startsWith(`${href}/`)) ||
-    matchPrefixes.some((prefix) => pathname.startsWith(prefix));
+  const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <Link

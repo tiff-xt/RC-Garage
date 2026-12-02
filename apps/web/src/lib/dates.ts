@@ -1,0 +1,41 @@
+// Dates are shown in the person's own time zone. These helpers only run in
+// the browser, after the garage has loaded, so there is no server mismatch.
+
+const dateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
+
+/** Formats an ISO timestamp as, for example, "Dec 2, 2026". */
+export function formatDate(iso: string): string {
+  return dateFormatter.format(new Date(iso));
+}
+
+function pad(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+/** ISO timestamp to the `yyyy-mm-dd` value a date input expects, in local time. */
+export function toDateInputValue(iso: string): string {
+  const date = new Date(iso);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function todayInputValue(): string {
+  return toDateInputValue(new Date().toISOString());
+}
+
+/**
+ * Date input value to an ISO timestamp. Today keeps the current time so
+ * entries logged on the same day stay in the order they were written; any
+ * other day is pinned to local noon. Returns null for an invalid value.
+ */
+export function fromDateInputValue(value: string): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  if (value === todayInputValue()) return new Date().toISOString();
+  const date = new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+    12,
+  );
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}

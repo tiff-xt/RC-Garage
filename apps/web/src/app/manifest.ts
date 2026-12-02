@@ -1,0 +1,16 @@
+import { brand } from "@rc-garage/core";
+import type { MetadataRoute } from "next";
+
+/** Lets people add the site to their phone's home screen ahead of a native app. */
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: brand.name,
+    short_name: brand.shortName,
+    description: brand.description,
+    start_url: "/garage",
+    display: "standalone",
+    background_color: "#15171a",
+    theme_color: "#15171a",
+    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+  };
+}

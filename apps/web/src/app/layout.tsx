@@ -9,6 +9,7 @@ import "./globals.css";
 import { brand } from "@rc-garage/core";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 
@@ -18,6 +19,13 @@ export const metadata: Metadata = {
     template: `%s · ${brand.name}`,
   },
   description: brand.description,
+  applicationName: brand.name,
+  openGraph: {
+    title: brand.name,
+    description: brand.description,
+    siteName: brand.name,
+    type: "website",
+  },
 };
 
 export const viewport: Viewport = {
@@ -31,7 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // next-themes sets the theme class on <html> before React hydrates.
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-dvh antialiased">
+      <body className="flex min-h-dvh flex-col antialiased">
         <ThemeProvider>
           <a
             href="#main"
@@ -40,13 +48,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             Skip to main content
           </a>
           <SiteHeader />
-          <main
-            id="main"
-            tabIndex={-1}
-            className="mx-auto max-w-5xl px-4 py-8 outline-none sm:px-6 sm:py-10"
-          >
+          <main id="main" tabIndex={-1} className="outline-none">
             {children}
           </main>
+          <SiteFooter />
         </ThemeProvider>
       </body>
     </html>

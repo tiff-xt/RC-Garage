@@ -14,7 +14,7 @@ pnpm dev        # http://localhost:3000
 ```
 
 No environment variables are needed yet. With nothing configured the app runs
-on in-memory sample data, which resets when the server restarts.
+in guest mode, with each visitor's garage saved in their own browser.
 
 ## Commands
 
@@ -37,17 +37,40 @@ packages/db     Drizzle schema for Postgres
 packages/ui     Shared React components and the brand theme (Tailwind v4)
 ```
 
+## Screens
+
+| Route                                 | What it is                                            |
+| ------------------------------------- | ----------------------------------------------------- |
+| `/`                                   | Marketing landing page                                |
+| `/garage`                             | Rig list with search and first-run onboarding         |
+| `/garage/new`, `/garage/[id]/edit`    | Add and edit a rig, including free-form specs         |
+| `/garage/[id]`                        | Rig profile: parts, specs, log forms, dated history   |
+| `/history`                            | Every change across all rigs, with filters and CSV    |
+| `/chat`                               | What the assistant will do; needs an account          |
+| `/settings`                           | Backup download, backup import, delete all data       |
+| `/login`, `/signup`                   | Account screens (validation only until auth is wired) |
+| `/reset-password`, `/update-password` | Password reset request and new-password screens       |
+
 ## How it fits together
 
 - **One service layer.** `createGarageService` in `packages/core` is the only
-  way garage data is read or changed. Forms call it today; API routes and AI
-  chat tools will call the same functions.
-- **Append-only history.** Every change writes an event in the same
-  transaction as the change itself, so a rig's profile and its log cannot
-  disagree. Events are never edited or deleted.
+  way garage data is changed. Forms call it today; API routes and AI chat
+  tools will call the same functions.
+- **History writes itself.** Every change writes a dated event in the same
+  transaction as the change, so a rig's profile and its log cannot disagree.
+  Notes and maintenance entries a person writes can be corrected or deleted;
+  entries the app records itself are locked.
+- **Guest mode.** With no account, the garage is kept in the browser's
+  `localStorage` (`apps/web/src/lib/garage-store.ts`). It costs nothing to
+  run and is the default way in. Screens read it through `useGarage()` and
+  the pure selectors in `packages/core/src/selectors.ts`.
 - **Swappable storage.** The service depends on the `GarageRepository`
-  interface. `MemoryGarageRepository` backs it for now; a Postgres version
-  slots in at `apps/web/src/lib/garage.ts` with no UI changes.
+  interface. Guest mode uses `MemoryGarageRepository` mirrored to the
+  browser; signed-in users will get a Postgres-backed implementation, and
+  `importGarage` moves a guest garage into a new account.
+- **Swappable auth.** The account screens depend on the `AuthClient`
+  interface in `apps/web/src/lib/auth.ts`. Connecting Supabase means writing
+  one implementation and setting `accountsOpen` to true.
 - **Brand in one place.** The product name lives in
   `packages/core/src/brand.ts`. Colours, fonts and radii live in
   `packages/ui/src/theme.css` as semantic tokens with light and dark values.
@@ -65,12 +88,14 @@ packages/ui     Shared React components and the brand theme (Tailwind v4)
 
 ## Not connected yet
 
-| Piece               | Status                                                    |
-| ------------------- | --------------------------------------------------------- |
-| Database (Supabase) | Schema written in `packages/db`; no project or migrations |
-| Sign-in             | Not started; a fixed demo owner id stands in              |
-| AI chat             | Chat screen exists; no provider or tools wired up         |
-| Hosting (Vercel)    | Not set up                                                |
-| CI                  | Workflow in `.github/workflows/ci.yml`, runs once pushed  |
+| Piece               | Status                                                        |
+| ------------------- | ------------------------------------------------------------- |
+| Database (Supabase) | Schema written in `packages/db`; no project or migrations     |
+| Sign-in             | Screens and validation built; no provider, so accounts closed |
+| AI chat             | Explainer page only; no provider or tools wired up            |
+| Photos              | Not started; needs file storage                               |
+| Hosting (Vercel)    | Not set up                                                    |
+| CI                  | Workflow in `.github/workflows/ci.yml`, runs once pushed      |
 
-See `apps/web/.env.example` for the variables these will need.
+See `apps/web/.env.example` for the variables these will need, and
+`docs/HANDOFF.md` for open decisions.

@@ -1,0 +1,192 @@
+"use client";
+
+import { GUEST_OWNER_ID, selectHistory, selectVehicles } from "@rc-garage/core";
+import {
+  Button,
+  buttonStyles,
+  Card,
+  Dialog,
+  DisplayHeading,
+  SectionHeading,
+} from "@rc-garage/ui";
+import { IconDownload, IconTrash, IconUpload } from "@tabler/icons-react";
+import Link from "next/link";
+import { useRef, useState, type ChangeEvent } from "react";
+import { todayInputValue } from "@/lib/dates";
+import { downloadFile } from "@/lib/download";
+import type { FormStatusState } from "@/lib/forms";
+import { clearGarage, garageService, useGarage } from "@/lib/use-garage";
+import { FormStatus } from "./form-status";
+import { GarageLoading } from "./garage-states";
+
+export function SettingsScreen() {
+  const garage = useGarage();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [status, setStatus] = useState<FormStatusState | null>(null);
+  const [confirmingClear, setConfirmingClear] = useState(false);
+
+  if (!garage) return <GarageLoading />;
+
+  const rigCount = selectVehicles(garage.data, GUEST_OWNER_ID).length;
+  const entryCount = selectHistory(garage.data, GUEST_OWNER_ID).length;
+
+  async function handleExport() {
+    const backup = await garageService().exportGarage(GUEST_OWNER_ID);
+    downloadFile(
+      `rc-garage-backup-${todayInputValue()}.json`,
+      JSON.stringify(backup, null, 2),
+      "application/json",
+    );
+    setStatus({ tone: "success", message: "Backup file downloaded." });
+  }
+
+  async function handleImport(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const added = await garageService().importGarage(
+        GUEST_OWNER_ID,
+        JSON.parse(await file.text()),
+      );
+      setStatus({
+        tone: "success",
+        message:
+          added === 0
+            ? "Nothing new to add. Every rig in that file is already here."
+            : added === 1
+              ? "Added 1 rig from the backup."
+              : `Added ${added} rigs from the backup.`,
+      });
+    } catch {
+      setStatus({
+        tone: "error",
+        message:
+          "That file could not be read. Choose a backup file downloaded from this page.",
+      });
+    }
+  }
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-8">
+      <DisplayHeading>Settings</DisplayHeading>
+
+      <Card className="flex flex-col gap-4">
+        <SectionHeading>Account</SectionHeading>
+        <p>
+          You are using guest mode. Your garage is saved in this browser on this
+          device only, so clearing your browser data would erase it.
+        </p>
+        <p className="text-fg-muted">
+          An account backs it up, lets you open it on any device, and unlocks
+          the chat assistant.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/signup" className={buttonStyles()}>
+            Create an account
+          </Link>
+          <Link href="/login" className={buttonStyles({ variant: "ghost" })}>
+            Log in
+          </Link>
+        </div>
+      </Card>
+
+      <Card className="flex flex-col gap-4">
+        <SectionHeading>Your data</SectionHeading>
+        <p className="text-fg-muted">
+          {rigCount === 1 ? "1 rig" : `${rigCount} rigs`} and{" "}
+          {entryCount === 1
+            ? "1 history entry"
+            : `${entryCount} history entries`}{" "}
+          on this device. Your data is yours: download it any time, and load it
+          into another browser.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button variant="secondary" onClick={() => void handleExport()}>
+            <IconDownload aria-hidden className="size-5" />
+            Download backup
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => fileInput.current?.click()}
+          >
+            <IconUpload aria-hidden className="size-5" />
+            Load a backup file
+          </Button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            aria-label="Backup file"
+            className="sr-only"
+            tabIndex={-1}
+            onChange={(event) => void handleImport(event)}
+          />
+        </div>
+        <FormStatus status={status} />
+        {garage.saveFailed ? (
+          <p className="font-medium text-danger-text">
+            <span className="font-semibold">Error: </span>
+            Your latest change could not be saved in this browser. Download a
+            backup now so you do not lose it.
+          </p>
+        ) : null}
+      </Card>
+
+      <Card className="flex flex-col gap-4">
+        <SectionHeading>Delete everything</SectionHeading>
+        <p className="text-fg-muted">
+          Removes every rig and all history from this browser. Download a backup
+          first if you might want it back.
+        </p>
+        <Button
+          variant="danger"
+          className="self-start"
+          onClick={() => {
+            setConfirmingClear(true);
+          }}
+        >
+          <IconTrash aria-hidden className="size-5" />
+          Delete all data
+        </Button>
+      </Card>
+
+      <Dialog
+        open={confirmingClear}
+        onClose={() => {
+          setConfirmingClear(false);
+        }}
+        title="Delete all data?"
+      >
+        <p>
+          This permanently deletes{" "}
+          {rigCount === 1 ? "1 rig" : `${rigCount} rigs`} and{" "}
+          {entryCount === 1
+            ? "1 history entry"
+            : `${entryCount} history entries`}{" "}
+          from this browser. This cannot be undone.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="danger"
+            onClick={() => {
+              clearGarage();
+              setConfirmingClear(false);
+              setStatus({ tone: "success", message: "All data deleted." });
+            }}
+          >
+            Delete everything
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setConfirmingClear(false);
+            }}
+          >
+            Keep my data
+          </Button>
+        </div>
+      </Dialog>
+    </div>
+  );
+}

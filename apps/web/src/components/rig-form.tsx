@@ -1,0 +1,280 @@
+"use client";
+
+import { GUEST_OWNER_ID, selectProfile, type Vehicle } from "@rc-garage/core";
+import {
+  Button,
+  buttonStyles,
+  Card,
+  DisplayHeading,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "@rc-garage/ui";
+import { IconPlus, IconTrash } from "@tabler/icons-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type SyntheticEvent } from "react";
+import {
+  fieldErrorsFrom,
+  textValue,
+  type FieldErrors,
+  type FormStatusState,
+} from "@/lib/forms";
+import { garageService, useGarage } from "@/lib/use-garage";
+import { vehicleTypeOptions } from "@/lib/vehicle-types";
+import { FormStatus } from "./form-status";
+import { GarageLoading, RigNotFound } from "./garage-states";
+
+interface SpecRow {
+  key: string;
+  name: string;
+  value: string;
+}
+
+const messages = {
+  name: "Enter a name of 1 to 80 characters.",
+  type: "Choose a vehicle type.",
+  make: "Keep the make under 80 characters.",
+  model: "Keep the model under 80 characters.",
+  notes: "Keep the notes under 4,000 characters.",
+  specs: "Keep spec names under 60 characters and values under 200.",
+};
+
+/** Turns the editable rows into a record, or explains what is wrong. */
+function readSpecs(
+  rows: SpecRow[],
+): { specs: Record<string, string> } | { error: string } {
+  const specs: Record<string, string> = {};
+  for (const row of rows) {
+    const name = row.name.trim();
+    const value = row.value.trim();
+    if (!name && !value) continue;
+    if (!name || !value) {
+      return {
+        error: "Give every spec both a name and a value, or remove it.",
+      };
+    }
+    if (name in specs) {
+      return { error: `Use each spec name once. "${name}" appears twice.` };
+    }
+    specs[name] = value;
+  }
+  return { specs };
+}
+
+function RigFormFields({ vehicle }: { vehicle: Vehicle | null }) {
+  const router = useRouter();
+  const [rows, setRows] = useState<SpecRow[]>(() =>
+    Object.entries(vehicle?.specs ?? {}).map(([name, value]) => ({
+      key: crypto.randomUUID(),
+      name,
+      value,
+    })),
+  );
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [status, setStatus] = useState<FormStatusState | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const cancelHref = vehicle ? `/garage/${vehicle.id}` : "/garage";
+
+  function updateRow(key: string, patch: Partial<SpecRow>) {
+    setRows((current) =>
+      current.map((row) => (row.key === key ? { ...row, ...patch } : row)),
+    );
+  }
+
+  async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSaving) return;
+    const formData = new FormData(event.currentTarget);
+    const specResult = readSpecs(rows);
+    if ("error" in specResult) {
+      setErrors({ specs: specResult.error });
+      setStatus({
+        tone: "error",
+        message: "Not saved. Fix the specs and try again.",
+      });
+      return;
+    }
+
+    const fields = {
+      name: textValue(formData, "name"),
+      type: textValue(formData, "type") as Vehicle["type"],
+      make: textValue(formData, "make"),
+      model: textValue(formData, "model"),
+      notes: textValue(formData, "notes"),
+      specs: specResult.specs,
+    };
+
+    setIsSaving(true);
+    try {
+      const saved = vehicle
+        ? await garageService().updateVehicle({
+            vehicleId: vehicle.id,
+            ...fields,
+          })
+        : await garageService().createVehicle({
+            ownerId: GUEST_OWNER_ID,
+            ...fields,
+          });
+      router.push(`/garage/${saved.id}`);
+    } catch (error) {
+      setIsSaving(false);
+      const fieldErrors = fieldErrorsFrom(error, messages);
+      if (!fieldErrors) throw error;
+      setErrors(fieldErrors);
+      setStatus({
+        tone: "error",
+        message: "Not saved. Fix the fields below and try again.",
+      });
+    }
+  }
+
+  return (
+    <form
+      onSubmit={(event) => void handleSubmit(event)}
+      noValidate
+      className="flex flex-col gap-6"
+    >
+      <FormStatus status={status} />
+      <TextField
+        label="Name"
+        name="name"
+        hint="What you call it, such as XR5."
+        autoComplete="off"
+        required
+        maxLength={80}
+        defaultValue={vehicle?.name}
+        error={errors.name}
+      />
+      <SelectField
+        label="Type"
+        name="type"
+        options={vehicleTypeOptions}
+        defaultValue={vehicle?.type ?? "car"}
+        required
+        error={errors.type}
+      />
+      <div className="grid gap-6 sm:grid-cols-2">
+        <TextField
+          label="Make (optional)"
+          name="make"
+          autoComplete="off"
+          maxLength={80}
+          defaultValue={vehicle?.make ?? ""}
+          error={errors.make}
+        />
+        <TextField
+          label="Model (optional)"
+          name="model"
+          autoComplete="off"
+          maxLength={80}
+          defaultValue={vehicle?.model ?? ""}
+          error={errors.model}
+        />
+      </div>
+      <TextAreaField
+        label="Notes (optional)"
+        name="notes"
+        hint="Anything worth remembering about this rig."
+        maxLength={4000}
+        defaultValue={vehicle?.notes ?? ""}
+        error={errors.notes}
+      />
+
+      <fieldset className="flex min-w-0 flex-col gap-3">
+        <legend className="text-sm font-semibold">Specs (optional)</legend>
+        <p className="text-sm text-fg-muted">
+          Anything you want at a glance, such as battery, gearing or prop size.
+        </p>
+        {rows.map((row, index) => (
+          <div key={row.key} className="flex items-end gap-2">
+            <TextField
+              label={`Spec ${index + 1} name`}
+              hideLabel
+              placeholder="Name"
+              autoComplete="off"
+              maxLength={60}
+              value={row.name}
+              onChange={(event) => {
+                updateRow(row.key, { name: event.target.value });
+              }}
+              className="min-w-0 flex-1"
+            />
+            <TextField
+              label={`Spec ${index + 1} value`}
+              hideLabel
+              placeholder="Value"
+              autoComplete="off"
+              maxLength={200}
+              value={row.value}
+              onChange={(event) => {
+                updateRow(row.key, { value: event.target.value });
+              }}
+              className="min-w-0 flex-1"
+            />
+            <Button
+              variant="ghost"
+              className="w-11 shrink-0 px-0"
+              aria-label={`Remove spec ${row.name.trim() || index + 1}`}
+              onClick={() => {
+                setRows((current) => current.filter((r) => r.key !== row.key));
+              }}
+            >
+              <IconTrash aria-hidden className="size-5" />
+            </Button>
+          </div>
+        ))}
+        {errors.specs ? (
+          <p className="text-sm font-medium text-danger-text">
+            <span className="font-semibold">Error: </span>
+            {errors.specs}
+          </p>
+        ) : null}
+        <Button
+          variant="secondary"
+          className="self-start"
+          onClick={() => {
+            setRows((current) => [
+              ...current,
+              { key: crypto.randomUUID(), name: "", value: "" },
+            ]);
+          }}
+        >
+          <IconPlus aria-hidden className="size-5" />
+          Add spec
+        </Button>
+      </fieldset>
+
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" aria-disabled={isSaving}>
+          {isSaving ? "Saving…" : vehicle ? "Save changes" : "Add rig"}
+        </Button>
+        <Link href={cancelHref} className={buttonStyles({ variant: "ghost" })}>
+          Cancel
+        </Link>
+      </div>
+    </form>
+  );
+}
+
+/** Add form when `vehicleId` is omitted, edit form otherwise. */
+export function RigForm({ vehicleId }: { vehicleId?: string }) {
+  const garage = useGarage();
+  if (!garage) return <GarageLoading />;
+
+  const vehicle = vehicleId
+    ? (selectProfile(garage.data, vehicleId)?.vehicle ?? null)
+    : null;
+  if (vehicleId && !vehicle) return <RigNotFound />;
+
+  return (
+    <div className="mx-auto flex max-w-xl flex-col gap-6">
+      <DisplayHeading>
+        {vehicle ? `Edit ${vehicle.name}` : "Add rig"}
+      </DisplayHeading>
+      <Card>
+        <RigFormFields vehicle={vehicle} />
+      </Card>
+    </div>
+  );
+}
