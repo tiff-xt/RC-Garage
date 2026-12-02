@@ -7,6 +7,8 @@ const links = [
   { href: "/chat", label: "Chat" },
   { href: "/settings", label: "Settings" },
   { href: "/login", label: "Log in" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
 ];
 
 export function SiteFooter() {
