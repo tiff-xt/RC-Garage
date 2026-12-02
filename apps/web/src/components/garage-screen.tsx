@@ -17,6 +17,7 @@ import { IconPlus } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { addSampleRig } from "@/lib/sample";
+import { useCovers } from "@/lib/use-covers";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeLabels } from "@/lib/vehicle-types";
 import { GarageLoading } from "./garage-states";
@@ -79,6 +80,7 @@ function EmptyGarage({
 
 export function GarageScreen() {
   const garage = useGarage();
+  const covers = useCovers(garage?.mode === "account");
   const [query, setQuery] = useState("");
   // Adding a rig happens in a dialog over the garage, so the list stays in
   // view. The /garage/new page still exists for direct links.
@@ -156,6 +158,7 @@ export function GarageScreen() {
                 <li key={vehicle.id}>
                   <VehicleCard
                     vehicle={vehicle}
+                    coverUrl={covers.get(vehicle.id)}
                     latestEvent={selectLatestEvent(garage.data, vehicle.id)}
                     partCount={
                       selectProfile(garage.data, vehicle.id)?.components
