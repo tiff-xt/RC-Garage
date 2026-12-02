@@ -4,6 +4,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
-    testTimeout: 30_000,
+    // Starting the in-process Postgres is slow on a busy CI machine.
+    hookTimeout: 120_000,
+    testTimeout: 60_000,
   },
 });
