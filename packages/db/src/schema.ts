@@ -1,0 +1,104 @@
+import { eventTypes, vehicleTypes } from "@rc-garage/core";
+import {
+  index,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+// Enum values come from @rc-garage/core so the database and the Zod schemas
+// cannot drift apart.
+export const vehicleTypeEnum = pgEnum("vehicle_type", vehicleTypes);
+export const eventTypeEnum = pgEnum("event_type", eventTypes);
+export const eventSourceEnum = pgEnum("event_source", ["manual", "chat"]);
+export const messageRoleEnum = pgEnum("message_role", ["user", "assistant"]);
+
+const timestamptz = (name: string) =>
+  timestamp(name, { withTimezone: true, mode: "string" });
+
+export const vehicles = pgTable(
+  "vehicles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // Matches the Supabase auth user id once sign-in exists.
+    ownerId: uuid("owner_id").notNull(),
+    name: text("name").notNull(),
+    type: vehicleTypeEnum("type").notNull(),
+    make: text("make"),
+    model: text("model"),
+    notes: text("notes"),
+    specs: jsonb("specs").$type<Record<string, string>>().notNull().default({}),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (table) => [index("vehicles_owner_idx").on(table.ownerId)],
+);
+
+export const components = pgTable(
+  "components",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    vehicleId: uuid("vehicle_id")
+      .notNull()
+      .references(() => vehicles.id, { onDelete: "cascade" }),
+    slot: text("slot").notNull(),
+    name: text("name").notNull(),
+    installedAt: timestamptz("installed_at").notNull(),
+    removedAt: timestamptz("removed_at"),
+  },
+  (table) => [index("components_vehicle_idx").on(table.vehicleId)],
+);
+
+/** Append-only history. Rows are inserted, never updated or deleted. */
+export const vehicleEvents = pgTable(
+  "vehicle_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    vehicleId: uuid("vehicle_id")
+      .notNull()
+      .references(() => vehicles.id, { onDelete: "cascade" }),
+    type: eventTypeEnum("type").notNull(),
+    summary: text("summary").notNull(),
+    detail: text("detail"),
+    before: text("before"),
+    after: text("after"),
+    source: eventSourceEnum("source").notNull().default("manual"),
+    occurredAt: timestamptz("occurred_at").notNull(),
+    recordedAt: timestamptz("recorded_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("vehicle_events_vehicle_time_idx").on(
+      table.vehicleId,
+      table.occurredAt,
+    ),
+  ],
+);
+
+export const threads = pgTable(
+  "threads",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id").notNull(),
+    title: text("title").notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (table) => [index("threads_owner_idx").on(table.ownerId)],
+);
+
+export const messages = pgTable(
+  "messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    threadId: uuid("thread_id")
+      .notNull()
+      .references(() => threads.id, { onDelete: "cascade" }),
+    role: messageRoleEnum("role").notNull(),
+    content: text("content").notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("messages_thread_idx").on(table.threadId)],
+);

@@ -1,0 +1,113 @@
+/*
+ * RC Garage brand tokens ("Pit Lane").
+ *
+ * Raw palette values are defined once per theme as --rcg-* variables, then
+ * mapped to Tailwind colour names in @theme. Components use the semantic
+ * names (bg-surface, text-fg-muted, bg-brand) and never a hex value or a
+ * dark: variant, so both themes stay consistent automatically.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  --rcg-bg: #f2f0eb; /* Chalk */
+  --rcg-surface: #ffffff; /* White */
+  --rcg-surface-raised: #e9e6df;
+  --rcg-border: #d8d5ce; /* Mist: decorative dividers */
+  --rcg-border-strong: #7a7e85; /* input and control outlines, 3:1 */
+  --rcg-fg: #15171a; /* Asphalt */
+  --rcg-fg-muted: #4b5058;
+
+  --rcg-brand: #dc2026; /* Race Red: fills, logo, large type */
+  --rcg-brand-hover: #b3151b;
+  --rcg-on-brand: #ffffff;
+  --rcg-brand-text: #b3151b; /* Red Shade: small red text on light */
+
+  --rcg-secondary: #3f5f82; /* Deep Steel: links, info, focus ring */
+  --rcg-success: #2fbf71;
+  --rcg-on-success: #15171a;
+  --rcg-warning: #f5a524;
+  --rcg-on-warning: #15171a;
+  --rcg-danger-text: #b3151b;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --rcg-bg: #15171a; /* Asphalt */
+  --rcg-surface: #23272d; /* Carbon */
+  --rcg-surface-raised: #2c3138;
+  --rcg-border: #3a3f47; /* Graphite */
+  --rcg-border-strong: #7d828a;
+  --rcg-fg: #f2f0eb; /* Chalk */
+  --rcg-fg-muted: #a3a7ae; /* Fog */
+
+  --rcg-brand: #dc2026;
+  --rcg-brand-hover: #c01a20;
+  --rcg-on-brand: #ffffff;
+  --rcg-brand-text: #ff5a5f; /* Red Tint: small red text on dark */
+
+  --rcg-secondary: #7c9cbf; /* Steel */
+  --rcg-success: #2fbf71;
+  --rcg-on-success: #15171a;
+  --rcg-warning: #f5a524;
+  --rcg-on-warning: #15171a;
+  --rcg-danger-text: #ff5a5f;
+}
+
+@theme inline {
+  --color-bg: var(--rcg-bg);
+  --color-surface: var(--rcg-surface);
+  --color-surface-raised: var(--rcg-surface-raised);
+  --color-border: var(--rcg-border);
+  --color-border-strong: var(--rcg-border-strong);
+  --color-fg: var(--rcg-fg);
+  --color-fg-muted: var(--rcg-fg-muted);
+
+  --color-brand: var(--rcg-brand);
+  --color-brand-hover: var(--rcg-brand-hover);
+  --color-on-brand: var(--rcg-on-brand);
+  --color-brand-text: var(--rcg-brand-text);
+
+  --color-secondary: var(--rcg-secondary);
+  --color-success: var(--rcg-success);
+  --color-on-success: var(--rcg-on-success);
+  --color-warning: var(--rcg-warning);
+  --color-on-warning: var(--rcg-on-warning);
+  --color-danger-text: var(--rcg-danger-text);
+
+  /* The logo tile always uses Asphalt for its glyph, in both themes. */
+  --color-ink: #15171a;
+
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, sans-serif;
+
+  --radius-control: 0.375rem;
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+
+  /* One visible focus style everywhere, for keyboard users. */
+  :focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

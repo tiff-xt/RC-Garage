@@ -1,0 +1,66 @@
+import type { ComponentPropsWithRef } from "react";
+import { cn } from "./cn";
+
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonSize = "md" | "lg";
+
+const base =
+  "inline-flex items-center justify-center gap-2 rounded-control font-semibold " +
+  "transition-colors disabled:cursor-not-allowed disabled:opacity-60 " +
+  "aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+
+const variants: Record<ButtonVariant, string> = {
+  // One solid red button per view.
+  primary: "bg-brand text-on-brand hover:bg-brand-hover",
+  secondary:
+    "border border-border-strong bg-surface text-fg hover:bg-surface-raised",
+  ghost: "text-fg hover:bg-surface-raised",
+  // Destructive actions are outlined so they never look like the primary one.
+  danger:
+    "border border-current bg-transparent text-danger-text hover:bg-surface-raised",
+};
+
+// Both sizes meet the 44px minimum touch target.
+const sizes: Record<ButtonSize, string> = {
+  md: "min-h-11 px-4 text-[0.9375rem]",
+  lg: "min-h-12 px-6 text-base",
+};
+
+export interface ButtonStyleOptions {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+}
+
+/**
+ * Button classes on their own, for elements that should look like a button
+ * but are not one, such as a Next.js `<Link>`.
+ */
+export function buttonStyles({
+  variant = "primary",
+  size = "md",
+  className,
+}: ButtonStyleOptions = {}): string {
+  return cn(base, variants[variant], sizes[size], className);
+}
+
+export interface ButtonProps
+  extends
+    ComponentPropsWithRef<"button">,
+    Omit<ButtonStyleOptions, "className"> {}
+
+export function Button({
+  variant,
+  size,
+  className,
+  type = "button",
+  ...props
+}: ButtonProps) {
+  return (
+    <button
+      type={type}
+      className={buttonStyles({ variant, size, className })}
+      {...props}
+    />
+  );
+}
