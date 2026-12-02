@@ -1,11 +1,11 @@
 "use client";
 
-import { selectProfile } from "@rc-garage/core";
+import { selectProfile, type Component } from "@rc-garage/core";
 import {
-  Badge,
   Button,
   buttonStyles,
   Card,
+  cn,
   Dialog,
   DisplayHeading,
   SectionHeading,
@@ -13,7 +13,7 @@ import {
 import { IconArrowLeft, IconPencil, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { formatDate } from "@/lib/dates";
 import type { FormStatusState } from "@/lib/forms";
 import { garageService, useGarage } from "@/lib/use-garage";
@@ -24,15 +24,92 @@ import { GarageLoading, RigNotFound } from "./garage-states";
 import { HistoryList, type ListedEntry } from "./history-list";
 import { AddEntryForm, InstallPartForm } from "./rig-forms";
 
-const rowClass =
-  "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border py-3 first:pt-0 last:border-b-0 last:pb-0";
-const termClass = "text-sm font-semibold tracking-wide text-fg-muted uppercase";
+const logTabs = [
+  { id: "install", label: "Part install" },
+  { id: "entry", label: "Maintenance or note" },
+] as const;
+type LogTab = (typeof logTabs)[number]["id"];
+
+/**
+ * The two log forms behind tabs, so the rig page stays short. Both forms
+ * stay mounted, so switching tabs never loses what was typed. Arrow keys
+ * move between tabs, as the tab pattern expects.
+ */
+function LogCard({ vehicleId }: { vehicleId: string }) {
+  const [active, setActive] = useState<LogTab>("install");
+  const baseId = useId();
+  const tabRefs = useRef(new Map<LogTab, HTMLButtonElement>());
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const next = active === "install" ? "entry" : "install";
+    setActive(next);
+    tabRefs.current.get(next)?.focus();
+  }
+
+  return (
+    <Card className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4">
+        <SectionHeading>Log something</SectionHeading>
+        {/* The key handler sits on the tablist, which is the pattern's own container. */}
+        {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
+        <div
+          role="tablist"
+          aria-label="What to log"
+          onKeyDown={handleKeyDown}
+          className="grid grid-cols-2 gap-1 rounded-full bg-surface-raised p-1"
+        >
+          {logTabs.map((tab) => (
+            <button
+              key={tab.id}
+              ref={(node) => {
+                if (node) tabRefs.current.set(tab.id, node);
+              }}
+              type="button"
+              role="tab"
+              id={`${baseId}-tab-${tab.id}`}
+              aria-selected={active === tab.id}
+              aria-controls={`${baseId}-panel-${tab.id}`}
+              tabIndex={active === tab.id ? 0 : -1}
+              onClick={() => {
+                setActive(tab.id);
+              }}
+              className={cn(
+                "min-h-11 rounded-full px-3 text-[0.9375rem] font-semibold text-fg-muted transition-colors",
+                active === tab.id && "bg-surface text-fg shadow-card",
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {logTabs.map((tab) => (
+        <div
+          key={tab.id}
+          role="tabpanel"
+          id={`${baseId}-panel-${tab.id}`}
+          aria-labelledby={`${baseId}-tab-${tab.id}`}
+          hidden={active !== tab.id}
+        >
+          {tab.id === "install" ? (
+            <InstallPartForm vehicleId={vehicleId} />
+          ) : (
+            <AddEntryForm vehicleId={vehicleId} />
+          )}
+        </div>
+      ))}
+    </Card>
+  );
+}
 
 export function RigScreen({ vehicleId }: { vehicleId: string }) {
   const garage = useGarage();
   const router = useRouter();
   const [editing, setEditing] = useState<ListedEntry | null>(null);
   const [deleting, setDeleting] = useState<ListedEntry | null>(null);
+  const [removingPart, setRemovingPart] = useState<Component | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [partsStatus, setPartsStatus] = useState<FormStatusState | null>(null);
   const [historyStatus, setHistoryStatus] = useState<FormStatusState | null>(
@@ -47,9 +124,14 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
   const TypeIcon = vehicleTypeIcons[vehicle.type];
   const specs = Object.entries(vehicle.specs);
   const makeModel = [vehicle.make, vehicle.model].filter(Boolean).join(" ");
+  const latest = history[0];
 
-  async function handleRemovePart(componentId: string) {
-    const event = await garageService().removePart({ vehicleId, componentId });
+  async function handleRemovePart(component: Component) {
+    const event = await garageService().removePart({
+      vehicleId,
+      componentId: component.id,
+    });
+    setRemovingPart(null);
     setPartsStatus({ tone: "success", message: `Logged: ${event.summary}.` });
   }
 
@@ -59,135 +141,174 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <Link
-          href="/garage"
-          className="inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-secondary hover:underline"
-        >
-          <IconArrowLeft aria-hidden className="size-5" />
-          Garage
-        </Link>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <DisplayHeading className="break-words">
-              {vehicle.name}
-            </DisplayHeading>
-            <Badge className="gap-1.5">
-              <TypeIcon aria-hidden className="size-4" />
-              {vehicleTypeLabels[vehicle.type]}
-            </Badge>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={`/garage/${vehicle.id}/edit`}
-              className={buttonStyles({ variant: "secondary" })}
-            >
-              <IconPencil aria-hidden className="size-5" />
-              Edit
-            </Link>
-            <Button
-              variant="danger"
-              onClick={() => {
-                setConfirmingDelete(true);
-              }}
-            >
-              <IconTrash aria-hidden className="size-5" />
-              Delete
-            </Button>
-          </div>
-        </div>
-        {makeModel ? <p className="font-medium">{makeModel}</p> : null}
-        {vehicle.notes ? (
-          <p className="max-w-prose whitespace-pre-wrap text-fg-muted">
-            {vehicle.notes}
-          </p>
-        ) : null}
-      </div>
+    <div className="flex flex-col gap-6">
+      <Link
+        href="/garage"
+        className="inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-secondary hover:underline"
+      >
+        <IconArrowLeft aria-hidden className="size-5" />
+        Garage
+      </Link>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="flex flex-col gap-4">
-          <SectionHeading>Current parts</SectionHeading>
-          {components.length === 0 ? (
-            <p className="text-fg-muted">
-              No parts logged yet. Log an install below to start.
-            </p>
-          ) : (
-            <ul className="flex flex-col">
-              {components.map((component) => (
-                <li key={component.id} className={rowClass}>
-                  <div className="flex min-w-0 flex-col">
-                    <span className={termClass}>{component.slot}</span>
-                    <span className="font-semibold break-words">
-                      {component.name}
-                    </span>
-                    <span className="text-sm text-fg-muted">
-                      Since{" "}
-                      <time dateTime={component.installedAt}>
-                        {formatDate(component.installedAt)}
-                      </time>
-                    </span>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    aria-label={`Remove ${component.name}`}
-                    onClick={() => void handleRemovePart(component.id)}
-                  >
-                    Remove
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <FormStatus status={partsStatus} />
-        </Card>
-
-        <Card className="flex flex-col gap-4">
-          <SectionHeading>Specs</SectionHeading>
-          {specs.length === 0 ? (
-            <p className="text-fg-muted">
-              No specs recorded. Use Edit to add some.
-            </p>
-          ) : (
-            <dl className="flex flex-col">
-              {specs.map(([label, value]) => (
-                <div key={label} className={rowClass}>
-                  <dt className={termClass}>{label}</dt>
-                  <dd className="font-semibold break-words">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </Card>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="flex flex-col gap-5">
-          <SectionHeading>Log a part install</SectionHeading>
-          <InstallPartForm vehicleId={vehicle.id} />
-        </Card>
-        <Card className="flex flex-col gap-5">
-          <SectionHeading>Add a log entry</SectionHeading>
-          <AddEntryForm vehicleId={vehicle.id} />
-        </Card>
-      </div>
-
-      <Card className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <SectionHeading>History</SectionHeading>
-          <p className="text-sm text-fg-muted">
-            {history.length === 1 ? "1 entry" : `${history.length} entries`},
-            newest first
-          </p>
-        </div>
-        <FormStatus status={historyStatus} />
-        <HistoryList
-          entries={history}
-          emptyMessage="No history yet."
-          onEdit={setEditing}
-          onDelete={setDeleting}
+      {/* The rig's nameplate */}
+      <div className="relative overflow-hidden rounded-card border border-border bg-surface shadow-card">
+        <div aria-hidden className="hazard h-1.5" />
+        <TypeIcon
+          aria-hidden
+          stroke={1}
+          className="pointer-events-none absolute -right-8 -bottom-14 size-72 text-fg opacity-[0.05]"
         />
-      </Card>
+        <div className="relative flex flex-col gap-6 p-6 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex min-w-0 flex-col gap-2">
+              <p className="flex items-center gap-2 text-sm font-semibold text-fg-muted">
+                <TypeIcon aria-hidden className="size-5" />
+                {vehicleTypeLabels[vehicle.type]}
+                {makeModel ? <span>, {makeModel}</span> : null}
+              </p>
+              <DisplayHeading className="text-5xl break-words sm:text-7xl">
+                {vehicle.name}
+              </DisplayHeading>
+            </div>
+            <div className="flex gap-2">
+              <Link
+                href={`/garage/${vehicle.id}/edit`}
+                className={buttonStyles({ variant: "secondary" })}
+              >
+                <IconPencil aria-hidden className="size-5" />
+                Edit
+              </Link>
+              <Button
+                variant="ghost"
+                className="w-11 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
+                aria-label={`Delete ${vehicle.name}`}
+                onClick={() => {
+                  setConfirmingDelete(true);
+                }}
+              >
+                <IconTrash aria-hidden className="size-5" />
+              </Button>
+            </div>
+          </div>
+          {vehicle.notes ? (
+            <p className="max-w-prose whitespace-pre-wrap text-fg-muted">
+              {vehicle.notes}
+            </p>
+          ) : null}
+          <dl className="flex flex-wrap gap-x-10 gap-y-3">
+            <div>
+              <dt className="text-sm text-fg-muted">Parts fitted</dt>
+              <dd className="text-lg font-semibold">{components.length}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-fg-muted">Log entries</dt>
+              <dd className="text-lg font-semibold">{history.length}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-fg-muted">Last change</dt>
+              <dd className="text-lg font-semibold">
+                {latest ? (
+                  <time dateTime={latest.occurredAt}>
+                    {formatDate(latest.occurredAt)}
+                  </time>
+                ) : (
+                  "None yet"
+                )}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start">
+        <div className="flex flex-col gap-6">
+          <Card className="flex flex-col gap-4">
+            <SectionHeading>Current parts</SectionHeading>
+            {components.length === 0 ? (
+              <p className="text-fg-muted">
+                Nothing fitted yet. Log a part install to start.
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {components.map((component) => (
+                  <li
+                    key={component.id}
+                    className="flex items-center justify-between gap-3 rounded-control bg-surface-raised/60 py-2 pr-1.5 pl-4"
+                  >
+                    <div className="flex min-w-0 flex-col">
+                      <span className="text-xs font-semibold tracking-wider text-fg-muted uppercase">
+                        {component.slot}
+                      </span>
+                      <span className="font-semibold break-words">
+                        {component.name}
+                      </span>
+                      <span className="text-sm text-fg-muted">
+                        Since{" "}
+                        <time dateTime={component.installedAt}>
+                          {formatDate(component.installedAt)}
+                        </time>
+                      </span>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      className="w-11 shrink-0 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
+                      aria-label={`Remove ${component.name}`}
+                      onClick={() => {
+                        setRemovingPart(component);
+                      }}
+                    >
+                      <IconTrash aria-hidden className="size-5" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <FormStatus status={partsStatus} />
+          </Card>
+
+          <Card className="flex flex-col gap-4">
+            <SectionHeading>Specs</SectionHeading>
+            {specs.length === 0 ? (
+              <p className="text-fg-muted">
+                No specs recorded. Use Edit to add some.
+              </p>
+            ) : (
+              <dl className="grid grid-cols-2 gap-2">
+                {specs.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="flex min-w-0 flex-col rounded-control bg-surface-raised/60 px-4 py-2.5"
+                  >
+                    <dt className="text-sm break-words text-fg-muted">
+                      {label}
+                    </dt>
+                    <dd className="font-semibold break-words">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </Card>
+
+          <LogCard vehicleId={vehicle.id} />
+        </div>
+
+        <Card className="flex flex-col gap-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <SectionHeading>History</SectionHeading>
+            <p className="text-sm text-fg-muted">
+              {history.length === 1 ? "1 entry" : `${history.length} entries`},
+              newest first
+            </p>
+          </div>
+          <FormStatus status={historyStatus} />
+          <HistoryList
+            entries={history}
+            emptyMessage="No history yet."
+            onEdit={setEditing}
+            onDelete={setDeleting}
+          />
+        </Card>
+      </div>
 
       <EditEntryDialog
         entry={editing}
@@ -209,6 +330,37 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
           setHistoryStatus({ tone: "success", message });
         }}
       />
+      <Dialog
+        open={removingPart !== null}
+        onClose={() => {
+          setRemovingPart(null);
+        }}
+        title={removingPart ? `Remove ${removingPart.name}?` : "Remove part?"}
+      >
+        <p>
+          It comes off this rig&rsquo;s current parts, and the removal is added
+          to the history with today&rsquo;s date. That history entry cannot be
+          deleted.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="danger"
+            onClick={() => {
+              if (removingPart) void handleRemovePart(removingPart);
+            }}
+          >
+            Remove part
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setRemovingPart(null);
+            }}
+          >
+            Keep part
+          </Button>
+        </div>
+      </Dialog>
       <Dialog
         open={confirmingDelete}
         onClose={() => {

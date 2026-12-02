@@ -165,6 +165,7 @@ export function HistoryScreen() {
             <HistoryList
               entries={visible}
               emptyMessage="No entries match these filters."
+              monthHeading="h2"
               onEdit={setEditing}
               onDelete={setDeleting}
             />

@@ -1,3 +1,4 @@
+import { IconDeviceMobile } from "@tabler/icons-react";
 import Link from "next/link";
 
 /**
@@ -8,18 +9,24 @@ export function GuestBanner() {
   return (
     <aside
       aria-label="Guest mode"
-      className="border-b border-border bg-surface-raised"
+      className="mx-auto max-w-6xl px-4 pt-4 sm:px-6"
     >
-      <p className="mx-auto max-w-5xl px-4 py-2.5 text-[0.9375rem] sm:px-6">
-        <span className="font-semibold">Guest mode.</span> Your garage is saved
-        on this device only.{" "}
-        <Link
-          href="/signup"
-          className="font-semibold text-secondary underline underline-offset-2"
-        >
-          Create an account
-        </Link>{" "}
-        to back it up.
+      <p className="flex items-start gap-2.5 rounded-control bg-surface-raised/70 px-3.5 py-2.5 text-[0.9375rem] sm:inline-flex sm:items-center sm:rounded-full sm:px-4">
+        <IconDeviceMobile
+          aria-hidden
+          className="mt-0.5 size-5 shrink-0 text-fg-muted sm:mt-0"
+        />
+        <span>
+          <span className="font-semibold">Guest mode.</span> Saved on this
+          device only.{" "}
+          <Link
+            href="/signup"
+            className="font-semibold text-secondary underline underline-offset-2"
+          >
+            Create an account
+          </Link>{" "}
+          to back it up.
+        </span>
       </p>
     </aside>
   );

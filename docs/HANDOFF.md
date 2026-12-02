@@ -27,8 +27,14 @@ or could lead to charges.
   feature with a running cost.
 - **Locked history.** Notes and maintenance entries can be edited and
   deleted. Automatic entries cannot. Deleting a rig deletes its history.
-- **Removing a part has no confirmation step.** It is logged and can be
-  reversed by logging the install again.
+- **Removing a part asks first.** The control is a red trash icon, and the
+  removal writes a history entry that cannot be deleted, so a stray tap
+  would leave a permanent wrong entry.
+- **Navigation.** Garage, History and Chat are pills in the header on wide
+  screens and a tab bar at the bottom on phones. Settings, the theme switch
+  and the account links are in the More menu.
+- **Landing page demo.** The bench on the landing page is a self-contained
+  demo with made-up part names. Nothing it does is saved.
 - **Sign-up nudges.** A guest-mode banner on every app screen, a stronger
   prompt on the history page from five entries, the settings page, and the
   chat page. No pop-ups.

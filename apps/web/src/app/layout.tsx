@@ -9,6 +9,7 @@ import "./globals.css";
 import { brand } from "@rc-garage/core";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -43,7 +44,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeProvider>
           <a
             href="#main"
-            className="sr-only rounded-control bg-surface px-4 py-3 font-semibold text-fg focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
+            className="sr-only rounded-control bg-surface px-4 py-3 font-semibold text-fg focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
           >
             Skip to main content
           </a>
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {children}
           </main>
           <SiteFooter />
+          <MobileTabBar />
         </ThemeProvider>
       </body>
     </html>

@@ -1,64 +1,28 @@
 import { brand } from "@rc-garage/core";
-import { buttonStyles, Logo } from "@rc-garage/ui";
-import {
-  IconHistory,
-  IconHome,
-  IconMessage,
-  IconSettings,
-} from "@tabler/icons-react";
+import { Logo } from "@rc-garage/ui";
 import Link from "next/link";
-import { NavLink } from "./nav-link";
-import { ThemeToggle } from "./theme-toggle";
+import { MoreMenu } from "./more-menu";
+import { NavPills } from "./nav-link";
 
+/**
+ * Sticky bar that is clear at the top of a page and turns to glass once
+ * content scrolls under it (see `.site-header` in the theme). On phones it
+ * holds only the mark and the More menu; primary navigation moves to the
+ * tab bar at the bottom.
+ */
 export function SiteHeader() {
   return (
-    <header className="border-b border-border bg-surface">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:px-6">
+    <header className="site-header sticky top-0 z-40">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href="/"
           aria-label={`${brand.name} home`}
           className="inline-flex min-h-11 items-center rounded-control"
         >
-          <Logo name={brand.name} />
+          <Logo name={brand.name} markOnlyOnMobile />
         </Link>
-        <div className="flex items-center gap-1 sm:order-last">
-          <Link href="/login" className={buttonStyles({ variant: "ghost" })}>
-            Log in
-          </Link>
-          <Link
-            href="/settings"
-            aria-label="Settings"
-            className={buttonStyles({
-              variant: "ghost",
-              className: "w-11 px-0",
-            })}
-          >
-            <IconSettings aria-hidden className="size-5" />
-          </Link>
-          <ThemeToggle />
-        </div>
-        <nav aria-label="Main" className="w-full sm:w-auto">
-          <ul className="flex items-center gap-1">
-            <li>
-              <NavLink href="/garage">
-                <IconHome aria-hidden className="size-5" />
-                Garage
-              </NavLink>
-            </li>
-            <li>
-              <NavLink href="/history">
-                <IconHistory aria-hidden className="size-5" />
-                History
-              </NavLink>
-            </li>
-            <li>
-              <NavLink href="/chat">
-                <IconMessage aria-hidden className="size-5" />
-                Chat
-              </NavLink>
-            </li>
-          </ul>
-        </nav>
+        <NavPills />
+        <MoreMenu />
       </div>
     </header>
   );

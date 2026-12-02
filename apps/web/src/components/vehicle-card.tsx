@@ -1,5 +1,4 @@
 import type { Vehicle, VehicleEvent } from "@rc-garage/core";
-import { Badge, Card } from "@rc-garage/ui";
 import Link from "next/link";
 import { formatDate } from "@/lib/dates";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
@@ -23,33 +22,44 @@ export function VehicleCard({
   return (
     // The whole card is clickable through the stretched link in the heading,
     // while screen readers still get a single, clearly named link.
-    <Card className="relative flex h-full flex-col gap-3 focus-within:border-border-strong hover:border-border-strong">
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="font-display text-3xl leading-none font-bold tracking-wide break-words uppercase italic">
-          <Link
-            href={`/garage/${vehicle.id}`}
-            className="rounded-control after:absolute after:inset-0 after:rounded-card"
-          >
-            {vehicle.name}
-          </Link>
-        </h2>
-        <Badge className="shrink-0 gap-1.5">
-          <TypeIcon aria-hidden className="size-4" />
-          {vehicleTypeLabels[vehicle.type]}
-        </Badge>
-      </div>
-      {makeModel ? <p className="text-[0.9375rem]">{makeModel}</p> : null}
-      <p className="mt-auto text-[0.9375rem] text-fg-muted">
-        {partCount === 1 ? "1 part logged" : `${partCount} parts logged`}
-        {latestEvent ? (
-          <>
-            {" · Last change "}
-            <time dateTime={latestEvent.occurredAt}>
-              {formatDate(latestEvent.occurredAt)}
-            </time>
-          </>
-        ) : null}
+    <article className="group relative flex h-full min-h-52 flex-col gap-2 overflow-hidden rounded-card border border-border bg-surface p-6 shadow-card transition-[transform,border-color] duration-200 focus-within:border-line hover:-translate-y-1 hover:border-line">
+      {/* Large type icon as a quiet watermark; it slides in a little on hover. */}
+      <TypeIcon
+        aria-hidden
+        stroke={1}
+        className="pointer-events-none absolute -right-6 -bottom-8 size-44 text-fg opacity-[0.06] transition-transform duration-300 group-hover:-translate-x-2"
+      />
+      <p className="flex items-center gap-2 text-sm font-semibold text-fg-muted">
+        <TypeIcon aria-hidden className="size-5" />
+        {vehicleTypeLabels[vehicle.type]}
       </p>
-    </Card>
+      <h2 className="font-display text-4xl leading-none font-bold tracking-wide break-words uppercase italic">
+        <Link
+          href={`/garage/${vehicle.id}`}
+          className="rounded-control after:absolute after:inset-0 after:rounded-card"
+        >
+          {vehicle.name}
+        </Link>
+      </h2>
+      {makeModel ? <p className="text-[0.9375rem]">{makeModel}</p> : null}
+      <dl className="mt-auto flex gap-8 pt-4 text-[0.9375rem]">
+        <div>
+          <dt className="text-sm text-fg-muted">Parts fitted</dt>
+          <dd className="font-semibold">{partCount}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-fg-muted">Last change</dt>
+          <dd className="font-semibold">
+            {latestEvent ? (
+              <time dateTime={latestEvent.occurredAt}>
+                {formatDate(latestEvent.occurredAt)}
+              </time>
+            ) : (
+              "None yet"
+            )}
+          </dd>
+        </div>
+      </dl>
+    </article>
   );
 }

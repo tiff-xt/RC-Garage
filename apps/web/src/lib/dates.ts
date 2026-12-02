@@ -39,3 +39,18 @@ export function fromDateInputValue(value: string): string | null {
   );
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
+
+const monthFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  year: "numeric",
+});
+
+/** Formats an ISO timestamp as, for example, "December 2026". */
+export function formatMonth(iso: string): string {
+  return monthFormatter.format(new Date(iso));
+}
+
+/** Sortable key for the calendar month of an ISO timestamp, in local time. */
+export function monthKey(iso: string): string {
+  return toDateInputValue(iso).slice(0, 7);
+}

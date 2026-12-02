@@ -3,28 +3,33 @@
 import { cn } from "@rc-garage/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { isCurrent, primaryNav } from "@/lib/nav";
 
-export interface NavLinkProps {
-  href: string;
-  children: ReactNode;
-}
-
-/** Header link that marks the current section for sighted and screen reader users. */
-export function NavLink({ href, children }: NavLinkProps) {
+/** Pill navigation shown in the header from tablet width up. */
+export function NavPills() {
   const pathname = usePathname();
-  const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
-
   return (
-    <Link
-      href={href}
-      aria-current={isCurrent ? "page" : undefined}
-      className={cn(
-        "inline-flex min-h-11 items-center gap-2 rounded-control border-b-2 border-transparent px-3 font-semibold text-fg-muted hover:text-fg",
-        isCurrent && "border-brand text-fg",
-      )}
-    >
-      {children}
-    </Link>
+    <nav aria-label="Main" className="hidden sm:block">
+      <ul className="flex items-center gap-1 rounded-full bg-surface-raised/60 p-1">
+        {primaryNav.map((item) => {
+          const current = isCurrent(pathname, item.href);
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={current ? "page" : undefined}
+                className={cn(
+                  "inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-semibold text-fg-muted transition-colors hover:text-fg",
+                  current && "bg-surface text-fg shadow-card",
+                )}
+              >
+                <item.icon aria-hidden className="size-5" />
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

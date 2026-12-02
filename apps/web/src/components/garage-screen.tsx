@@ -2,6 +2,7 @@
 
 import {
   GUEST_OWNER_ID,
+  selectHistory,
   selectLatestEvent,
   selectProfile,
   selectVehicles,
@@ -9,8 +10,8 @@ import {
 import {
   Button,
   buttonStyles,
-  Card,
   DisplayHeading,
+  LogoMark,
   TextField,
 } from "@rc-garage/ui";
 import { IconPlus } from "@tabler/icons-react";
@@ -35,31 +36,39 @@ function EmptyGarage() {
   }
 
   return (
-    <Card className="flex flex-col items-start gap-5 p-8">
-      <h2 className="font-display text-3xl leading-none font-bold tracking-wide uppercase italic">
-        Park your first rig
-      </h2>
-      <p className="max-w-prose text-fg-muted">
-        Add a rig, then log what you change on it. Next season, when you wonder
-        which ESC is in which truck or when you last rebuilt the diffs, the
-        answer is here with a date on it.
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <Link href="/garage/new" className={buttonStyles()}>
-          <IconPlus aria-hidden className="size-5" />
-          Add your first rig
-        </Link>
-        <Button
-          variant="secondary"
-          aria-disabled={isAdding}
-          onClick={() => {
-            if (!isAdding) void handleSample();
-          }}
-        >
-          {isAdding ? "Adding…" : "Try a sample rig"}
-        </Button>
+    <div className="relative overflow-hidden rounded-card border border-border bg-surface shadow-card">
+      <div aria-hidden className="hazard h-2" />
+      <LogoMark
+        aria-hidden
+        className="pointer-events-none absolute -right-10 -bottom-12 h-64 w-80 opacity-[0.07] grayscale"
+      />
+      <div className="relative flex flex-col items-start gap-5 p-8 sm:p-12">
+        <h2 className="font-display text-5xl leading-none font-bold tracking-wide uppercase italic sm:text-6xl">
+          Park your first rig
+        </h2>
+        <p className="max-w-prose text-lg text-fg-muted">
+          Add a rig, then log what you change on it. Next season, when you
+          wonder which ESC is in which truck or when you last rebuilt the diffs,
+          the answer is here with a date on it.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/garage/new" className={buttonStyles({ size: "lg" })}>
+            <IconPlus aria-hidden className="size-5" />
+            Add your first rig
+          </Link>
+          <Button
+            variant="secondary"
+            size="lg"
+            aria-disabled={isAdding}
+            onClick={() => {
+              if (!isAdding) void handleSample();
+            }}
+          >
+            {isAdding ? "Adding…" : "Try a sample rig"}
+          </Button>
+        </div>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -70,6 +79,7 @@ export function GarageScreen() {
   if (!garage) return <GarageLoading />;
 
   const vehicles = selectVehicles(garage.data, GUEST_OWNER_ID);
+  const entryCount = selectHistory(garage.data, GUEST_OWNER_ID).length;
   const needle = query.trim().toLowerCase();
   const visible = needle
     ? vehicles.filter((vehicle) =>
@@ -87,9 +97,15 @@ export function GarageScreen() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <DisplayHeading>Garage</DisplayHeading>
-          <p className="text-fg-muted">
-            {vehicles.length === 1 ? "1 rig" : `${vehicles.length} rigs`}
-          </p>
+          {vehicles.length > 0 ? (
+            <p className="text-fg-muted">
+              {vehicles.length === 1 ? "1 rig" : `${vehicles.length} rigs`}
+              {", "}
+              {entryCount === 1
+                ? "1 entry in the log"
+                : `${entryCount} entries in the log`}
+            </p>
+          ) : null}
         </div>
         {vehicles.length > 0 ? (
           <Link href="/garage/new" className={buttonStyles()}>
@@ -137,6 +153,17 @@ export function GarageScreen() {
                   />
                 </li>
               ))}
+              {needle ? null : (
+                <li>
+                  <Link
+                    href="/garage/new"
+                    className="flex h-full min-h-52 flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-line text-lg font-semibold text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+                  >
+                    <IconPlus aria-hidden className="size-8" />
+                    Park another rig
+                  </Link>
+                </li>
+              )}
             </ul>
           )}
         </>
