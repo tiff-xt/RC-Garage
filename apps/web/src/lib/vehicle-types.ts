@@ -4,7 +4,6 @@ import {
   type VehicleType,
 } from "@rc-garage/core";
 import {
-  IconCar,
   IconCar4wd,
   IconDrone,
   IconHelicopter,
@@ -16,9 +15,13 @@ import {
   IconReplace,
   IconSpeedboat,
   IconTool,
-  IconTruck,
   type Icon,
 } from "@tabler/icons-react";
+import {
+  IconBasher,
+  IconSportsCar,
+  type VehicleIcon,
+} from "@/components/vehicle-icons";
 
 export const vehicleTypeLabels: Record<VehicleType, string> = {
   car: "Car",
@@ -31,9 +34,9 @@ export const vehicleTypeLabels: Record<VehicleType, string> = {
   other: "Other",
 };
 
-export const vehicleTypeIcons: Record<VehicleType, Icon> = {
-  car: IconCar,
-  truck: IconTruck,
+export const vehicleTypeIcons: Record<VehicleType, VehicleIcon> = {
+  car: IconSportsCar,
+  truck: IconBasher,
   crawler: IconCar4wd,
   drone: IconDrone,
   plane: IconPlane,

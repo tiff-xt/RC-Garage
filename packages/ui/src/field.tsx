@@ -83,19 +83,35 @@ export function SelectField({
       <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
-      <select
-        id={id}
-        aria-describedby={errorId}
-        aria-invalid={error ? true : undefined}
-        className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface px-3 text-base text-fg"
-        {...props}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      {/* The browser's own arrow ignores the rounded corner and padding, so
+          it is replaced with one drawn here, inset like the text. */}
+      <div className="relative">
+        <select
+          id={id}
+          aria-describedby={errorId}
+          aria-invalid={error ? true : undefined}
+          className="min-h-11 w-full min-w-0 appearance-none rounded-control border border-border-strong bg-surface pr-10 pl-3 text-base text-fg"
+          {...props}
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-fg-muted"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </div>
       {error ? (
         <p id={errorId} className="text-sm font-medium text-danger-text">
           <span className="font-semibold">Error: </span>

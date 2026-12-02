@@ -1,9 +1,10 @@
 "use client";
 
 import { Badge, buttonStyles, cn } from "@rc-garage/ui";
-import { IconPlus, IconReplace, IconTruck } from "@tabler/icons-react";
+import { IconPlus, IconReplace } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState } from "react";
+import { IconBasher } from "./vehicle-icons";
 
 /**
  * The landing page's live demo: a rig on the bench that visitors can change.
@@ -72,7 +73,7 @@ export function Workbench() {
             Bench rig
           </p>
           <Badge className="gap-1.5">
-            <IconTruck aria-hidden className="size-4" />
+            <IconBasher aria-hidden className="size-4" />
             Truck
           </Badge>
         </div>

@@ -39,6 +39,11 @@ or could lead to charges.
   menu below that.
 - **Landing page demo.** The bench on the landing page is a self-contained
   demo with made-up part names. Nothing it does is saved.
+- **Button colours.** Red starts something (Start your garage, Add rig,
+  Log something). Steel confirms something (save and submit buttons in
+  forms and dialogs).
+- **Logging on a rig.** A floating "Log something" button opens the log
+  forms in a dialog, from anywhere on the rig page.
 - **Sign-up nudges.** A guest-mode banner on every app screen, a stronger
   prompt on the history page from five entries, the settings page, and the
   chat page. No pop-ups.

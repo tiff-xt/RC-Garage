@@ -30,7 +30,8 @@
   --rcg-on-brand: #ffffff;
   --rcg-brand-text: #b3151b; /* Red Shade: small red text on light */
 
-  --rcg-secondary: #3f5f82; /* Deep Steel: links, info, focus ring */
+  --rcg-secondary: #3f5f82; /* Deep Steel: links, info, focus ring, save buttons */
+  --rcg-on-secondary: #ffffff;
   --rcg-success: #2fbf71;
   --rcg-on-success: #15171a;
   --rcg-warning: #f5a524;
@@ -60,6 +61,7 @@
   --rcg-brand-text: #ff5a5f; /* Red Tint: small red text on dark */
 
   --rcg-secondary: #7c9cbf; /* Steel */
+  --rcg-on-secondary: #15171a;
   --rcg-success: #2fbf71;
   --rcg-on-success: #15171a;
   --rcg-warning: #f5a524;
@@ -85,6 +87,7 @@
   --color-brand-text: var(--rcg-brand-text);
 
   --color-secondary: var(--rcg-secondary);
+  --color-on-secondary: var(--rcg-on-secondary);
   --color-success: var(--rcg-success);
   --color-on-success: var(--rcg-on-success);
   --color-warning: var(--rcg-warning);

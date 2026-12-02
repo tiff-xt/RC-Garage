@@ -27,7 +27,7 @@ export function VehicleCard({
       <TypeIcon
         aria-hidden
         stroke={1}
-        className="pointer-events-none absolute -right-6 -bottom-8 size-44 text-fg opacity-[0.06] transition-transform duration-300 group-hover:-translate-x-2"
+        className="pointer-events-none absolute right-3 -bottom-3 size-36 text-fg opacity-[0.06] transition-transform duration-300 group-hover:-translate-x-2"
       />
       <p className="flex items-center gap-2 text-sm font-semibold text-fg-muted">
         <TypeIcon aria-hidden className="size-5" />

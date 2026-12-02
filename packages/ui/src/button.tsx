@@ -1,7 +1,8 @@
 import type { ComponentPropsWithRef } from "react";
 import { cn } from "./cn";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant =
+  "primary" | "confirm" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "md" | "lg";
 
 const base =
@@ -11,8 +12,11 @@ const base =
   "aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
 
 const variants: Record<ButtonVariant, string> = {
-  // One solid red button per view.
+  // Red starts something: the one main call to action on a view.
   primary: "bg-brand text-on-brand hover:bg-brand-hover",
+  // Steel confirms something: save and submit buttons inside forms and
+  // dialogs, where red would read as a warning.
+  confirm: "bg-secondary text-on-secondary hover:brightness-110",
   secondary: "bg-surface-raised text-fg hover:bg-border-strong/25",
   ghost: "text-fg hover:bg-surface-raised",
   // Destructive actions are outlined so they never look like the primary one.

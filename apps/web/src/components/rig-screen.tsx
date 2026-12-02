@@ -3,14 +3,18 @@
 import { selectProfile, type Component } from "@rc-garage/core";
 import {
   Button,
-  buttonStyles,
   Card,
   cn,
   Dialog,
   DisplayHeading,
   SectionHeading,
 } from "@rc-garage/ui";
-import { IconArrowLeft, IconPencil, IconTrash } from "@tabler/icons-react";
+import {
+  IconArrowLeft,
+  IconPencil,
+  IconPlus,
+  IconTrash,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
@@ -22,6 +26,7 @@ import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
 import { FormStatus } from "./form-status";
 import { GarageLoading, RigNotFound } from "./garage-states";
 import { HistoryList, type ListedEntry } from "./history-list";
+import { RigFormFields } from "./rig-form";
 import { AddEntryForm, InstallPartForm } from "./rig-forms";
 
 const logTabs = [
@@ -31,11 +36,11 @@ const logTabs = [
 type LogTab = (typeof logTabs)[number]["id"];
 
 /**
- * The two log forms behind tabs, so the rig page stays short. Both forms
- * stay mounted, so switching tabs never loses what was typed. Arrow keys
- * move between tabs, as the tab pattern expects.
+ * The two log forms behind tabs. Both forms stay mounted, so switching tabs
+ * never loses what was typed. Arrow keys move between tabs, as the tab
+ * pattern expects.
  */
-function LogCard({ vehicleId }: { vehicleId: string }) {
+function LogTabs({ vehicleId }: { vehicleId: string }) {
   const [active, setActive] = useState<LogTab>("install");
   const baseId = useId();
   const tabRefs = useRef(new Map<LogTab, HTMLButtonElement>());
@@ -49,41 +54,38 @@ function LogCard({ vehicleId }: { vehicleId: string }) {
   }
 
   return (
-    <Card className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4">
-        <SectionHeading>Log something</SectionHeading>
-        {/* The key handler sits on the tablist, which is the pattern's own container. */}
-        {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
-        <div
-          role="tablist"
-          aria-label="What to log"
-          onKeyDown={handleKeyDown}
-          className="grid grid-cols-2 gap-1 rounded-full bg-surface-raised p-1"
-        >
-          {logTabs.map((tab) => (
-            <button
-              key={tab.id}
-              ref={(node) => {
-                if (node) tabRefs.current.set(tab.id, node);
-              }}
-              type="button"
-              role="tab"
-              id={`${baseId}-tab-${tab.id}`}
-              aria-selected={active === tab.id}
-              aria-controls={`${baseId}-panel-${tab.id}`}
-              tabIndex={active === tab.id ? 0 : -1}
-              onClick={() => {
-                setActive(tab.id);
-              }}
-              className={cn(
-                "min-h-11 rounded-full px-3 text-[0.9375rem] font-semibold text-fg-muted transition-colors",
-                active === tab.id && "bg-surface text-fg shadow-card",
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+    <div className="flex flex-col gap-6">
+      {/* The key handler sits on the tablist, which is the pattern's own container. */}
+      {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
+      <div
+        role="tablist"
+        aria-label="What to log"
+        onKeyDown={handleKeyDown}
+        className="grid grid-cols-2 gap-1 rounded-full bg-surface-raised p-1"
+      >
+        {logTabs.map((tab) => (
+          <button
+            key={tab.id}
+            ref={(node) => {
+              if (node) tabRefs.current.set(tab.id, node);
+            }}
+            type="button"
+            role="tab"
+            id={`${baseId}-tab-${tab.id}`}
+            aria-selected={active === tab.id}
+            aria-controls={`${baseId}-panel-${tab.id}`}
+            tabIndex={active === tab.id ? 0 : -1}
+            onClick={() => {
+              setActive(tab.id);
+            }}
+            className={cn(
+              "min-h-11 rounded-full px-3 text-[0.9375rem] font-semibold text-fg-muted transition-colors",
+              active === tab.id && "bg-surface text-fg shadow-card",
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
       {logTabs.map((tab) => (
         <div
@@ -100,7 +102,7 @@ function LogCard({ vehicleId }: { vehicleId: string }) {
           )}
         </div>
       ))}
-    </Card>
+    </div>
   );
 }
 
@@ -111,6 +113,8 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
   const [deleting, setDeleting] = useState<ListedEntry | null>(null);
   const [removingPart, setRemovingPart] = useState<Component | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [editingRig, setEditingRig] = useState(false);
+  const [logging, setLogging] = useState(false);
   const [partsStatus, setPartsStatus] = useState<FormStatusState | null>(null);
   const [historyStatus, setHistoryStatus] = useState<FormStatusState | null>(
     null,
@@ -141,7 +145,8 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    // Bottom padding leaves room for the floating Log button.
+    <div className="flex flex-col gap-6 pb-20">
       <Link
         href="/garage"
         className="inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-secondary hover:underline"
@@ -156,7 +161,7 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
         <TypeIcon
           aria-hidden
           stroke={1}
-          className="pointer-events-none absolute -right-8 -bottom-14 size-72 text-fg opacity-[0.05]"
+          className="pointer-events-none absolute right-4 -bottom-6 size-56 text-fg opacity-[0.05]"
         />
         <div className="relative flex flex-col gap-6 p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -171,13 +176,15 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
               </DisplayHeading>
             </div>
             <div className="flex gap-2">
-              <Link
-                href={`/garage/${vehicle.id}/edit`}
-                className={buttonStyles({ variant: "secondary" })}
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setEditingRig(true);
+                }}
               >
                 <IconPencil aria-hidden className="size-5" />
                 Edit
-              </Link>
+              </Button>
               <Button
                 variant="ghost"
                 className="w-11 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
@@ -226,7 +233,7 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
             <SectionHeading>Current parts</SectionHeading>
             {components.length === 0 ? (
               <p className="text-fg-muted">
-                Nothing fitted yet. Log a part install to start.
+                Nothing fitted yet. Use Log something to add a part.
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
@@ -288,8 +295,6 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
               </dl>
             )}
           </Card>
-
-          <LogCard vehicleId={vehicle.id} />
         </div>
 
         <Card className="flex flex-col gap-6">
@@ -330,6 +335,49 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
           setHistoryStatus({ tone: "success", message });
         }}
       />
+      {/*
+        Logging is the thing people come to this page to do, so its button
+        floats in the corner and is always in reach, above the tab bar on
+        phones.
+      */}
+      <Button
+        size="lg"
+        className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 rounded-full shadow-card sm:right-6 sm:bottom-6"
+        onClick={() => {
+          setLogging(true);
+        }}
+      >
+        <IconPlus aria-hidden className="size-5" />
+        Log something
+      </Button>
+      <Dialog
+        open={logging}
+        onClose={() => {
+          setLogging(false);
+        }}
+        title={`Log on ${vehicle.name}`}
+      >
+        <LogTabs vehicleId={vehicle.id} />
+      </Dialog>
+      <Dialog
+        open={editingRig}
+        onClose={() => {
+          setEditingRig(false);
+        }}
+        title={`Edit ${vehicle.name}`}
+      >
+        <RigFormFields
+          vehicle={vehicle}
+          ownerId={garage.ownerId}
+          onCancel={() => {
+            setEditingRig(false);
+          }}
+          onSaved={() => {
+            setEditingRig(false);
+            setHistoryStatus({ tone: "success", message: "Changes saved." });
+          }}
+        />
+      </Dialog>
       <Dialog
         open={removingPart !== null}
         onClose={() => {

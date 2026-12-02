@@ -134,7 +134,9 @@ export function InstallPartForm({ vehicleId }: { vehicleId: string }) {
         error={errors.occurredAt}
       />
       <div className="flex flex-col items-start gap-3">
-        <Button type="submit">Log install</Button>
+        <Button type="submit" variant="confirm">
+          Log install
+        </Button>
         <FormStatus status={status} />
       </div>
     </form>
@@ -191,7 +193,7 @@ export function AddEntryForm({ vehicleId }: { vehicleId: string }) {
         error={errors.occurredAt}
       />
       <div className="flex flex-col items-start gap-3">
-        <Button type="submit" variant="secondary">
+        <Button type="submit" variant="confirm">
           Add entry
         </Button>
         <FormStatus status={status} />
