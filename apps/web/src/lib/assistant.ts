@@ -20,8 +20,9 @@ function describeRig(data: GarageData, vehicle: Vehicle): string {
       .map((component) => `${component.slot}: ${component.name}`)
       .join("; ") ?? "";
   const makeModel = [vehicle.make, vehicle.model].filter(Boolean).join(" ");
+  const sold = vehicle.soldOn ? `, sold on ${vehicle.soldOn}` : "";
   return [
-    `- ${vehicle.name} (${vehicle.type}${makeModel ? `, ${makeModel}` : ""})`,
+    `- ${vehicle.name} (${vehicle.type}${makeModel ? `, ${makeModel}` : ""}${sold})`,
     parts ? `  Fitted now: ${parts}` : "  No parts logged",
   ].join("\n");
 }
@@ -46,6 +47,8 @@ function describeFocusRig(data: GarageData, vehicle: Vehicle): string {
   return [
     `This conversation was opened from the page of the rig "${vehicle.name}". Unless the person names another rig, they mean this one.`,
     specs ? `Its specs: ${specs}` : "It has no specs recorded.",
+    vehicle.purchasedOn ? `Bought on ${vehicle.purchasedOn}.` : "",
+    vehicle.soldOn ? `Sold on ${vehicle.soldOn}.` : "",
     vehicle.notes ? `Its notes: ${vehicle.notes}` : "",
     history ? `Its most recent history, newest first:\n${history}` : "",
   ]

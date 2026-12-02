@@ -1,5 +1,6 @@
 import { eventTypes, vehicleTypes } from "@rc-garage/core";
 import {
+  date,
   index,
   jsonb,
   pgEnum,
@@ -31,6 +32,8 @@ export const vehicles = pgTable(
     model: text("model"),
     notes: text("notes"),
     specs: jsonb("specs").$type<Record<string, string>>().notNull().default({}),
+    purchasedOn: date("purchased_on"),
+    soldOn: date("sold_on"),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
     updatedAt: timestamptz("updated_at").notNull().defaultNow(),
   },

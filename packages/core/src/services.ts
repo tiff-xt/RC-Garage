@@ -106,6 +106,16 @@ function describeChanges(before: Vehicle, after: Vehicle): FieldChange[] {
   if (before.notes !== after.notes) {
     changes.push({ summary: "Updated notes", before: null, after: null });
   }
+  for (const [field, label] of [
+    ["purchasedOn", "purchase date"],
+    ["soldOn", "sell date"],
+  ] as const) {
+    const from = before[field];
+    const to = after[field];
+    if (from === to) continue;
+    const verb = from === null ? "Set" : to === null ? "Cleared" : "Changed";
+    changes.push({ summary: `${verb} ${label}`, before: from, after: to });
+  }
   const specNames = new Set([
     ...Object.keys(before.specs),
     ...Object.keys(after.specs),
@@ -227,6 +237,8 @@ export function createGarageService(
         model: data.model || null,
         notes: data.notes || null,
         specs: data.specs ?? {},
+        purchasedOn: data.purchasedOn || null,
+        soldOn: data.soldOn || null,
         createdAt: timestamp,
         updatedAt: timestamp,
       };
@@ -263,6 +275,8 @@ export function createGarageService(
           model: data.model || null,
           notes: data.notes || null,
           specs: data.specs ?? {},
+          purchasedOn: data.purchasedOn || null,
+          soldOn: data.soldOn || null,
           updatedAt: timestamp,
         };
         const changes = describeChanges(current, next);

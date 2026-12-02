@@ -8,6 +8,15 @@ export function formatDate(iso: string): string {
   return dateFormatter.format(new Date(iso));
 }
 
+/**
+ * Formats a calendar day such as "2026-12-02" as "Dec 2, 2026". A day has
+ * no time zone, so it is read as local to keep it from slipping a day.
+ */
+export function formatDay(day: string): string {
+  const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
+  return dateFormatter.format(new Date(year, month - 1, date));
+}
+
 function pad(value: number): string {
   return String(value).padStart(2, "0");
 }

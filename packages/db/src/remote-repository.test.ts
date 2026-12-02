@@ -90,7 +90,12 @@ function serviceFor(userId: string) {
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(supabaseStandIn);
-  for (const script of ["0001_init.sql", "0002_photos.sql", "0003_chat.sql"]) {
+  for (const script of [
+    "0001_init.sql",
+    "0002_photos.sql",
+    "0003_chat.sql",
+    "0004_rig_dates.sql",
+  ]) {
     await db.exec(
       readFileSync(new URL(`../supabase/${script}`, import.meta.url), "utf8"),
     );
@@ -385,5 +390,42 @@ describe("remote garage repository on the real database setup", () => {
     expect(await sqlAs(ALICE, "select proposal_status from messages")).toEqual([
       { proposal_status: "confirmed" },
     ]);
+  });
+
+  it("saves and clears a rig's purchase and sell dates", async () => {
+    const service = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const rig = await service.createVehicle({
+      ownerId: ALICE,
+      name: "Dated rig",
+      type: "truck",
+      purchasedOn: "2024-03-05",
+    });
+    expect((await service.getVehicleProfile(rig.id))?.vehicle).toMatchObject({
+      purchasedOn: "2024-03-05",
+      soldOn: null,
+    });
+
+    await service.updateVehicle({
+      vehicleId: rig.id,
+      name: "Dated rig",
+      type: "truck",
+      purchasedOn: "",
+      soldOn: "2026-11-30",
+    });
+    expect((await service.getVehicleProfile(rig.id))?.vehicle).toMatchObject({
+      purchasedOn: null,
+      soldOn: "2026-11-30",
+    });
+
+    // The database refuses a sale dated before the purchase.
+    await expect(
+      sqlAs(
+        ALICE,
+        "update vehicles set purchased_on = '2026-12-01' where id = $1",
+        [rig.id],
+      ),
+    ).rejects.toThrow();
   });
 });
