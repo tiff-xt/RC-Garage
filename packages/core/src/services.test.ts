@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MemoryGarageRepository } from "./memory-repository";
 import type { GarageRepository } from "./repository";
+import { garageDataSchema } from "./schemas";
 import { selectHistory, selectProfile } from "./selectors";
 import {
   createGarageService,
@@ -206,6 +207,74 @@ describe("garage service", () => {
       type: "car",
     });
     expect(await service.getHistory(vehicle.id)).toHaveLength(1);
+  });
+
+  it("logs purchase and sell dates, and refuses a sale before the purchase", async () => {
+    const { service } = setup();
+    const vehicle = await service.createVehicle({
+      ownerId: "owner",
+      name: "XR5",
+      type: "car",
+      purchasedOn: "2024-03-05",
+    });
+    expect(vehicle).toMatchObject({ purchasedOn: "2024-03-05", soldOn: null });
+
+    await service.updateVehicle({
+      vehicleId: vehicle.id,
+      name: "XR5",
+      type: "car",
+      purchasedOn: "2024-03-05",
+      soldOn: "2026-11-30",
+    });
+    expect((await service.getHistory(vehicle.id))[0]).toMatchObject({
+      type: "spec_changed",
+      summary: "Set sell date",
+      before: null,
+      after: "2026-11-30",
+    });
+
+    await expect(
+      service.updateVehicle({
+        vehicleId: vehicle.id,
+        name: "XR5",
+        type: "car",
+        purchasedOn: "2024-03-05",
+        soldOn: "2024-01-01",
+      }),
+    ).rejects.toThrow();
+    await expect(
+      service.createVehicle({
+        ownerId: "owner",
+        name: "Bad",
+        type: "car",
+        soldOn: "2026-02-30",
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("loads a garage saved before the dates existed", () => {
+    const loaded = garageDataSchema.parse({
+      vehicles: [
+        {
+          id: "v1",
+          ownerId: "owner",
+          name: "Old",
+          type: "car",
+          make: null,
+          model: null,
+          notes: null,
+          specs: {},
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+      components: [],
+      events: [],
+    });
+    expect(loaded.vehicles[0]).toMatchObject({
+      purchasedOn: null,
+      soldOn: null,
+    });
   });
 
   it("deletes a rig with its parts and history", async () => {

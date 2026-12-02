@@ -49,6 +49,17 @@ const timestamp = z
   .union([z.string(), z.date()])
   .transform((value) => new Date(value).toISOString());
 
+// A date column arrives as "2026-12-02", or as a Date at midnight UTC.
+// The column is missing until 0004_rig_dates.sql has been run.
+const day = z
+  .union([z.string(), z.date()])
+  .nullish()
+  .transform((value) =>
+    value == null
+      ? null
+      : (typeof value === "string" ? value : value.toISOString()).slice(0, 10),
+  );
+
 const vehicleRow = z
   .object({
     id: z.string(),
@@ -59,6 +70,8 @@ const vehicleRow = z
     model: z.string().nullable(),
     notes: z.string().nullable(),
     specs: z.record(z.string(), z.string()),
+    purchased_on: day,
+    sold_on: day,
     created_at: timestamp,
     updated_at: timestamp,
   })
@@ -72,6 +85,8 @@ const vehicleRow = z
       model: row.model,
       notes: row.notes,
       specs: row.specs,
+      purchasedOn: row.purchased_on,
+      soldOn: row.sold_on,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     }),
@@ -189,6 +204,8 @@ export class RemoteGarageRepository implements GarageRepository {
         model: vehicle.model,
         notes: vehicle.notes,
         specs: vehicle.specs,
+        purchased_on: vehicle.purchasedOn,
+        sold_on: vehicle.soldOn,
         created_at: vehicle.createdAt,
         updated_at: vehicle.updatedAt,
       },
@@ -206,6 +223,8 @@ export class RemoteGarageRepository implements GarageRepository {
         model: vehicle.model,
         notes: vehicle.notes,
         specs: vehicle.specs,
+        purchased_on: vehicle.purchasedOn,
+        sold_on: vehicle.soldOn,
         updated_at: vehicle.updatedAt,
       },
     });

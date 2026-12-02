@@ -15,6 +15,8 @@ screens say accounts are not open.
    bucket for the image files.
    Then `packages/db/supabase/0003_chat.sql`, which lets a chat be tied to a
    rig and lets the assistant's replies carry a change for you to confirm.
+   Then `packages/db/supabase/0004_rig_dates.sql`, which adds a purchase
+   date and a sell date to rigs.
 2. **Set the redirect addresses.** Under Authentication > URL Configuration,
    set Site URL to the live site address, and add these to Redirect URLs:
    - `http://localhost:3000/**`

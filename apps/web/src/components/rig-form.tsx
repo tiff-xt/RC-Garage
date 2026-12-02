@@ -37,6 +37,8 @@ const messages = {
   make: "Keep the make under 80 characters.",
   model: "Keep the model under 80 characters.",
   notes: "Keep the notes under 4,000 characters.",
+  purchasedOn: "Enter a real date, or leave it empty.",
+  soldOn: "Enter a real date on or after the purchase date, or leave it empty.",
   specs: "Keep spec names under 60 characters and values under 200.",
 };
 
@@ -121,6 +123,8 @@ export function RigFormFields({
       make: textValue(formData, "make"),
       model: textValue(formData, "model"),
       notes: textValue(formData, "notes"),
+      purchasedOn: textValue(formData, "purchasedOn"),
+      soldOn: textValue(formData, "soldOn"),
       specs: specResult.specs,
     };
 
@@ -188,6 +192,22 @@ export function RigFormFields({
           maxLength={80}
           defaultValue={vehicle?.model ?? ""}
           error={errors.model}
+        />
+      </div>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <TextField
+          label="Purchase date (optional)"
+          name="purchasedOn"
+          type="date"
+          defaultValue={vehicle?.purchasedOn ?? ""}
+          error={errors.purchasedOn}
+        />
+        <TextField
+          label="Sell date (optional)"
+          name="soldOn"
+          type="date"
+          defaultValue={vehicle?.soldOn ?? ""}
+          error={errors.soldOn}
         />
       </div>
       <TextAreaField
