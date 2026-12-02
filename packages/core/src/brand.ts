@@ -16,9 +16,9 @@ export const brand = {
   legal: {
     operator: "[YOUR FULL LEGAL NAME OR COMPANY NAME]",
     contactEmail: "[CONTACT EMAIL]",
-    governingLaw: "[YOUR US STATE]",
+    governingLaw: "Colorado",
     effectiveDate: "[EFFECTIVE DATE]",
-    aiProvider: "[AI PROVIDER]",
+    aiProvider: "Groq",
   },
 } as const;
 

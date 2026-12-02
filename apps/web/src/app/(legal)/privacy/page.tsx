@@ -96,10 +96,16 @@ export default function PrivacyPage() {
         <li>Supabase, which stores accounts and garage data.</li>
         <li>Vercel, which hosts the website.</li>
         <li>
+          {/*
+            Based on Groq's published data page
+            (console.groq.com/docs/your-data). Re-read it before launch and
+            whenever the provider or plan changes.
+          */}
           <Fill value={legal.aiProvider} />, which generates the chat
           assistant&rsquo;s replies. When you use chat, your message and the
-          relevant parts of your garage are sent to it.{" "}
-          <Fill value="[STATE HERE WHETHER THIS PROVIDER MAY USE CHAT CONTENT TO IMPROVE ITS OWN PRODUCTS. MANY FREE TIERS DO.]" />
+          relevant parts of your garage are sent to it. Groq says it does not
+          keep this content by default and does not use it to train AI models,
+          though it may hold it for a short time to investigate errors or abuse.
         </li>
       </ul>
       <p>
