@@ -7,6 +7,7 @@ import {
   signUpInputSchema,
 } from "@rc-garage/core";
 import { Button, TextField } from "@rc-garage/ui";
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode, type SyntheticEvent } from "react";
 import type { z } from "zod";
 import {
@@ -32,6 +33,12 @@ function failureMessage(result: Exclude<AuthResult, { ok: true }>): string {
       return accountsClosedMessage;
     case "invalid_credentials":
       return "That email and password do not match an account.";
+    case "email_not_confirmed":
+      return "Confirm your email first. Open the link we sent when you signed up.";
+    case "no_session":
+      return "This reset link has expired or was already used. Ask for a new one.";
+    case "rate_limited":
+      return "Too many attempts. Wait a few minutes and try again.";
     case "failed":
       return "Something went wrong on our side. Try again in a moment.";
   }
@@ -44,6 +51,8 @@ interface AuthFormProps<Schema extends z.ZodType> {
   messages: Record<string, string>;
   submit: (input: z.output<Schema>) => Promise<AuthResult>;
   successMessage: string;
+  /** Where to send the person after success, unless an email step comes first. */
+  redirectTo?: string;
   submitLabel: string;
   children: (errors: FieldErrors, showPasswords: boolean) => ReactNode;
   /** Adds a "Show passwords" checkbox when the form has password fields. */
@@ -57,10 +66,12 @@ function AuthForm<Schema extends z.ZodType>({
   messages,
   submit,
   successMessage,
+  redirectTo,
   submitLabel,
   children,
   hasPasswords = false,
 }: AuthFormProps<Schema>) {
+  const router = useRouter();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<FormStatusState | null>(null);
   const [isPending, setIsPending] = useState(false);
@@ -87,6 +98,10 @@ function AuthForm<Schema extends z.ZodType>({
     setErrors({});
     setIsPending(true);
     const result = await submit(parsed.data);
+    if (result.ok && redirectTo && !result.confirmEmail) {
+      router.push(redirectTo);
+      return;
+    }
     setIsPending(false);
     setStatus(
       result.ok
@@ -150,6 +165,7 @@ export function LoginForm() {
       messages={{ email: emailMessage, password: "Enter your password." }}
       submit={(input) => getAuthClient().signIn(input)}
       successMessage="You are logged in."
+      redirectTo="/garage"
       submitLabel="Log in"
       hasPasswords
     >
@@ -181,7 +197,8 @@ export function SignupForm() {
         confirmPassword: confirmMessage,
       }}
       submit={(input) => getAuthClient().signUp(input)}
-      successMessage="Account created. Check your email to confirm your address."
+      successMessage="Almost there. Open the link we just emailed you to finish creating your account."
+      redirectTo="/garage"
       submitLabel="Create account"
       hasPasswords
     >
@@ -236,7 +253,8 @@ export function NewPasswordForm() {
         confirmPassword: confirmMessage,
       }}
       submit={(input) => getAuthClient().setNewPassword(input)}
-      successMessage="Password changed. You can log in with it now."
+      successMessage="Password changed."
+      redirectTo="/garage"
       submitLabel="Save new password"
       hasPasswords
     >

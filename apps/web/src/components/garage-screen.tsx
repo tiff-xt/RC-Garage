@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  GUEST_OWNER_ID,
   selectHistory,
   selectLatestEvent,
   selectProfile,
@@ -25,13 +24,13 @@ import { GarageLoading } from "./garage-states";
 import { VehicleCard } from "./vehicle-card";
 
 /** First-run view: explains the payoff and offers two ways to start. */
-function EmptyGarage() {
+function EmptyGarage({ ownerId }: { ownerId: string }) {
   const router = useRouter();
   const [isAdding, setIsAdding] = useState(false);
 
   async function handleSample() {
     setIsAdding(true);
-    const id = await addSampleRig(garageService());
+    const id = await addSampleRig(garageService(), ownerId);
     router.push(`/garage/${id}`);
   }
 
@@ -78,8 +77,8 @@ export function GarageScreen() {
 
   if (!garage) return <GarageLoading />;
 
-  const vehicles = selectVehicles(garage.data, GUEST_OWNER_ID);
-  const entryCount = selectHistory(garage.data, GUEST_OWNER_ID).length;
+  const vehicles = selectVehicles(garage.data, garage.ownerId);
+  const entryCount = selectHistory(garage.data, garage.ownerId).length;
   const needle = query.trim().toLowerCase();
   const visible = needle
     ? vehicles.filter((vehicle) =>
@@ -116,7 +115,7 @@ export function GarageScreen() {
       </div>
 
       {vehicles.length === 0 ? (
-        <EmptyGarage />
+        <EmptyGarage ownerId={garage.ownerId} />
       ) : (
         <>
           {vehicles.length > 3 ? (

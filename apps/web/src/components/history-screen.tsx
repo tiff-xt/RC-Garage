@@ -3,7 +3,6 @@
 import {
   entryMatches,
   eventTypes,
-  GUEST_OWNER_ID,
   selectHistory,
   selectVehicles,
 } from "@rc-garage/core";
@@ -43,8 +42,8 @@ export function HistoryScreen() {
 
   if (!garage) return <GarageLoading />;
 
-  const vehicles = selectVehicles(garage.data, GUEST_OWNER_ID);
-  const all = selectHistory(garage.data, GUEST_OWNER_ID);
+  const vehicles = selectVehicles(garage.data, garage.ownerId);
+  const all = selectHistory(garage.data, garage.ownerId);
   const visible = all.filter(
     (entry) =>
       (vehicleId === "all" || entry.vehicleId === vehicleId) &&
@@ -79,7 +78,7 @@ export function HistoryScreen() {
         ) : null}
       </div>
 
-      {all.length >= BACKUP_NUDGE_THRESHOLD ? (
+      {garage.mode === "guest" && all.length >= BACKUP_NUDGE_THRESHOLD ? (
         <Notice icon={<IconCloudUpload aria-hidden className="size-5" />}>
           <p>
             You have logged {all.length} entries, and they exist only in this

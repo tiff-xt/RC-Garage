@@ -1,7 +1,6 @@
-import { buttonStyles, Card, DisplayHeading } from "@rc-garage/ui";
-import { IconLock } from "@tabler/icons-react";
+import { Card, DisplayHeading } from "@rc-garage/ui";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ChatGate } from "@/components/chat-gate";
 
 export const metadata: Metadata = { title: "Chat" };
 
@@ -59,20 +58,7 @@ export default function ChatPage() {
             </li>
           ))}
         </ul>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-surface-raised/50 px-6 py-5">
-          <p className="flex items-center gap-2.5 font-semibold">
-            <IconLock aria-hidden className="size-5 text-fg-muted" />
-            Chat needs an account
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/signup" className={buttonStyles()}>
-              Create an account
-            </Link>
-            <Link href="/login" className={buttonStyles({ variant: "ghost" })}>
-              Log in
-            </Link>
-          </div>
-        </div>
+        <ChatGate />
       </Card>
 
       <p className="max-w-prose text-fg-muted">

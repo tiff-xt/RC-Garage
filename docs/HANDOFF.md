@@ -9,11 +9,10 @@ Nothing below was started, because each needs an account only she can create
 or could lead to charges.
 
 1. **GitHub repository.** Create it, push, and rewrite the commit author.
-2. **Supabase project.** Unblocks the database, sign-in and photo storage.
-   Needs: project URL, anon key, database URL. Then: run the first Drizzle
-   migration, write the Postgres `GarageRepository`, write the Supabase
-   `AuthClient`, add row-level security so people only see their own rigs,
-   and import a guest garage on first sign-in.
+2. **Supabase setup.** The integration is written. Follow
+   `docs/SUPABASE.md`: run the setup SQL, set the redirect addresses and
+   the two environment variables, then try the account flow for real.
+   Public sign-up also needs a custom SMTP provider for email.
 3. **AI provider key.** Unblocks chat. Needs a decision on provider and a
    per-user daily limit before it is switched on for anyone.
 4. **Vercel project and domain.** Unblocks a public URL.
