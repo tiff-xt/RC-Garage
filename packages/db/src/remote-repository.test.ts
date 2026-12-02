@@ -90,7 +90,7 @@ function serviceFor(userId: string) {
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(supabaseStandIn);
-  for (const script of ["0001_init.sql", "0002_photos.sql"]) {
+  for (const script of ["0001_init.sql", "0002_photos.sql", "0003_chat.sql"]) {
     await db.exec(
       readFileSync(new URL(`../supabase/${script}`, import.meta.url), "utf8"),
     );
@@ -341,5 +341,49 @@ describe("remote garage repository on the real database setup", () => {
     // Deleting the rig removes its photo records.
     await service.deleteVehicle(rig.id);
     expect(await sqlAs(ALICE, "select * from vehicle_photos")).toEqual([]);
+  });
+
+  it("keeps chats private, and keeps a chat when its rig is deleted", async () => {
+    const service = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const rig = await service.createVehicle({
+      ownerId: ALICE,
+      name: "Chat rig",
+      type: "car",
+    });
+    const thread = "00000000-0000-4000-8000-0000000000c1";
+    await sqlAs(
+      ALICE,
+      "insert into threads (id, title, vehicle_id) values ($1, 'About the rig', $2)",
+      [thread, rig.id],
+    );
+    const insertMessage =
+      "insert into messages (thread_id, role, content, proposal, proposal_status) values ($1, 'assistant', 'Ready', $2::jsonb, $3)";
+    await sqlAs(ALICE, insertMessage, [thread, '[{"kind":"x"}]', "pending"]);
+
+    // Another person can neither read the chat nor write into it.
+    expect(await sqlAs(BOB, "select * from threads")).toEqual([]);
+    expect(await sqlAs(BOB, "select * from messages")).toEqual([]);
+    await expect(
+      sqlAs(BOB, insertMessage, [thread, null, null]),
+    ).rejects.toThrow();
+    // Only the three known statuses are accepted.
+    await expect(
+      sqlAs(ALICE, insertMessage, [thread, null, "saved"]),
+    ).rejects.toThrow();
+
+    await sqlAs(ALICE, "update messages set proposal_status = 'confirmed'");
+    await service.deleteVehicle(rig.id);
+    expect(
+      await sqlAs(
+        ALICE,
+        "select vehicle_id, title from threads where id = $1",
+        [thread],
+      ),
+    ).toEqual([{ vehicle_id: null, title: "About the rig" }]);
+    expect(await sqlAs(ALICE, "select proposal_status from messages")).toEqual([
+      { proposal_status: "confirmed" },
+    ]);
   });
 });

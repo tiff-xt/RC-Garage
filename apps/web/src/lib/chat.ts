@@ -1,0 +1,175 @@
+import { z } from "zod";
+import {
+  chatProposalSchema,
+  proposalStatusSchema,
+  type ChatErrorCode,
+  type ChatProposal,
+  type ChatRequest,
+  type ChatResponse,
+  type ProposalStatus,
+} from "./chat-types";
+import { getSupabase } from "./supabase";
+
+/*
+ * Chat from the browser's side. Conversations and messages are read straight
+ * from the database, where the access rules limit each person to their own.
+ * Sending a message goes through the app's own /api/chat route, because
+ * that is where the model key lives.
+ */
+
+export interface ChatThread {
+  id: string;
+  title: string;
+  /** The rig the conversation was started from, if any. */
+  vehicleId: string | null;
+  updatedAt: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  /** Changes the assistant prepared with this reply. */
+  proposals: ChatProposal[];
+  proposalStatus: ProposalStatus | null;
+}
+
+const threadRows = z.array(
+  z.object({
+    id: z.string(),
+    title: z.string(),
+    vehicle_id: z.string().nullable(),
+    updated_at: z.string(),
+  }),
+);
+
+const messageRows = z.array(
+  z.object({
+    id: z.string(),
+    role: z.enum(["user", "assistant"]),
+    content: z.string(),
+    // Read leniently: a proposal this version cannot read is left out
+    // instead of breaking the whole conversation.
+    proposal: z.unknown(),
+    proposal_status: proposalStatusSchema.nullable(),
+  }),
+);
+
+function client() {
+  const supabase = getSupabase();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  return supabase;
+}
+
+/** Conversations, most recent first. Pass a rig to see only that rig's. */
+export async function listThreads(vehicleId?: string): Promise<ChatThread[]> {
+  let query = client()
+    .from("threads")
+    .select("id, title, vehicle_id, updated_at")
+    .order("updated_at", { ascending: false })
+    .limit(50);
+  if (vehicleId) query = query.eq("vehicle_id", vehicleId);
+  const { data, error } = await query;
+  if (error) throw new Error(`Could not load chats: ${error.message}`);
+  return threadRows.parse(data).map((row) => ({
+    id: row.id,
+    title: row.title,
+    vehicleId: row.vehicle_id,
+    updatedAt: row.updated_at,
+  }));
+}
+
+export async function listMessages(threadId: string): Promise<ChatMessage[]> {
+  const { data, error } = await client()
+    .from("messages")
+    .select("id, role, content, proposal, proposal_status")
+    .eq("thread_id", threadId)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Could not load messages: ${error.message}`);
+  return messageRows.parse(data).map((row) => {
+    const proposals = z.array(chatProposalSchema).safeParse(row.proposal);
+    return {
+      id: row.id,
+      role: row.role,
+      content: row.content,
+      proposals: proposals.success ? proposals.data : [],
+      proposalStatus: row.proposal_status,
+    };
+  });
+}
+
+export async function setProposalStatus(
+  messageId: string,
+  status: ProposalStatus,
+): Promise<void> {
+  const { error } = await client()
+    .from("messages")
+    .update({ proposal_status: status })
+    .eq("id", messageId);
+  if (error) throw new Error(`Could not update the message: ${error.message}`);
+}
+
+/** Deletes a conversation and its messages. History entries are kept. */
+export async function deleteThread(threadId: string): Promise<void> {
+  const { error } = await client().from("threads").delete().eq("id", threadId);
+  if (error) throw new Error(`Could not delete the chat: ${error.message}`);
+}
+
+const responseSchema: z.ZodType<ChatResponse> = z.union([
+  z.object({
+    ok: z.literal(true),
+    threadId: z.string(),
+    remainingToday: z.number(),
+  }),
+  z.object({
+    ok: z.literal(false),
+    error: z.enum([
+      "not_configured",
+      "not_signed_in",
+      "invalid",
+      "daily_limit",
+      "busy",
+      "failed",
+    ]),
+    limit: z.number().optional(),
+  }),
+]);
+
+/** Sends one message and waits for the assistant's reply to be saved. */
+export async function sendMessage(input: ChatRequest): Promise<ChatResponse> {
+  const { data } = await client().auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return { ok: false, error: "not_signed_in" };
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(input),
+    });
+    const parsed = responseSchema.safeParse(await response.json());
+    return parsed.success ? parsed.data : { ok: false, error: "failed" };
+  } catch {
+    return { ok: false, error: "failed" };
+  }
+}
+
+/** What to tell the person when a message could not be answered. */
+export function chatErrorMessage(error: ChatErrorCode, limit?: number): string {
+  switch (error) {
+    case "daily_limit":
+      return `You have used today's ${limit ? `${String(limit)} ` : ""}messages. The count resets at midnight UTC.`;
+    case "busy":
+      return "The assistant is at its limit right now. Try again in a few minutes.";
+    case "not_signed_in":
+      return "Your session has ended. Log in again to keep chatting.";
+    case "not_configured":
+      return "Chat is not switched on yet.";
+    case "invalid":
+      return "That message could not be sent. Keep it under 2,000 characters.";
+    case "failed":
+      return "The assistant could not answer. Your message was not saved. Try again.";
+  }
+}

@@ -1,0 +1,225 @@
+import { createGroq } from "@ai-sdk/groq";
+import { RemoteGarageRepository } from "@rc-garage/db";
+import { createSupabaseBackend } from "@rc-garage/db/supabase";
+import { createClient } from "@supabase/supabase-js";
+import {
+  APICallError,
+  generateText,
+  RetryError,
+  stepCountIs,
+  type ModelMessage,
+} from "ai";
+import { z } from "zod";
+import { buildSystemPrompt, buildTools } from "@/lib/assistant";
+import {
+  chatRequestSchema,
+  DEFAULT_DAILY_LIMIT,
+  type ChatErrorCode,
+  type ChatProposal,
+  type ChatResponse,
+} from "@/lib/chat-types";
+import { env, features } from "@/lib/env";
+
+/*
+ * POST /api/chat: one turn of a conversation with the assistant.
+ *
+ * The browser sends the person's Supabase access token. Every database call
+ * here is made with that token, so the database's access rules apply and
+ * this route can only ever see or write the signed-in person's own rows.
+ * The Groq key never leaves the server.
+ */
+
+/** A reply with a tool call or two can take a while on a busy free tier. */
+export const maxDuration = 60;
+
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
+/** How many earlier messages are sent to the model for context. */
+const HISTORY_LIMIT = 20;
+
+const dailyLimit = (() => {
+  const parsed = Number(env.CHAT_DAILY_LIMIT);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : DEFAULT_DAILY_LIMIT;
+})();
+
+const storedMessages = z.array(
+  z.object({ role: z.enum(["user", "assistant"]), content: z.string() }),
+);
+const storedThreads = z.array(
+  z.object({ id: z.string(), vehicle_id: z.string().nullable() }),
+);
+
+function reply(body: ChatResponse, status: number): Response {
+  return Response.json(body, { status });
+}
+
+function fail(error: ChatErrorCode, status: number, limit?: number): Response {
+  return reply({ ok: false, error, ...(limit ? { limit } : {}) }, status);
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const url = env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!features.assistant || !url || !key || !env.GROQ_API_KEY) {
+    return fail("not_configured", 503);
+  }
+
+  const token = request.headers.get("authorization")?.replace(/^Bearer /, "");
+  if (!token) return fail("not_signed_in", 401);
+
+  const supabase = createClient(url, key, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser(token);
+  if (userError) return fail("not_signed_in", 401);
+  const userId = userData.user.id;
+
+  const parsed = chatRequestSchema.safeParse(
+    await request.json().catch(() => null),
+  );
+  if (!parsed.success) return fail("invalid", 400);
+  const input = parsed.data;
+
+  // Daily limit. The count only covers this person's messages, because the
+  // access rules hide everyone else's.
+  const startOfDay = new Date();
+  startOfDay.setUTCHours(0, 0, 0, 0);
+  const usage = await supabase
+    .from("messages")
+    .select("id", { count: "exact", head: true })
+    .eq("role", "user")
+    .gte("created_at", startOfDay.toISOString());
+  if (usage.error) return fail("failed", 500);
+  const usedToday = usage.count ?? 0;
+  if (usedToday >= dailyLimit) return fail("daily_limit", 429, dailyLimit);
+
+  // Find the conversation, or start one.
+  let threadId = input.threadId;
+  let focusVehicleId: string | null = null;
+  const startedThread = !threadId;
+  if (threadId) {
+    const found = await supabase
+      .from("threads")
+      .select("id, vehicle_id")
+      .eq("id", threadId);
+    const thread = storedThreads.safeParse(found.data).data?.[0];
+    if (found.error || !thread) return fail("invalid", 404);
+    focusVehicleId = thread.vehicle_id;
+  } else {
+    threadId = crypto.randomUUID();
+    focusVehicleId = input.vehicleId ?? null;
+    const created = await supabase.from("threads").insert({
+      id: threadId,
+      owner_id: userId,
+      title: input.message.slice(0, 80),
+      vehicle_id: focusVehicleId,
+    });
+    if (created.error) return fail("failed", 500);
+  }
+
+  const userMessageId = crypto.randomUUID();
+  const saved = await supabase.from("messages").insert({
+    id: userMessageId,
+    thread_id: threadId,
+    role: "user",
+    content: input.message,
+  });
+  if (saved.error) return fail("failed", 500);
+
+  // If no reply comes back, take the message out again, so it neither sits
+  // unanswered in the conversation nor counts against the daily limit.
+  const undo = async () => {
+    await (startedThread
+      ? supabase.from("threads").delete().eq("id", threadId)
+      : supabase.from("messages").delete().eq("id", userMessageId));
+  };
+
+  // Context for the model: the garage, and the conversation so far.
+  let garage;
+  try {
+    garage = await new RemoteGarageRepository(
+      createSupabaseBackend(supabase),
+    ).loadAll();
+  } catch {
+    await undo();
+    return fail("failed", 500);
+  }
+  const focus =
+    garage.vehicles.find((vehicle) => vehicle.id === focusVehicleId) ?? null;
+
+  const earlier = await supabase
+    .from("messages")
+    .select("role, content")
+    .eq("thread_id", threadId)
+    .order("created_at", { ascending: false })
+    .limit(HISTORY_LIMIT);
+  if (earlier.error) {
+    await undo();
+    return fail("failed", 500);
+  }
+  const messages: ModelMessage[] = storedMessages
+    .parse(earlier.data)
+    .reverse()
+    .map((message) => ({ role: message.role, content: message.content }));
+
+  const proposals: ChatProposal[] = [];
+  let text: string;
+  try {
+    const groq = createGroq({
+      apiKey: env.GROQ_API_KEY,
+      ...(env.GROQ_BASE_URL ? { baseURL: env.GROQ_BASE_URL } : {}),
+    });
+    const result = await generateText({
+      model: groq(env.GROQ_MODEL ?? DEFAULT_MODEL),
+      instructions: buildSystemPrompt(
+        garage,
+        focus,
+        new Date().toISOString().slice(0, 10),
+      ),
+      messages,
+      tools: buildTools(garage, focus, proposals),
+      // Enough for a lookup or a proposal and then the written reply.
+      stopWhen: stepCountIs(4),
+      // One quick second try covers a blip without a long wait.
+      maxRetries: 1,
+    });
+    text = result.text.trim();
+  } catch (error) {
+    // The free tier is one shared quota. When it runs out, say so plainly.
+    const cause = RetryError.isInstance(error) ? error.lastError : error;
+    const busy = APICallError.isInstance(cause) && cause.statusCode === 429;
+    await undo();
+    return fail(busy ? "busy" : "failed", busy ? 503 : 502);
+  }
+
+  if (!text) {
+    text =
+      proposals.length > 0
+        ? "I have prepared that for you. Confirm it below to save it."
+        : "I could not come up with an answer to that. Try asking another way.";
+  }
+
+  const answered = await supabase.from("messages").insert({
+    id: crypto.randomUUID(),
+    thread_id: threadId,
+    role: "assistant",
+    content: text,
+    proposal: proposals.length > 0 ? proposals : null,
+    proposal_status: proposals.length > 0 ? "pending" : null,
+  });
+  if (answered.error) {
+    await undo();
+    return fail("failed", 500);
+  }
+
+  await supabase
+    .from("threads")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", threadId);
+
+  return reply(
+    { ok: true, threadId, remainingToday: dailyLimit - usedToday - 1 },
+    200,
+  );
+}

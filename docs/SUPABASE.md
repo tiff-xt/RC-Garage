@@ -13,6 +13,8 @@ screens say accounts are not open.
    Then do the same with `packages/db/supabase/0002_photos.sql`, which adds
    photo galleries: a table for the photo records and a private storage
    bucket for the image files.
+   Then `packages/db/supabase/0003_chat.sql`, which lets a chat be tied to a
+   rig and lets the assistant's replies carry a change for you to confirm.
 2. **Set the redirect addresses.** Under Authentication > URL Configuration,
    set Site URL to the live site address, and add these to Redirect URLs:
    - `http://localhost:3000/**`
@@ -70,3 +72,29 @@ local stand-in for Supabase that runs the same setup script.
 
 Not yet tested: photo uploads against real Supabase Storage. Its access
 rules were checked on a stand-in table, not the real storage service. Do the checks in the pull request description after setup.
+
+## Switching on chat
+
+Chat stays off, and the site looks exactly as it did, until both of these
+are done:
+
+1. Run `packages/db/supabase/0003_chat.sql` in the SQL Editor.
+2. In Vercel, add an environment variable named exactly `GROQ_API_KEY` with
+   a key from console.groq.com, then redeploy. Never give it a name that
+   starts with `NEXT_PUBLIC_`, and never paste the key anywhere else.
+
+Two optional settings: `GROQ_MODEL` (default `openai/gpt-oss-120b`) and
+`CHAT_DAILY_LIMIT` (messages per person per day, default 20).
+
+How it is kept safe and free:
+
+- The key is only read by the `/api/chat` route on the server.
+- That route acts as the signed-in person, using their own session, so the
+  database's access rules apply to everything it reads and writes.
+- The assistant can read a garage but cannot change it. It prepares a
+  change and the person presses Save to history.
+- Groq's free plan refuses requests over its limits instead of charging.
+  When that happens people see a "try again in a few minutes" message.
+- The daily limit counts a person's saved messages, so deleting chats frees
+  up the count. It protects the shared free quota from accidents, not from
+  someone determined. Tighten it before any paid plan.
