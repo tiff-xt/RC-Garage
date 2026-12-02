@@ -102,7 +102,7 @@ How it is kept safe and free:
 ## People using their own AI key
 
 Signed-in people can add their own key for Groq, OpenAI, Anthropic or
-Google Gemini under Settings. Nothing needs setting up for this.
+Google Gemini under Settings.
 
 - The key is kept in their browser only. It is sent with each chat message,
   used for that one reply, and never stored or logged by the site.
@@ -111,8 +111,8 @@ Google Gemini under Settings. Nothing needs setting up for this.
 - The default model for each service is in
   `apps/web/src/lib/ai-providers.ts`. Model names go out of date, so check
   them now and then. People can also type a model name themselves.
-- Messages sent with a person's own key still count toward that day's free
-  messages, so removing the key the same day can leave them at the limit
-  until midnight UTC.
+- Run `packages/db/supabase/0005_chat_own_key.sql` so that messages sent
+  with a person's own key do not count toward their free messages. Chat
+  works without it, but those messages are then counted.
 - Only the Groq path has been run end to end (against a stand-in). The
   OpenAI, Anthropic and Google paths have never made a real call.

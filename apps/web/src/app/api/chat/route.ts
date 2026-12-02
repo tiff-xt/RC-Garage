@@ -87,11 +87,16 @@ export async function POST(request: Request): Promise<Response> {
   const own = input.ownKey;
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);
-  const usage = await supabase
-    .from("messages")
-    .select("id", { count: "exact", head: true })
-    .eq("role", "user")
-    .gte("created_at", startOfDay.toISOString());
+  const countToday = () =>
+    supabase
+      .from("messages")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "user")
+      .gte("created_at", startOfDay.toISOString());
+  // Messages sent with a person's own key are left out of the count. That
+  // mark needs 0005_chat_own_key.sql; without it, count every message.
+  let usage = await countToday().eq("own_key", false);
+  if (usage.error) usage = await countToday();
   if (usage.error) return fail("failed", 500);
   const usedToday = usage.count ?? 0;
   if (!own && usedToday >= dailyLimit) {
@@ -123,13 +128,26 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const userMessageId = crypto.randomUUID();
-  const saved = await supabase.from("messages").insert({
+  const userMessage = {
     id: userMessageId,
     thread_id: threadId,
     role: "user",
     content: input.message,
-  });
-  if (saved.error) return fail("failed", 500);
+  };
+  let saved = own
+    ? await supabase.from("messages").insert({ ...userMessage, own_key: true })
+    : await supabase.from("messages").insert(userMessage);
+  // The mark needs 0005_chat_own_key.sql. Without it, save the message
+  // unmarked instead of failing.
+  if (saved.error && own) {
+    saved = await supabase.from("messages").insert(userMessage);
+  }
+  if (saved.error) {
+    if (startedThread) {
+      await supabase.from("threads").delete().eq("id", threadId);
+    }
+    return fail("failed", 500);
+  }
 
   // If no reply comes back, take the message out again, so it neither sits
   // unanswered in the conversation nor counts against the daily limit.
