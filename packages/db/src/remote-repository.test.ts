@@ -28,6 +28,20 @@ const supabaseStandIn = `
   create role anon nologin;
   grant usage on schema public, auth to authenticated, anon;
   insert into auth.users (id) values ('${ALICE}'), ('${BOB}');
+
+  -- A minimal stand-in for Supabase Storage's schema.
+  create schema storage;
+  create table storage.buckets (
+    id text primary key, name text, public boolean,
+    file_size_limit bigint, allowed_mime_types text[]
+  );
+  create table storage.objects (bucket_id text, name text);
+  alter table storage.objects enable row level security;
+  create function storage.foldername(name text) returns text[] language sql immutable as $$
+    select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1]
+  $$;
+  grant usage on schema storage to authenticated, anon;
+  grant select, insert, delete on storage.objects to authenticated;
 `;
 
 let db: PGlite;
@@ -76,10 +90,23 @@ function serviceFor(userId: string) {
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(supabaseStandIn);
-  await db.exec(
-    readFileSync(new URL("../supabase/0001_init.sql", import.meta.url), "utf8"),
-  );
+  for (const script of ["0001_init.sql", "0002_photos.sql"]) {
+    await db.exec(
+      readFileSync(new URL(`../supabase/${script}`, import.meta.url), "utf8"),
+    );
+  }
 });
+
+/** Runs raw SQL as one signed-in person, with the access rules applied. */
+async function sqlAs(userId: string, sql: string, params: unknown[] = []) {
+  return db.transaction(async (tx) => {
+    await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [
+      userId,
+    ]);
+    await tx.exec("set local role authenticated");
+    return (await tx.query(sql, params)).rows;
+  });
+}
 
 describe("remote garage repository on the real database setup", () => {
   it("runs the full garage workflow for a signed-in person", async () => {
@@ -276,5 +303,43 @@ describe("remote garage repository on the real database setup", () => {
     await expect(
       visitor.applyOps([{ op: "delete_vehicle", data: { id: ALICE } }]),
     ).rejects.toThrow(/permission denied/);
+  });
+
+  it("keeps photo records and photo files private to their owner", async () => {
+    const { service } = serviceFor(ALICE);
+    const rig = await service.createVehicle({
+      ownerId: ALICE,
+      name: "Photo rig",
+      type: "truck",
+    });
+    const path = `${ALICE}/${rig.id}/one.webp`;
+    const insertPhoto =
+      "insert into vehicle_photos (vehicle_id, path, width, height) values ($1, $2, 1600, 1200)";
+    const insertFile =
+      "insert into storage.objects (bucket_id, name) values ('rig-photos', $1)";
+
+    await sqlAs(ALICE, insertPhoto, [rig.id, path]);
+    await sqlAs(ALICE, insertFile, [path]);
+    expect(await sqlAs(ALICE, "select path from vehicle_photos")).toEqual([
+      { path },
+    ]);
+
+    // Bob sees neither the record nor the file, and cannot add to either.
+    expect(await sqlAs(BOB, "select * from vehicle_photos")).toEqual([]);
+    expect(await sqlAs(BOB, "select * from storage.objects")).toEqual([]);
+    await expect(
+      sqlAs(BOB, insertPhoto, [rig.id, `${BOB}/${rig.id}/two.webp`]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      sqlAs(BOB, insertFile, [`${ALICE}/${rig.id}/planted.webp`]),
+    ).rejects.toThrow(/row-level security/);
+    await sqlAs(BOB, "delete from storage.objects");
+    expect(await sqlAs(ALICE, "select name from storage.objects")).toEqual([
+      { name: path },
+    ]);
+
+    // Deleting the rig removes its photo records.
+    await service.deleteVehicle(rig.id);
+    expect(await sqlAs(ALICE, "select * from vehicle_photos")).toEqual([]);
   });
 });

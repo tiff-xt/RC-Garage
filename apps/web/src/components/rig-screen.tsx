@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { formatDate } from "@/lib/dates";
 import type { FormStatusState } from "@/lib/forms";
+import { deletePhotoFilesForVehicle } from "@/lib/photos";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
 import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
@@ -27,6 +28,7 @@ import { FormStatus } from "./form-status";
 import { GarageLoading, RigNotFound } from "./garage-states";
 import { HistoryList, type ListedEntry } from "./history-list";
 import { RigFormFields } from "./rig-form";
+import { RigGallery } from "./rig-gallery";
 import { AddEntryForm, InstallPartForm } from "./rig-forms";
 
 const logTabs = [
@@ -140,6 +142,9 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
   }
 
   async function handleDeleteRig() {
+    // Stored photo files are not covered by the database delete, so clear
+    // them first. Guests have none, and this then does nothing.
+    if (garage?.mode === "account") await deletePhotoFilesForVehicle(vehicleId);
     await garageService().deleteVehicle(vehicleId);
     router.push("/garage");
   }
@@ -229,6 +234,7 @@ export function RigScreen({ vehicleId }: { vehicleId: string }) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start">
         <div className="flex flex-col gap-6">
+          <RigGallery vehicleId={vehicle.id} vehicleName={vehicle.name} />
           <Card className="flex flex-col gap-4">
             <SectionHeading>Current parts</SectionHeading>
             {components.length === 0 ? (

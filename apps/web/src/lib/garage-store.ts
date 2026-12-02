@@ -10,6 +10,7 @@ import {
 import { RemoteGarageRepository } from "@rc-garage/db";
 import { createSupabaseBackend } from "@rc-garage/db/supabase";
 import { ZodError } from "zod";
+import { deletePhotoFilesForVehicle } from "./photos";
 import type { Session } from "./session";
 import { getSupabase } from "./supabase";
 
@@ -222,6 +223,7 @@ class AccountGarageStore extends BaseStore implements GarageStore {
   async clear(): Promise<void> {
     const vehicles = this.snapshot?.data.vehicles ?? [];
     for (const vehicle of vehicles) {
+      await deletePhotoFilesForVehicle(vehicle.id);
       await this.plainService.deleteVehicle(vehicle.id);
     }
     await this.reload();

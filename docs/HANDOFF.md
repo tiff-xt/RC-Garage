@@ -53,7 +53,8 @@ or could lead to charges.
 
 ## Known gaps inside the MVP
 
-- No photos on rigs.
+- Photos are for accounts only, are not included in the backup file, and
+  are not shown on the garage list yet.
 - A guest garage is one browser on one device. The backup file in Settings
   is the only way to move it until accounts exist.
 - No automated browser tests in the repository. The flows were tested by
