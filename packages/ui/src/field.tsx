@@ -45,7 +45,7 @@ export function TextField({
         id={id}
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
-        className="min-h-11 rounded-control border border-border-strong bg-surface px-3 text-base text-fg placeholder:text-fg-muted"
+        className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface px-3 text-base text-fg placeholder:text-fg-muted"
         {...props}
       />
       {error ? (
@@ -87,7 +87,7 @@ export function SelectField({
         id={id}
         aria-describedby={errorId}
         aria-invalid={error ? true : undefined}
-        className="min-h-11 rounded-control border border-border-strong bg-surface px-3 text-base text-fg"
+        className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface px-3 text-base text-fg"
         {...props}
       >
         {options.map((option) => (
@@ -96,6 +96,57 @@ export function SelectField({
           </option>
         ))}
       </select>
+      {error ? (
+        <p id={errorId} className="text-sm font-medium text-danger-text">
+          <span className="font-semibold">Error: </span>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export interface TextAreaFieldProps extends Omit<
+  ComponentPropsWithRef<"textarea">,
+  "id"
+> {
+  label: string;
+  hint?: string;
+  error?: string;
+}
+
+/** Multi-line text input with an associated label. */
+export function TextAreaField({
+  label,
+  hint,
+  error,
+  className,
+  rows = 3,
+  ...props
+}: TextAreaFieldProps) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <label htmlFor={id} className="text-sm font-semibold">
+        {label}
+      </label>
+      {hint ? (
+        <p id={hintId} className="text-sm text-fg-muted">
+          {hint}
+        </p>
+      ) : null}
+      <textarea
+        id={id}
+        rows={rows}
+        aria-describedby={describedBy}
+        aria-invalid={error ? true : undefined}
+        className="w-full min-w-0 rounded-control border border-border-strong bg-surface px-3 py-2.5 text-base text-fg placeholder:text-fg-muted"
+        {...props}
+      />
       {error ? (
         <p id={errorId} className="text-sm font-medium text-danger-text">
           <span className="font-semibold">Error: </span>
