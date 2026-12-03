@@ -34,6 +34,12 @@ const installMessages = {
   occurredAt: dateError,
 };
 
+const runMessages = {
+  packs: "Enter a whole number of packs, from 1 to 99.",
+  note: "Keep the note under 4,000 characters.",
+  occurredAt: dateError,
+};
+
 const entryMessages = {
   summary: "Enter what happened, in 1 to 200 characters.",
   detail: "Keep the details under 4,000 characters.",
@@ -235,6 +241,72 @@ export function AddEntryForm({ vehicleId }: { vehicleId: string }) {
       <div className="flex flex-col items-start gap-3">
         <Button type="submit" variant="confirm">
           Add entry
+        </Button>
+        <FormStatus status={status} />
+      </div>
+    </form>
+  );
+}
+
+/** Logs that the rig was run. The quickest entry there is: one number. */
+export function LogRunForm({
+  vehicleId,
+  vehicleType,
+}: {
+  vehicleId: string;
+  vehicleType: VehicleType;
+}) {
+  const flies =
+    vehicleType === "drone" ||
+    vehicleType === "plane" ||
+    vehicleType === "helicopter";
+  const { errors, status, onSubmit } = useLogForm(
+    runMessages,
+    async (formData, occurredAt) => {
+      const event = await garageService().logRun({
+        vehicleId,
+        packs: Number(textValue(formData, "packs")),
+        note: textValue(formData, "note"),
+        occurredAt,
+      });
+      return `Logged: ${event.summary}.`;
+    },
+  );
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+      <TextField
+        label={flies ? "Packs flown" : "Packs or tanks run"}
+        name="packs"
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={99}
+        step={1}
+        defaultValue={1}
+        required
+        hint="Maintenance reminders count these."
+        error={errors.packs}
+      />
+      <TextField
+        label="Date"
+        name="occurredAt"
+        type="date"
+        required
+        max={todayInputValue()}
+        defaultValue={todayInputValue()}
+        error={errors.occurredAt}
+      />
+      <TextAreaField
+        label="Note (optional)"
+        name="note"
+        hint="Such as: club race, wet track."
+        maxLength={4000}
+        error={errors.note}
+      />
+      <div className="flex flex-col items-start gap-3">
+        <Button type="submit" variant="confirm">
+          Log run
         </Button>
         <FormStatus status={status} />
       </div>

@@ -1,20 +1,29 @@
 import { tidyBrand } from "./catalog";
 import { partLabel } from "./parts";
 import type { GarageRepository } from "./repository";
+import { runSummary } from "./runs";
 import {
   addNoteInputSchema,
+  addReminderInputSchema,
   createVehicleInputSchema,
   garageDataSchema,
   installPartInputSchema,
+  logRunInputSchema,
+  maxReminders,
+  reminderRefSchema,
   removePartInputSchema,
   updateEntryInputSchema,
   updateVehicleInputSchema,
   type AddNoteInput,
+  type AddReminderInput,
   type CreateVehicleInput,
   type EventSource,
   type EventType,
   type GarageData,
   type InstallPartInput,
+  type LogRunInput,
+  type Reminder,
+  type ReminderRef,
   type RemovePartInput,
   type UpdateEntryInput,
   type UpdateVehicleInput,
@@ -48,6 +57,24 @@ export class EntryNotFoundError extends Error {
   constructor(readonly eventId: string) {
     super(`History entry not found: ${eventId}`);
     this.name = "EntryNotFoundError";
+  }
+}
+
+export class ReminderNotFoundError extends Error {
+  constructor(readonly reminderId: string) {
+    super(`Reminder not found: ${reminderId}`);
+    this.name = "ReminderNotFoundError";
+  }
+}
+
+/** Thrown when a list on a rig is already as long as it is allowed to be. */
+export class ListFullError extends Error {
+  constructor(
+    readonly list: string,
+    readonly limit: number,
+  ) {
+    super(`A rig can hold at most ${limit} ${list}.`);
+    this.name = "ListFullError";
   }
 }
 
@@ -241,6 +268,7 @@ export function createGarageService(
         specs: data.specs ?? {},
         purchasedOn: data.purchasedOn || null,
         soldOn: data.soldOn || null,
+        reminders: [],
         createdAt: timestamp,
         updatedAt: timestamp,
       };
@@ -405,6 +433,110 @@ export function createGarageService(
         await tx.appendEvent(event);
         await tx.touchVehicle(data.vehicleId, recordedAt);
         return event;
+      });
+    },
+
+    /**
+     * Records that the rig was run, with how many packs. Run entries are what
+     * the run count and the maintenance reminders are worked out from.
+     */
+    async logRun(input: LogRunInput): Promise<VehicleEvent> {
+      const data = logRunInputSchema.parse(input);
+      const recordedAt = now().toISOString();
+
+      return repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, data.vehicleId);
+        const event = buildEvent({
+          vehicleId: data.vehicleId,
+          type: "run",
+          summary: runSummary(vehicle.type, data.packs),
+          detail: data.note || null,
+          after: String(data.packs),
+          source: data.source,
+          occurredAt: data.occurredAt ?? recordedAt,
+          recordedAt,
+        });
+        await tx.appendEvent(event);
+        await tx.touchVehicle(data.vehicleId, recordedAt);
+        return event;
+      });
+    },
+
+    /** Adds a maintenance reminder to a rig, counting from now. */
+    async addReminder(input: AddReminderInput): Promise<Reminder> {
+      const data = addReminderInputSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      return repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, data.vehicleId);
+        if (vehicle.reminders.length >= maxReminders) {
+          throw new ListFullError("reminders", maxReminders);
+        }
+        const reminder: Reminder = {
+          id: newId(),
+          title: data.title,
+          everyRuns: data.everyRuns ?? null,
+          everyDays: data.everyDays ?? null,
+          lastDoneAt: timestamp,
+          createdAt: timestamp,
+        };
+        await tx.updateVehicle({
+          ...vehicle,
+          reminders: [...vehicle.reminders, reminder],
+          updatedAt: timestamp,
+        });
+        return reminder;
+      });
+    },
+
+    /**
+     * Marks a reminder's job as done: writes a maintenance entry to the
+     * history and starts the reminder counting again from now.
+     */
+    async completeReminder(input: ReminderRef): Promise<VehicleEvent> {
+      const data = reminderRefSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      return repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, data.vehicleId);
+        const reminder = vehicle.reminders.find(
+          (r) => r.id === data.reminderId,
+        );
+        if (!reminder) throw new ReminderNotFoundError(data.reminderId);
+        await tx.updateVehicle({
+          ...vehicle,
+          reminders: vehicle.reminders.map((r) =>
+            r.id === reminder.id ? { ...r, lastDoneAt: timestamp } : r,
+          ),
+          updatedAt: timestamp,
+        });
+        const event = buildEvent({
+          vehicleId: vehicle.id,
+          type: "maintenance",
+          summary: reminder.title,
+          occurredAt: timestamp,
+          recordedAt: timestamp,
+        });
+        await tx.appendEvent(event);
+        return event;
+      });
+    },
+
+    /** Removes a reminder. The history it produced stays. */
+    async deleteReminder(input: ReminderRef): Promise<void> {
+      const data = reminderRefSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      await repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, data.vehicleId);
+        if (!vehicle.reminders.some((r) => r.id === data.reminderId)) {
+          throw new ReminderNotFoundError(data.reminderId);
+        }
+        await tx.updateVehicle({
+          ...vehicle,
+          reminders: vehicle.reminders.filter((r) => r.id !== data.reminderId),
+          updatedAt: timestamp,
+        });
       });
     },
 

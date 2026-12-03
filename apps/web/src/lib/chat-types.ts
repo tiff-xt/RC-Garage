@@ -35,6 +35,13 @@ export const chatProposalSchema = z.discriminatedUnion("kind", [
     summary: z.string(),
     detail: z.string().optional(),
   }),
+  z.object({
+    kind: z.literal("log_run"),
+    vehicleId: id,
+    vehicleName: z.string(),
+    packs: z.number().int().min(1).max(99),
+    note: z.string().optional(),
+  }),
 ]);
 export type ChatProposal = z.infer<typeof chatProposalSchema>;
 
@@ -85,6 +92,8 @@ export function describeProposal(proposal: ChatProposal): string {
       return `Remove ${proposal.name} (${proposal.slot}) from ${proposal.vehicleName}`;
     case "log_entry":
       return `${proposal.entryKind === "maintenance" ? "Maintenance" : "Note"} on ${proposal.vehicleName}: ${proposal.summary}`;
+    case "log_run":
+      return `Log a run on ${proposal.vehicleName}: ${proposal.packs} ${proposal.packs === 1 ? "pack" : "packs"}`;
   }
 }
 

@@ -81,6 +81,14 @@ async function applyProposal(proposal: ChatProposal): Promise<void> {
         type: proposal.entryKind,
         source: "chat",
       });
+      return;
+    case "log_run":
+      await service.logRun({
+        vehicleId: proposal.vehicleId,
+        packs: proposal.packs,
+        ...(proposal.note ? { note: proposal.note } : {}),
+        source: "chat",
+      });
   }
 }
 

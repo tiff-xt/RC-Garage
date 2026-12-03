@@ -1,4 +1,5 @@
 import type { GarageData, Vehicle, VehicleEvent, VehicleType } from "./schemas";
+import { dueReminderCount } from "./runs";
 import { compareEventsNewestFirst } from "./selectors";
 
 /*
@@ -17,6 +18,8 @@ export interface GarageRow {
   partCount: number;
   /** Most recent history entry, if any. */
   latestEvent: VehicleEvent | undefined;
+  /** Maintenance reminders that are due now. Always 0 for a sold rig. */
+  dueCount: number;
   /** A sold rig is kept as a record, shown apart from the active ones. */
   sold: boolean;
   /** Lower-cased text the search box matches against. */
@@ -43,6 +46,7 @@ export function selectGarageRows(
   data: GarageData,
   ownerId: string,
   typeLabels: Partial<Record<VehicleType, string>> = {},
+  now: Date = new Date(),
 ): GarageRow[] {
   const partCounts = new Map<string, number>();
   for (const component of data.components) {
@@ -53,8 +57,15 @@ export function selectGarageRows(
     );
   }
 
+  // Only rigs with reminders need their history gathered up.
+  const watched = new Map<string, VehicleEvent[]>();
+  for (const vehicle of data.vehicles) {
+    if (vehicle.reminders.length > 0) watched.set(vehicle.id, []);
+  }
+
   const latest = new Map<string, VehicleEvent>();
   for (const event of data.events) {
+    if (event.type === "run") watched.get(event.vehicleId)?.push(event);
     const current = latest.get(event.vehicleId);
     if (!current || compareEventsNewestFirst(event, current) < 0) {
       latest.set(event.vehicleId, event);
@@ -67,6 +78,13 @@ export function selectGarageRows(
       vehicle,
       partCount: partCounts.get(vehicle.id) ?? 0,
       latestEvent: latest.get(vehicle.id),
+      dueCount: isSold(vehicle)
+        ? 0
+        : dueReminderCount(
+            vehicle.reminders,
+            watched.get(vehicle.id) ?? [],
+            now,
+          ),
       sold: isSold(vehicle),
       searchText: [
         vehicle.name,

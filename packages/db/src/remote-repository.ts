@@ -72,6 +72,8 @@ const vehicleRow = z
     specs: z.record(z.string(), z.string()),
     purchased_on: day,
     sold_on: day,
+    // Missing until the runs and reminders migration has been applied.
+    reminders: z.unknown().nullish(),
     created_at: timestamp,
     updated_at: timestamp,
   })
@@ -87,6 +89,7 @@ const vehicleRow = z
       specs: row.specs,
       purchasedOn: row.purchased_on,
       soldOn: row.sold_on,
+      reminders: row.reminders ?? [],
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     }),
@@ -209,6 +212,7 @@ export class RemoteGarageRepository implements GarageRepository {
         specs: vehicle.specs,
         purchased_on: vehicle.purchasedOn,
         sold_on: vehicle.soldOn,
+        reminders: vehicle.reminders,
         created_at: vehicle.createdAt,
         updated_at: vehicle.updatedAt,
       },
@@ -228,6 +232,7 @@ export class RemoteGarageRepository implements GarageRepository {
         specs: vehicle.specs,
         purchased_on: vehicle.purchasedOn,
         sold_on: vehicle.soldOn,
+        reminders: vehicle.reminders,
         updated_at: vehicle.updatedAt,
       },
     });

@@ -34,6 +34,23 @@ export const vehicleTypes = [
 export const vehicleTypeSchema = z.enum(vehicleTypes);
 export type VehicleType = z.infer<typeof vehicleTypeSchema>;
 
+/**
+ * A maintenance job that comes round again, such as "Change diff oil" every
+ * 15 runs. It is due once enough runs or days have passed since it was last
+ * done. At least one of the two intervals is set.
+ */
+export const reminderSchema = z.object({
+  id,
+  title: z.string().trim().min(1).max(80),
+  everyRuns: z.number().int().min(1).max(999).nullable(),
+  everyDays: z.number().int().min(1).max(3650).nullable(),
+  /** When the job was last done. Starts as the moment the reminder was made. */
+  lastDoneAt: timestamp,
+  createdAt: timestamp,
+});
+export type Reminder = z.infer<typeof reminderSchema>;
+export const maxReminders = 30;
+
 export const vehicleSchema = z.object({
   id,
   ownerId: id,
@@ -50,6 +67,8 @@ export const vehicleSchema = z.object({
    */
   purchasedOn: day.nullable().default(null),
   soldOn: day.nullable().default(null),
+  /** Maintenance reminders. Rigs saved before these existed have none. */
+  reminders: z.array(reminderSchema).max(maxReminders).default([]),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -79,6 +98,7 @@ export const eventTypes = [
   "spec_changed",
   "maintenance",
   "note",
+  "run",
 ] as const;
 export const eventTypeSchema = z.enum(eventTypes);
 export type EventType = z.infer<typeof eventTypeSchema>;
@@ -164,6 +184,32 @@ export const addNoteInputSchema = z.object({
   source: eventSourceSchema.default("manual"),
 });
 export type AddNoteInput = z.input<typeof addNoteInputSchema>;
+
+export const logRunInputSchema = z.object({
+  vehicleId: id,
+  /** How many packs or tanks went through the rig. */
+  packs: z.number().int().min(1).max(99),
+  note: z.string().max(4000).optional(),
+  occurredAt: timestamp.optional(),
+  source: eventSourceSchema.default("manual"),
+});
+export type LogRunInput = z.input<typeof logRunInputSchema>;
+
+export const addReminderInputSchema = z
+  .object({
+    vehicleId: id,
+    title: reminderSchema.shape.title,
+    everyRuns: z.number().int().min(1).max(999).optional(),
+    everyDays: z.number().int().min(1).max(3650).optional(),
+  })
+  .refine((value) => value.everyRuns ?? value.everyDays, {
+    path: ["everyRuns"],
+    error: "Set a number of runs, a number of days, or both.",
+  });
+export type AddReminderInput = z.infer<typeof addReminderInputSchema>;
+
+export const reminderRefSchema = z.object({ vehicleId: id, reminderId: id });
+export type ReminderRef = z.infer<typeof reminderRefSchema>;
 
 export const updateVehicleInputSchema = z
   .object({

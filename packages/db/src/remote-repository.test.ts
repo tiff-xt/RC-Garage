@@ -611,4 +611,51 @@ describe("remote garage repository on the real database setup", () => {
       { slot: "motor", brand: null },
     ]);
   });
+
+  it("stores runs and reminders, and keeps reminders when an older page saves", async () => {
+    const service = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const rig = await service.createVehicle({
+      ownerId: ALICE,
+      name: "Run rig",
+      type: "drone",
+    });
+    const run = await service.logRun({ vehicleId: rig.id, packs: 3 });
+    expect(run).toMatchObject({ type: "run", summary: "Flew 3 packs" });
+    const reminder = await service.addReminder({
+      vehicleId: rig.id,
+      title: "Check props",
+      everyRuns: 10,
+    });
+    const stored = (await service.getVehicleProfile(rig.id))?.vehicle;
+    expect(stored?.reminders).toEqual([reminder]);
+
+    // A page loaded before this change saves a rig without reminders.
+    await backendFor(ALICE).applyOps([
+      {
+        op: "update_vehicle",
+        data: {
+          id: rig.id,
+          name: "Run rig",
+          type: "drone",
+          specs: {},
+          updated_at: new Date().toISOString(),
+        },
+      },
+    ]);
+    const kept = (await service.getVehicleProfile(rig.id))?.vehicle;
+    expect(kept?.reminders).toHaveLength(1);
+
+    await service.completeReminder({
+      vehicleId: rig.id,
+      reminderId: reminder.id,
+    });
+    const history = (await service.getVehicleProfile(rig.id))?.history ?? [];
+    expect(history.map((e) => e.type)).toContain("maintenance");
+    // Bob can see none of it.
+    expect(
+      await new RemoteGarageRepository(backendFor(BOB)).getVehicle(rig.id),
+    ).toBeNull();
+  });
 });
