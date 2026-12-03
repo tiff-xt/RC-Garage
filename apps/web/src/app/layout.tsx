@@ -23,6 +23,8 @@ export const metadata: Metadata = {
   },
   description: brand.description,
   applicationName: brand.name,
+  // Lets link previews resolve images and links against the real address.
+  metadataBase: new URL(brand.url),
   openGraph: {
     title: brand.name,
     description: brand.description,
