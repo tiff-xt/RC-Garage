@@ -53,6 +53,12 @@ export default function PrivacyPage() {
           scrambled (hashed) form by our sign-in provider. We never see it.
         </li>
         <li>
+          If you sign in with another service, such as Google, that service
+          tells us your email address, and usually your name and profile
+          picture. We use the email address to find your account. We do not use
+          the name or picture, and we never see your password for that service.
+        </li>
+        <li>
           The content you add: rigs, parts, specs, notes, history entries and
           any photos you upload.
         </li>

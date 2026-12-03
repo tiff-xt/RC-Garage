@@ -23,8 +23,11 @@ const apiKey = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY;
 /** Every event the app can send, with the labels each one may carry. */
 export interface AnalyticsEvents {
   "Page Viewed": { page: string };
-  "Signed Up": Record<string, never>;
-  "Logged In": Record<string, never>;
+  /** `method` is "email" or the name of a sign-in service, like "google". */
+  "Signed Up": { method: string };
+  "Logged In": { method: string };
+  "Social Login Started": { provider: string; from: "login" | "signup" };
+  "Social Login Failed": Record<string, never>;
   "Add Rig Opened": { from: "garage" | "empty garage" };
   "Garage Filtered": { by: "search" | "type" | "status" };
   "Sample Rig Added": Record<string, never>;

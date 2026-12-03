@@ -175,7 +175,7 @@ export function LoginForm() {
       messages={{ email: emailMessage, password: "Enter your password." }}
       submit={(input) => getAuthClient().signIn(input)}
       onSuccess={() => {
-        track("Logged In");
+        track("Logged In", { method: "email" });
       }}
       successMessage="You are logged in."
       redirectTo="/garage"
@@ -211,7 +211,7 @@ export function SignupForm() {
       }}
       submit={(input) => getAuthClient().signUp(input)}
       onSuccess={() => {
-        track("Signed Up");
+        track("Signed Up", { method: "email" });
       }}
       successMessage="Almost there. Open the link we just emailed you to finish creating your account."
       redirectTo="/garage"

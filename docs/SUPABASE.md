@@ -141,6 +141,11 @@ loaded, and nothing else is affected.
 - A photo's address includes the owner's account id, a random identifier
   that gives no access to anything.
 
+## Sign-in with Google and other services
+
+See `docs/SOCIAL-LOGIN.md`. The buttons stay hidden until a service is set
+up and named in `NEXT_PUBLIC_SOCIAL_LOGINS`.
+
 ## Database changes that apply themselves
 
 The numbered scripts in `packages/db/supabase/` (0001 to 0006) were run by

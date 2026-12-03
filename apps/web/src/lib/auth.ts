@@ -3,7 +3,9 @@ import type {
   PasswordResetRequest,
   SignInInput,
   SignUpInput,
+  SocialProviderId,
 } from "@rc-fleets/core";
+import { socialReturnPath } from "./social-login";
 import { getSupabase, supabaseConfigured } from "./supabase";
 
 export type AuthFailure =
@@ -29,6 +31,11 @@ export type AuthResult =
 export interface AuthClient {
   signIn(input: SignInInput): Promise<AuthResult>;
   signUp(input: SignUpInput): Promise<AuthResult>;
+  /**
+   * Sends the person to another service to sign in. On success the browser
+   * leaves the page, so the promise only matters when it reports a failure.
+   */
+  signInWith(provider: SocialProviderId): Promise<AuthResult>;
   requestPasswordReset(input: PasswordResetRequest): Promise<AuthResult>;
   setNewPassword(input: NewPasswordInput): Promise<AuthResult>;
   signOut(): Promise<void>;
@@ -47,6 +54,7 @@ const notConfigured = (): Promise<AuthResult> =>
 const unconfiguredAuthClient: AuthClient = {
   signIn: notConfigured,
   signUp: notConfigured,
+  signInWith: notConfigured,
   requestPasswordReset: notConfigured,
   setNewPassword: notConfigured,
   signOut: () => Promise.resolve(),
@@ -97,6 +105,14 @@ export function getAuthClient(): AuthClient {
       if (error) return failure(error);
       // No session yet means Supabase is waiting for the email link.
       return { ok: true, confirmEmail: data.session === null };
+    },
+
+    async signInWith(provider) {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: `${origin}${socialReturnPath}` },
+      });
+      return error ? failure(error) : { ok: true };
     },
 
     async requestPasswordReset({ email }) {
