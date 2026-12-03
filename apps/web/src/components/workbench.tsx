@@ -12,17 +12,35 @@ import { IconBasher } from "./vehicle-icons";
  * so people feel the core loop before they sign up or type anything.
  */
 
+// Real, widely used parts for a 6S truck, so the demo reads like a garage
+// people recognise. Each slot starts on the part such a truck ships with.
 const slots = [
-  { id: "esc", label: "ESC", options: ["80A ESC", "120A ESC", "160A ESC"] },
+  {
+    id: "esc",
+    label: "ESC",
+    options: [
+      "Spektrum Firma 150A",
+      "Hobbywing Max6",
+      "Castle Mamba Monster X",
+    ],
+  },
   {
     id: "motor",
     label: "Motor",
-    options: ["3200KV motor", "2200KV motor", "1650KV motor"],
+    options: [
+      "Spektrum Firma 2050KV",
+      "Hobbywing 4985 1650KV",
+      "Castle 1717 1650KV",
+    ],
   },
   {
     id: "tires",
     label: "Tires",
-    options: ["Street tires", "Belted tires", "Paddle tires"],
+    options: [
+      "dBoots Copperhead2",
+      "Pro-Line Badlands MX43",
+      "Pro-Line Trencher X",
+    ],
   },
 ] as const;
 
@@ -35,9 +53,9 @@ interface BenchEntry {
 }
 
 const initialParts: Record<SlotId, string> = {
-  esc: "80A ESC",
-  motor: "3200KV motor",
-  tires: "Street tires",
+  esc: "Spektrum Firma 150A",
+  motor: "Spektrum Firma 2050KV",
+  tires: "dBoots Copperhead2",
 };
 
 const firstEntry: BenchEntry = {
