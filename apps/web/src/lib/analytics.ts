@@ -39,7 +39,9 @@ export interface AnalyticsEvents {
   "Spare Added": Record<string, never>;
   "Spare Fitted": Record<string, never>;
   "Entry Added": { kind: string; source: string };
-  "Run Logged": { source: string };
+  "Run Logged": { source: string; batteries: number };
+  "Battery Added": Record<string, never>;
+  "Battery Cycle Added": Record<string, never>;
   "Reminder Added": { by: "runs" | "days" | "both" };
   "Reminder Done": { wasDue: boolean };
   "Reminder Deleted": Record<string, never>;

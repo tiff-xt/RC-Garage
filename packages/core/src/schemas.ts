@@ -252,10 +252,36 @@ export const addNoteInputSchema = z.object({
 });
 export type AddNoteInput = z.input<typeof addNoteInputSchema>;
 
+/** A whole number from a form, where an empty field means "not set". */
+const optionalInt = (min: number, max: number) =>
+  z
+    .union([z.literal(""), z.coerce.number().int().min(min).max(max)])
+    .optional();
+
+export const batteryInputSchema = z.object({
+  name: itemSchema.shape.name,
+  brand: z.string().trim().max(80).optional(),
+  cells: optionalInt(1, 14),
+  capacityMah: optionalInt(1, 100_000),
+  cycles: optionalInt(0, 100_000),
+  price: optionalPrice,
+  notes: z.string().max(4000).optional(),
+  /** Taken out of use, but kept as a record. */
+  retired: z.boolean().default(false),
+});
+export const addBatteryInputSchema = batteryInputSchema.extend({ ownerId: id });
+export type AddBatteryInput = z.input<typeof addBatteryInputSchema>;
+export const updateBatteryInputSchema = batteryInputSchema.extend({
+  itemId: id,
+});
+export type UpdateBatteryInput = z.input<typeof updateBatteryInputSchema>;
+
 export const logRunInputSchema = z.object({
   vehicleId: id,
   /** How many packs or tanks went through the rig. */
   packs: z.number().int().min(1).max(99),
+  /** Batteries used. Each one gains a cycle. */
+  batteryIds: z.array(id).max(20).default([]),
   note: z.string().max(4000).optional(),
   occurredAt: timestamp.optional(),
   source: eventSourceSchema.default("manual"),

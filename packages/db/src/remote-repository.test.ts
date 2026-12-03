@@ -797,4 +797,47 @@ describe("remote garage repository on the real database setup", () => {
     expect(data.items).toEqual([]);
     expect(data.vehicles.length).toBeGreaterThan(0);
   });
+
+  it("stores batteries and counts their cycles on a run", async () => {
+    const service = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const rig = await service.createVehicle({
+      ownerId: ALICE,
+      name: "Battery rig",
+      type: "plane",
+    });
+    const pack = await service.addBattery({
+      ownerId: ALICE,
+      name: "Wing pack",
+      cells: 4,
+      capacityMah: 2200,
+      price: 32,
+    });
+    await service.logRun({
+      vehicleId: rig.id,
+      packs: 1,
+      batteryIds: [pack.id],
+    });
+    await service.updateBattery({
+      itemId: pack.id,
+      name: "Wing pack",
+      cells: 4,
+      capacityMah: 2200,
+      cycles: 1,
+      price: 32,
+      retired: true,
+    });
+    const stored = (await service.exportGarage(ALICE)).items.find(
+      (item) => item.id === pack.id,
+    );
+    expect(stored).toMatchObject({
+      kind: "battery",
+      cells: 4,
+      capacityMah: 2200,
+      cycles: 1,
+      price: 32,
+    });
+    expect(stored?.retiredOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
 });

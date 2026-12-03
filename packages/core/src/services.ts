@@ -3,6 +3,7 @@ import { partLabel } from "./parts";
 import type { GarageRepository } from "./repository";
 import { runSummary } from "./runs";
 import {
+  addBatteryInputSchema,
   addNoteInputSchema,
   addReminderInputSchema,
   addSpareInputSchema,
@@ -19,8 +20,10 @@ import {
   removePartInputSchema,
   todoRefSchema,
   toPrice,
+  updateBatteryInputSchema,
   updateEntryInputSchema,
   updateVehicleInputSchema,
+  type AddBatteryInput,
   type AddNoteInput,
   type AddReminderInput,
   type AddSpareInput,
@@ -39,6 +42,7 @@ import {
   type RemovePartInput,
   type Todo,
   type TodoRef,
+  type UpdateBatteryInput,
   type UpdateEntryInput,
   type UpdateVehicleInput,
   type Vehicle,
@@ -622,19 +626,117 @@ export function createGarageService(
 
       return repo.transaction(async (tx) => {
         const vehicle = await requireVehicle(tx, data.vehicleId);
+        const batteries: Item[] = [];
+        for (const batteryId of new Set(data.batteryIds)) {
+          const battery = await tx.getItem(batteryId);
+          if (battery?.kind !== "battery") {
+            throw new ItemNotFoundError(batteryId);
+          }
+          batteries.push(battery);
+        }
+        // Naming three batteries means at least three packs were run.
+        const packs = Math.max(data.packs, batteries.length);
+        const used = batteries.map((battery) => battery.name).join(", ");
         const event = buildEvent({
           vehicleId: data.vehicleId,
           type: "run",
-          summary: runSummary(vehicle.type, data.packs),
-          detail: data.note || null,
-          after: String(data.packs),
+          summary: runSummary(vehicle.type, packs),
+          detail:
+            [data.note, used ? `Batteries: ${used}.` : ""]
+              .filter(Boolean)
+              .join(" ") || null,
+          after: String(packs),
           source: data.source,
           occurredAt: data.occurredAt ?? recordedAt,
           recordedAt,
         });
         await tx.appendEvent(event);
         await tx.touchVehicle(data.vehicleId, recordedAt);
+        for (const battery of batteries) {
+          await tx.updateItem({
+            ...battery,
+            cycles: battery.cycles + 1,
+            updatedAt: recordedAt,
+          });
+        }
         return event;
+      });
+    },
+
+    /** Adds a battery pack to the owner's gear. */
+    async addBattery(input: AddBatteryInput): Promise<Item> {
+      const data = addBatteryInputSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      return repo.transaction(async (tx) => {
+        const existing = await tx.listItems(data.ownerId);
+        if (existing.length >= maxItems) {
+          throw new ListFullError("spares and batteries", maxItems);
+        }
+        const battery: Item = {
+          id: newId(),
+          ownerId: data.ownerId,
+          kind: "battery",
+          name: data.name,
+          brand: data.brand ? tidyBrand(data.brand) : null,
+          price: toPrice(data.price),
+          notes: data.notes || null,
+          slot: null,
+          origin: null,
+          cells: data.cells || null,
+          capacityMah: data.capacityMah || null,
+          cycles: data.cycles || 0,
+          retiredOn: data.retired ? timestamp.slice(0, 10) : null,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        };
+        await tx.insertItem(battery);
+        return battery;
+      });
+    },
+
+    /** Saves edits to a battery, including retiring it or bringing it back. */
+    async updateBattery(input: UpdateBatteryInput): Promise<Item> {
+      const data = updateBatteryInputSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      return repo.transaction(async (tx) => {
+        const current = await tx.getItem(data.itemId);
+        if (current?.kind !== "battery") {
+          throw new ItemNotFoundError(data.itemId);
+        }
+        const next: Item = {
+          ...current,
+          name: data.name,
+          brand: data.brand ? tidyBrand(data.brand) : null,
+          price: toPrice(data.price),
+          notes: data.notes || null,
+          cells: data.cells || null,
+          capacityMah: data.capacityMah || null,
+          cycles: data.cycles || 0,
+          retiredOn: data.retired
+            ? (current.retiredOn ?? timestamp.slice(0, 10))
+            : null,
+          updatedAt: timestamp,
+        };
+        await tx.updateItem(next);
+        return next;
+      });
+    },
+
+    /** Adds one cycle to a battery, for a charge used outside a logged run. */
+    async addBatteryCycle(itemId: string): Promise<Item> {
+      const timestamp = now().toISOString();
+      return repo.transaction(async (tx) => {
+        const current = await tx.getItem(itemId);
+        if (current?.kind !== "battery") throw new ItemNotFoundError(itemId);
+        const next = {
+          ...current,
+          cycles: current.cycles + 1,
+          updatedAt: timestamp,
+        };
+        await tx.updateItem(next);
+        return next;
       });
     },
 
