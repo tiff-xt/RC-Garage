@@ -1,12 +1,18 @@
 "use client";
 
 import type { Vehicle } from "@rc-fleets/core";
-import { Button, Card, cn, SectionHeading, TextField } from "@rc-fleets/ui";
+import {
+  Button,
+  Card,
+  cn,
+  SectionHeading,
+  TextField,
+  toast,
+} from "@rc-fleets/ui";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { useState, type SyntheticEvent } from "react";
-import { fieldErrorsFrom, textValue, type FormStatusState } from "@/lib/forms";
+import { fieldErrorsFrom, textValue } from "@/lib/forms";
 import { garageService } from "@/lib/use-garage";
-import { FormStatus } from "./form-status";
 
 const messages = { text: "Enter what needs doing, in 1 to 200 characters." };
 
@@ -16,7 +22,6 @@ const messages = { text: "Enter what needs doing, in 1 to 200 characters." };
  */
 export function RigTodos({ vehicle }: { vehicle: Vehicle }) {
   const [error, setError] = useState<string | undefined>();
-  const [status, setStatus] = useState<FormStatusState | null>(null);
   const open = vehicle.todos.filter((todo) => !todo.done);
   const done = vehicle.todos.filter((todo) => todo.done);
 
@@ -30,12 +35,11 @@ export function RigTodos({ vehicle }: { vehicle: Vehicle }) {
       });
       form.reset();
       setError(undefined);
-      setStatus({ tone: "success", message: `Added: ${todo.text}.` });
+      toast(`Added: ${todo.text}.`);
     } catch (caught) {
       const fieldErrors = fieldErrorsFrom(caught, messages);
       if (!fieldErrors) throw caught;
       setError(fieldErrors.text);
-      setStatus(null);
     }
   }
 
@@ -89,10 +93,7 @@ export function RigTodos({ vehicle }: { vehicle: Vehicle }) {
                   void garageService()
                     .deleteTodo({ vehicleId: vehicle.id, todoId: todo.id })
                     .then(() => {
-                      setStatus({
-                        tone: "success",
-                        message: `Deleted: ${todo.text}.`,
-                      });
+                      toast(`Deleted: ${todo.text}.`);
                     });
                 }}
               >
@@ -134,20 +135,17 @@ export function RigTodos({ vehicle }: { vehicle: Vehicle }) {
             void garageService()
               .clearDoneTodos(vehicle.id)
               .then((count) => {
-                setStatus({
-                  tone: "success",
-                  message:
-                    count === 1
-                      ? "Cleared 1 finished to-do."
-                      : `Cleared ${count} finished to-dos.`,
-                });
+                toast(
+                  count === 1
+                    ? "Cleared 1 finished to-do."
+                    : `Cleared ${count} finished to-dos.`,
+                );
               });
           }}
         >
           Clear finished
         </Button>
       ) : null}
-      <FormStatus status={status} />
     </Card>
   );
 }

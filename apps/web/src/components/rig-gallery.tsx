@@ -6,6 +6,7 @@ import {
   Card,
   Dialog,
   SectionHeading,
+  toast,
 } from "@rc-fleets/ui";
 import {
   IconChevronLeft,
@@ -146,7 +147,7 @@ function GalleryForOwner({
     if (!current) return;
     try {
       await deletePhoto(current);
-      setStatus({ tone: "success", message: "Photo deleted." });
+      toast("Photo deleted.");
     } catch {
       setStatus({
         tone: "error",

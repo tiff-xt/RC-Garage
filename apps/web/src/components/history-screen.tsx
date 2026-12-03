@@ -14,17 +14,16 @@ import {
   Notice,
   SelectField,
   TextField,
+  toast,
 } from "@rc-fleets/ui";
 import { IconCloudUpload, IconDownload } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState } from "react";
 import { todayInputValue } from "@/lib/dates";
 import { downloadFile, historyToCsv } from "@/lib/download";
-import type { FormStatusState } from "@/lib/forms";
 import { useGarage } from "@/lib/use-garage";
 import { eventTypeLabels } from "@/lib/vehicle-types";
 import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
-import { FormStatus } from "./form-status";
 import { GarageLoading } from "./garage-states";
 import { HistoryList, type ListedEntry } from "./history-list";
 
@@ -38,7 +37,6 @@ export function HistoryScreen() {
   const [type, setType] = useState("all");
   const [editing, setEditing] = useState<ListedEntry | null>(null);
   const [deleting, setDeleting] = useState<ListedEntry | null>(null);
-  const [status, setStatus] = useState<FormStatusState | null>(null);
 
   if (!garage) return <GarageLoading />;
 
@@ -160,7 +158,6 @@ export function HistoryScreen() {
                   ? "1 entry"
                   : `${all.length} entries`}
             </p>
-            <FormStatus status={status} />
             <HistoryList
               entries={visible}
               emptyMessage="No entries match these filters."
@@ -179,7 +176,7 @@ export function HistoryScreen() {
         }}
         onDone={(message) => {
           setEditing(null);
-          setStatus({ tone: "success", message });
+          toast(message);
         }}
       />
       <DeleteEntryDialog
@@ -189,7 +186,7 @@ export function HistoryScreen() {
         }}
         onDone={(message) => {
           setDeleting(null);
-          setStatus({ tone: "success", message });
+          toast(message);
         }}
       />
     </div>
