@@ -84,10 +84,10 @@ export function Workbench() {
   }
 
   return (
-    <div className="glass grid gap-8 rounded-card border border-border p-5 shadow-card sm:p-7 lg:grid-cols-2">
+    <div className="glass grid gap-8 rounded-card border border-border p-5 shadow-card sm:p-7 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="flex flex-col gap-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="font-display text-4xl leading-none font-bold tracking-wide uppercase italic">
+          <p className="font-display text-3xl leading-none font-bold tracking-wide uppercase italic">
             Bench rig
           </p>
           <Badge className="gap-1.5">
