@@ -2,6 +2,7 @@ import {
   batterySpec,
   countPacks,
   diffSpecs,
+  formatResistance,
   isRetired,
   partLabel,
   reminderStatus,
@@ -138,7 +139,7 @@ function describeFocusRig(
 }
 
 const spareLine = (spare: Item) =>
-  `${spare.slot ?? "part"}: ${partLabel(spare)}${spare.origin ? ` (came off ${spare.origin})` : ""}${spare.price === null ? "" : ` ${money(spare.price)}`}`;
+  `${spare.slot ?? "part"}: ${spare.quantity > 1 ? `${spare.quantity} x ` : ""}${partLabel(spare)}${spare.partNumber ? `, part number ${spare.partNumber}` : ""}${spare.origin ? ` (came off ${spare.origin})` : ""}${spare.price === null ? "" : ` ${money(spare.price)}${spare.quantity > 1 ? " each" : ""}`}`;
 
 /** Gear that belongs to the person rather than to one rig. */
 function describeGear(data: GarageData, ownerId: string | undefined): string {
@@ -149,7 +150,7 @@ function describeGear(data: GarageData, ownerId: string | undefined): string {
       ? `Batteries:\n${batteries
           .map(
             (battery) =>
-              `- ${battery.name}${batterySpec(battery) ? ` (${batterySpec(battery)})` : ""}${battery.brand ? `, ${battery.brand}` : ""}: ${battery.cycles} ${battery.cycles === 1 ? "cycle" : "cycles"}${isRetired(battery) ? ", retired" : ""}${battery.notes ? `. Notes: ${battery.notes}` : ""}`,
+              `- ${battery.name}${batterySpec(battery) ? ` (${batterySpec(battery)})` : ""}${battery.brand ? `, ${battery.brand}` : ""}${battery.connector ? `, ${battery.connector} plug` : ""}: ${battery.cycles} ${battery.cycles === 1 ? "cycle" : "cycles"}${battery.internalResistance === null ? "" : `, internal resistance ${formatResistance(battery.internalResistance)} per cell${battery.irMeasuredOn ? ` measured ${battery.irMeasuredOn}` : ""}`}${battery.lastUsedOn ? `, last used ${battery.lastUsedOn}` : ""}${battery.purchasedOn ? `, bought ${battery.purchasedOn}` : ""}${isRetired(battery) ? ", retired" : ""}${battery.notes ? `. Notes: ${battery.notes}` : ""}`,
           )
           .join("\n")}`
       : "No batteries recorded.",

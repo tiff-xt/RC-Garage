@@ -23,6 +23,14 @@ function item(fields: Partial<Item> & Pick<Item, "kind" | "name">): Item {
     capacityMah: null,
     cycles: 0,
     retiredOn: null,
+    connector: null,
+    cRating: null,
+    internalResistance: null,
+    irMeasuredOn: null,
+    purchasedOn: null,
+    lastUsedOn: null,
+    quantity: 1,
+    partNumber: null,
     createdAt: `2026-01-${String(n).padStart(2, "0")}T00:00:00.000Z`,
     updatedAt: "2026-01-01T00:00:00.000Z",
     ...fields,
@@ -55,10 +63,8 @@ describe("batteries", () => {
   });
 
   it("sorts by cycles either way, still with retired packs last", () => {
-    const by = (
-      key: "cycles" | "added" | "size" | "brand",
-      descending: boolean,
-    ) => names(filterBatteries(packs, { sort: { by: key, descending } }));
+    const by = (key: "cycles" | "size", descending: boolean) =>
+      names(filterBatteries(packs, { sort: { by: key, descending } }));
     expect(by("cycles", true)).toEqual([
       "6S #2",
       "4S #1",
@@ -67,7 +73,6 @@ describe("batteries", () => {
       "Old 3S",
     ]);
     expect(by("cycles", false).slice(0, 2)).toEqual(["Mystery pack", "6S #10"]);
-    expect(by("added", true)[0]).toBe("Mystery pack");
     // Size is cells then capacity. A pack with no size goes last either way.
     expect(by("size", false)).toEqual([
       "4S #1",
@@ -82,7 +87,6 @@ describe("batteries", () => {
       "4S #1",
       "Mystery pack",
     ]);
-    expect(by("brand", false)[0]).toBe("6S #2");
   });
 
   it("filters by cells, by status and by words in any field", () => {
@@ -174,6 +178,51 @@ describe("spares", () => {
   });
 });
 
+describe("the newer columns", () => {
+  it("sorts batteries by resistance, connector and last use, blanks last", () => {
+    const packs = [
+      pack("A", {
+        internalResistance: 4.5,
+        connector: "XT90",
+        lastUsedOn: "2026-03-01",
+      }),
+      pack("B", { internalResistance: 2.1, connector: "EC5" }),
+      pack("C", { lastUsedOn: "2026-05-01" }),
+    ];
+    const by = (
+      key: "resistance" | "connector" | "lastUsed",
+      descending: boolean,
+    ) => names(filterBatteries(packs, { sort: { by: key, descending } }));
+    expect(by("resistance", true)).toEqual(["A", "B", "C"]);
+    expect(by("resistance", false)).toEqual(["B", "A", "C"]);
+    expect(by("connector", false)).toEqual(["B", "A", "C"]);
+    expect(by("lastUsed", true)).toEqual(["C", "A", "B"]);
+    // The plug and the C rating are searchable.
+    expect(names(filterBatteries(packs, { query: "xt90" }))).toEqual(["A"]);
+    expect(
+      names(
+        filterBatteries([pack("D", { cells: 6, cRating: 100 })], {
+          query: "100c",
+        }),
+      ),
+    ).toEqual(["D"]);
+  });
+
+  it("sorts spares by quantity and finds them by part number", () => {
+    const bits = [
+      spare("Bearings", "bearings", { quantity: 12, partNumber: "AR610035" }),
+      spare("Pinion", "pinion", { quantity: 2 }),
+      spare("Arm", "arms"),
+    ];
+    expect(
+      names(filterSpares(bits, { sort: { by: "quantity", descending: true } })),
+    ).toEqual(["Bearings", "Pinion", "Arm"]);
+    expect(names(filterSpares(bits, { query: "ar610035" }))).toEqual([
+      "Bearings",
+    ]);
+  });
+});
+
 describe("gear stats", () => {
   it("adds up packs, cycles and what the spares are worth", () => {
     const items = [
@@ -181,7 +230,7 @@ describe("gear stats", () => {
       pack("B", { cycles: 30 }),
       pack("C", { cycles: 500, retiredOn: "2026-01-01" }),
       spare("X", "esc", { price: 0.1 }),
-      spare("Y", "esc", { price: 0.2 }),
+      spare("Y", "esc", { price: 0.1, quantity: 2 }),
       spare("Z", "esc"),
       { ...pack("Theirs", { cycles: 99 }), ownerId: "someone-else" },
     ];
@@ -190,6 +239,7 @@ describe("gear stats", () => {
       batteriesRetired: 1,
       cycles: 40,
       spares: 3,
+      sparePieces: 4,
       sparesValue: 0.3,
       unpricedSpares: 1,
     });
