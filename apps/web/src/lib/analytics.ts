@@ -41,6 +41,8 @@ export interface AnalyticsEvents {
   "Reminder Added": { by: "runs" | "days" | "both" };
   "Reminder Done": { wasDue: boolean };
   "Reminder Deleted": Record<string, never>;
+  "Todo Added": Record<string, never>;
+  "Todo Ticked": { done: boolean };
   "Entry Edited": Record<string, never>;
   "Entry Deleted": Record<string, never>;
   "Photos Added": { count: number };

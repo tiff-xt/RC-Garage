@@ -104,6 +104,16 @@ function counted(service: GarageService): GarageService {
       await service.deleteReminder(input);
       track("Reminder Deleted");
     },
+    async addTodo(input) {
+      const result = await service.addTodo(input);
+      track("Todo Added");
+      return result;
+    },
+    async toggleTodo(input) {
+      const result = await service.toggleTodo(input);
+      track("Todo Ticked", { done: result.done });
+      return result;
+    },
     async updateEntry(input) {
       const result = await service.updateEntry(input);
       track("Entry Edited");

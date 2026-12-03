@@ -41,6 +41,7 @@ import { RigGallery } from "./rig-gallery";
 import { ShareRig } from "./share-rig";
 import { AddEntryForm, InstallPartForm, LogRunForm } from "./rig-forms";
 import { RigReminders } from "./rig-reminders";
+import { RigTodos } from "./rig-todos";
 
 const logTabs = [
   { id: "run", label: "Run" },
@@ -372,6 +373,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
           {vehicle.soldOn ? null : (
             <RigReminders vehicle={vehicle} history={history} />
           )}
+          <RigTodos vehicle={vehicle} />
 
           <Card className="flex flex-col gap-4">
             <SectionHeading>Specs</SectionHeading>

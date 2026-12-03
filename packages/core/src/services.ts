@@ -5,17 +5,21 @@ import { runSummary } from "./runs";
 import {
   addNoteInputSchema,
   addReminderInputSchema,
+  addTodoInputSchema,
   createVehicleInputSchema,
   garageDataSchema,
   installPartInputSchema,
   logRunInputSchema,
   maxReminders,
+  maxTodos,
   reminderRefSchema,
   removePartInputSchema,
+  todoRefSchema,
   updateEntryInputSchema,
   updateVehicleInputSchema,
   type AddNoteInput,
   type AddReminderInput,
+  type AddTodoInput,
   type CreateVehicleInput,
   type EventSource,
   type EventType,
@@ -25,6 +29,8 @@ import {
   type Reminder,
   type ReminderRef,
   type RemovePartInput,
+  type Todo,
+  type TodoRef,
   type UpdateEntryInput,
   type UpdateVehicleInput,
   type Vehicle,
@@ -64,6 +70,13 @@ export class ReminderNotFoundError extends Error {
   constructor(readonly reminderId: string) {
     super(`Reminder not found: ${reminderId}`);
     this.name = "ReminderNotFoundError";
+  }
+}
+
+export class TodoNotFoundError extends Error {
+  constructor(readonly todoId: string) {
+    super(`To-do not found: ${todoId}`);
+    this.name = "TodoNotFoundError";
   }
 }
 
@@ -269,6 +282,7 @@ export function createGarageService(
         purchasedOn: data.purchasedOn || null,
         soldOn: data.soldOn || null,
         reminders: [],
+        todos: [],
         createdAt: timestamp,
         updatedAt: timestamp,
       };
@@ -537,6 +551,90 @@ export function createGarageService(
           reminders: vehicle.reminders.filter((r) => r.id !== data.reminderId),
           updatedAt: timestamp,
         });
+      });
+    },
+
+    /** Adds a line to a rig's to-do list. To-dos are not part of the history. */
+    async addTodo(input: AddTodoInput): Promise<Todo> {
+      const data = addTodoInputSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      return repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, data.vehicleId);
+        if (vehicle.todos.length >= maxTodos) {
+          throw new ListFullError("to-dos", maxTodos);
+        }
+        const todo: Todo = {
+          id: newId(),
+          text: data.text,
+          done: false,
+          createdAt: timestamp,
+          doneAt: null,
+        };
+        await tx.updateVehicle({
+          ...vehicle,
+          todos: [...vehicle.todos, todo],
+          updatedAt: timestamp,
+        });
+        return todo;
+      });
+    },
+
+    /** Ticks a to-do off, or un-ticks it. Returns it as it now stands. */
+    async toggleTodo(input: TodoRef): Promise<Todo> {
+      const data = todoRefSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      return repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, data.vehicleId);
+        const current = vehicle.todos.find((t) => t.id === data.todoId);
+        if (!current) throw new TodoNotFoundError(data.todoId);
+        const next: Todo = {
+          ...current,
+          done: !current.done,
+          doneAt: current.done ? null : timestamp,
+        };
+        await tx.updateVehicle({
+          ...vehicle,
+          todos: vehicle.todos.map((t) => (t.id === next.id ? next : t)),
+          updatedAt: timestamp,
+        });
+        return next;
+      });
+    },
+
+    async deleteTodo(input: TodoRef): Promise<void> {
+      const data = todoRefSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      await repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, data.vehicleId);
+        if (!vehicle.todos.some((t) => t.id === data.todoId)) {
+          throw new TodoNotFoundError(data.todoId);
+        }
+        await tx.updateVehicle({
+          ...vehicle,
+          todos: vehicle.todos.filter((t) => t.id !== data.todoId),
+          updatedAt: timestamp,
+        });
+      });
+    },
+
+    /** Deletes every ticked-off to-do on a rig. Returns how many went. */
+    async clearDoneTodos(vehicleId: string): Promise<number> {
+      const timestamp = now().toISOString();
+      return repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, vehicleId);
+        const open = vehicle.todos.filter((t) => !t.done);
+        const cleared = vehicle.todos.length - open.length;
+        if (cleared > 0) {
+          await tx.updateVehicle({
+            ...vehicle,
+            todos: open,
+            updatedAt: timestamp,
+          });
+        }
+        return cleared;
       });
     },
 

@@ -20,6 +20,8 @@ export interface GarageRow {
   latestEvent: VehicleEvent | undefined;
   /** Maintenance reminders that are due now. Always 0 for a sold rig. */
   dueCount: number;
+  /** To-dos not yet ticked off. */
+  openTodoCount: number;
   /** A sold rig is kept as a record, shown apart from the active ones. */
   sold: boolean;
   /** Lower-cased text the search box matches against. */
@@ -85,6 +87,7 @@ export function selectGarageRows(
             watched.get(vehicle.id) ?? [],
             now,
           ),
+      openTodoCount: vehicle.todos.filter((todo) => !todo.done).length,
       sold: isSold(vehicle),
       searchText: [
         vehicle.name,

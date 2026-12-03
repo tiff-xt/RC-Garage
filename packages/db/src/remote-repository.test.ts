@@ -658,4 +658,28 @@ describe("remote garage repository on the real database setup", () => {
       await new RemoteGarageRepository(backendFor(BOB)).getVehicle(rig.id),
     ).toBeNull();
   });
+
+  it("stores a rig's to-do list", async () => {
+    const service = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const rig = await service.createVehicle({
+      ownerId: ALICE,
+      name: "Todo rig",
+      type: "boat",
+    });
+    const todo = await service.addTodo({ vehicleId: rig.id, text: "New prop" });
+    await service.toggleTodo({ vehicleId: rig.id, todoId: todo.id });
+    const stored = (await service.getVehicleProfile(rig.id))?.vehicle;
+    expect(stored?.todos).toMatchObject([{ text: "New prop", done: true }]);
+    // Reminders and to-dos are saved side by side without disturbing each other.
+    await service.addReminder({
+      vehicleId: rig.id,
+      title: "Grease shaft",
+      everyRuns: 3,
+    });
+    const both = (await service.getVehicleProfile(rig.id))?.vehicle;
+    expect(both?.todos).toHaveLength(1);
+    expect(both?.reminders).toHaveLength(1);
+  });
 });

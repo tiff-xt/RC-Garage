@@ -51,6 +51,17 @@ export const reminderSchema = z.object({
 export type Reminder = z.infer<typeof reminderSchema>;
 export const maxReminders = 30;
 
+/** One line on a rig's to-do list, such as "Order rear arms". */
+export const todoSchema = z.object({
+  id,
+  text: z.string().trim().min(1).max(200),
+  done: z.boolean(),
+  createdAt: timestamp,
+  doneAt: timestamp.nullable(),
+});
+export type Todo = z.infer<typeof todoSchema>;
+export const maxTodos = 100;
+
 export const vehicleSchema = z.object({
   id,
   ownerId: id,
@@ -69,6 +80,8 @@ export const vehicleSchema = z.object({
   soldOn: day.nullable().default(null),
   /** Maintenance reminders. Rigs saved before these existed have none. */
   reminders: z.array(reminderSchema).max(maxReminders).default([]),
+  /** Things still to do on this rig. */
+  todos: z.array(todoSchema).max(maxTodos).default([]),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -210,6 +223,15 @@ export type AddReminderInput = z.infer<typeof addReminderInputSchema>;
 
 export const reminderRefSchema = z.object({ vehicleId: id, reminderId: id });
 export type ReminderRef = z.infer<typeof reminderRefSchema>;
+
+export const addTodoInputSchema = z.object({
+  vehicleId: id,
+  text: todoSchema.shape.text,
+});
+export type AddTodoInput = z.infer<typeof addTodoInputSchema>;
+
+export const todoRefSchema = z.object({ vehicleId: id, todoId: id });
+export type TodoRef = z.infer<typeof todoRefSchema>;
 
 export const updateVehicleInputSchema = z
   .object({
