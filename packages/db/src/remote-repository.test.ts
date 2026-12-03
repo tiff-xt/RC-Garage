@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { createGarageService } from "@rc-garage/core";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -91,6 +91,8 @@ function serviceFor(userId: string) {
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(supabaseStandIn);
+  // The starting scripts, in order, then every migration added since. Each
+  // migration is run twice, because they promise to be safe to repeat.
   for (const script of [
     "0001_init.sql",
     "0002_photos.sql",
@@ -102,6 +104,12 @@ beforeAll(async () => {
     await db.exec(
       readFileSync(new URL(`../supabase/${script}`, import.meta.url), "utf8"),
     );
+  }
+  const migrations = new URL("../../../supabase/migrations/", import.meta.url);
+  for (const file of readdirSync(migrations).sort()) {
+    const sql = readFileSync(new URL(file, migrations), "utf8");
+    await db.exec(sql);
+    await db.exec(sql);
   }
 });
 
@@ -539,5 +547,36 @@ describe("remote garage repository on the real database setup", () => {
     ]);
     expect(await view(token)).toBeNull();
     expect(await visitorFiles()).toEqual([]);
+  });
+
+  it("takes feedback from anyone and shows it to no one", async () => {
+    const send =
+      "insert into feedback (kind, message, page) values ('idea', $1, '/garage')";
+    await sqlAs(null, send, ["From a guest"]);
+    await sqlAs(ALICE, send, ["From Alice"]);
+
+    // Nobody can read it back, change it or delete it through the app.
+    for (const who of [null, ALICE, BOB]) {
+      await expect(sqlAs(who, "select * from feedback")).rejects.toThrow();
+      await expect(sqlAs(who, "delete from feedback")).rejects.toThrow();
+    }
+    // Nobody can send feedback under someone else's account.
+    await expect(
+      sqlAs(
+        BOB,
+        "insert into feedback (kind, message, user_id) values ('bug', 'Fake', $1)",
+        [ALICE],
+      ),
+    ).rejects.toThrow();
+    await expect(sqlAs(ALICE, send, ["x"])).rejects.toThrow();
+
+    // The owner of the project, reading in the dashboard, sees who sent what.
+    const rows = await db.query<{ message: string; user_id: string | null }>(
+      "select message, user_id from feedback order by created_at",
+    );
+    expect(rows.rows).toEqual([
+      { message: "From a guest", user_id: null },
+      { message: "From Alice", user_id: ALICE },
+    ]);
   });
 });

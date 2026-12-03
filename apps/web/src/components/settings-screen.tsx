@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ChangeEvent } from "react";
+import { track } from "@/lib/analytics";
 import { getAuthClient } from "@/lib/auth";
 import { todayInputValue } from "@/lib/dates";
 import { downloadFile } from "@/lib/download";
@@ -109,6 +110,7 @@ export function SettingsScreen() {
       JSON.stringify(backup, null, 2),
       "application/json",
     );
+    track("Backup Downloaded");
     setStatus({ tone: "success", message: "Backup file downloaded." });
   }
 
@@ -121,6 +123,7 @@ export function SettingsScreen() {
         ownerId,
         JSON.parse(await file.text()),
       );
+      track("Backup Loaded", { rigs: added });
       setStatus({
         tone: "success",
         message:

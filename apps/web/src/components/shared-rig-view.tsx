@@ -12,6 +12,7 @@ import {
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { track } from "@/lib/analytics";
 import { formatDate } from "@/lib/dates";
 import {
   fetchSharedRig,
@@ -79,6 +80,10 @@ export function SharedRigView({ token }: { token: string }) {
       const rig = await fetchSharedRig(supabase, token);
       if (!rig) return { state: "missing" };
       const photos = await signSharedPhotos(supabase, rig.photos);
+      track("Shared Rig Viewed", {
+        hasPhotos: photos.length > 0,
+        hasHistory: rig.history !== null,
+      });
       return { state: "ready", rig, photos };
     };
     load().then(

@@ -28,6 +28,10 @@ export default function PrivacyPage() {
           us.
         </li>
         <li>
+          We count which features get used, without recording anything you type,
+          so we know what to build next.
+        </li>
+        <li>
           With an account, we store your email address and the garage
           information you enter, so you can use it on any device.
         </li>
@@ -67,12 +71,29 @@ export default function PrivacyPage() {
         when you visit, such as your IP address, browser type and the time of
         the request. These are used to keep the service running and secure.
       </p>
+      <h3>How the app is used</h3>
+      <p>
+        We record which features are used so we can see what is worth building:
+        actions such as creating an account, adding a rig, logging a part or
+        sending a chat message, and which kind of page was opened. These records
+        carry a random identifier for your browser and, if you are signed in,
+        the random identifier of your account. They do not carry your email
+        address, your IP address, the address of the page, or anything you type:
+        no rig names, notes, parts, chat messages or feedback. This applies in
+        guest mode too.
+      </p>
+      <h3>Feedback</h3>
+      <p>
+        If you send feedback, we keep what you wrote, the kind of page you sent
+        it from, your browser type and screen size, your account if you were
+        signed in, and an email address if you chose to give one.
+      </p>
       <h3>Cookies and browser storage</h3>
       <p>
-        We use browser storage only for things the site needs to work: your
-        guest garage, your light or dark theme choice, and keeping you signed
-        in. We do not use advertising or tracking cookies, and we do not use
-        third-party analytics.
+        We do not use cookies for advertising or tracking. We use browser
+        storage for things the site needs to work: your guest garage, your light
+        or dark theme choice, and keeping you signed in. It also holds the
+        random identifier used for the usage records described above.
       </p>
 
       <h2>How we use it</h2>
@@ -101,6 +122,10 @@ export default function PrivacyPage() {
       <ul>
         <li>Supabase, which stores accounts and garage data.</li>
         <li>Vercel, which hosts the website.</li>
+        <li>
+          Amplitude, which holds the usage records described above. It receives
+          no garage content and no email addresses.
+        </li>
         <li>
           {/*
             Based on Groq's published data page

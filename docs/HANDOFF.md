@@ -62,3 +62,10 @@ or could lead to charges.
 - No automated browser tests in the repository. The flows were tested by
   hand-written scripts that are not checked in.
 - The marketing page has no product screenshots or social preview image.
+
+## Beta and business
+
+- `docs/BETA.md`: the Beta tag, feedback, analytics, and what to sort out
+  before inviting testers.
+- `docs/PAYWALL-PLAN.md`: what is free today, what may be paid later, and
+  how the beta fits with a future free limit of 5 rigs.

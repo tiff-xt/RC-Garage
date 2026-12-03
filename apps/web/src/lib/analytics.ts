@@ -1,0 +1,123 @@
+"use client";
+
+import type * as Amplitude from "@amplitude/analytics-browser";
+
+/*
+ * Product analytics: which features get used, so the next thing built is
+ * the thing people want. Sent to Amplitude, and only when
+ * NEXT_PUBLIC_AMPLITUDE_API_KEY is set. Without the key every call here
+ * does nothing and the Amplitude code is never downloaded.
+ *
+ * What is sent is deliberately thin:
+ * - the name of an action and a few fixed labels (a rig's type, not its name)
+ * - the kind of page, never its address, because addresses contain rig ids
+ *   and private share links
+ * - for signed-in people, their account's random id, never their email
+ * Nothing a person types is ever sent: no rig names, notes, parts, chat
+ * messages or feedback. Add events to the list below, not as loose strings,
+ * so that this stays true.
+ */
+
+const apiKey = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY;
+
+/** Every event the app can send, with the labels each one may carry. */
+export interface AnalyticsEvents {
+  "Page Viewed": { page: string };
+  "Signed Up": Record<string, never>;
+  "Logged In": Record<string, never>;
+  "Add Rig Opened": { from: "garage" | "empty garage" };
+  "Sample Rig Added": Record<string, never>;
+  "Rig Created": { type: string; hasDates?: boolean };
+  "Rig Updated": Record<string, never>;
+  "Rig Deleted": Record<string, never>;
+  "Part Installed": { source: string };
+  "Part Removed": { source: string };
+  "Entry Added": { kind: string; source: string };
+  "Entry Edited": Record<string, never>;
+  "Entry Deleted": Record<string, never>;
+  "Photos Added": { count: number };
+  "Chat Message Sent": { from: "rig" | "chat page"; ownKey: boolean };
+  "Chat Limit Reached": { limit: "daily" | "shared quota" };
+  "Chat Change Saved": { changes: number };
+  "Chat Change Dismissed": Record<string, never>;
+  "Own AI Key Saved": { provider: string };
+  "Own AI Key Removed": Record<string, never>;
+  "Share Link Created": Record<string, never>;
+  "Share Link Copied": Record<string, never>;
+  "Sharing Stopped": Record<string, never>;
+  "Shared Rig Viewed": { hasPhotos: boolean; hasHistory: boolean };
+  "Backup Downloaded": Record<string, never>;
+  "Backup Loaded": { rigs: number };
+  "Guest Garage Moved": { rigs: number };
+  "Feedback Opened": { from: "menu" | "prompt" };
+  "Feedback Sent": { kind: string };
+}
+
+type Client = typeof Amplitude;
+let loading: Promise<Client | null> | undefined;
+
+function client(): Promise<Client | null> {
+  if (!apiKey || typeof window === "undefined") return Promise.resolve(null);
+  loading ??= import("@amplitude/analytics-browser").then(
+    (amplitude) => {
+      amplitude.init(apiKey, {
+        // Only what this file sends. No automatic capture of clicks, forms,
+        // page addresses or network calls, and no switching it on remotely.
+        autocapture: {
+          attribution: true,
+          sessions: true,
+          pageViews: false,
+          formInteractions: false,
+          fileDownloads: false,
+          elementInteractions: false,
+          frustrationInteractions: false,
+          networkTracking: false,
+          webVitals: false,
+          pageUrlEnrichment: false,
+        },
+        remoteConfig: { fetchRemoteConfig: false },
+        // No cookies, and no IP address stored with events.
+        identityStorage: "localStorage",
+        trackingOptions: { ipAddress: false },
+      });
+      return amplitude;
+    },
+    // A blocked or failed download must never break the app.
+    () => null,
+  );
+  return loading;
+}
+
+export const analyticsEnabled = Boolean(apiKey);
+
+/** Records one action. Safe to call anywhere in the browser. */
+export function track<Name extends keyof AnalyticsEvents>(
+  name: Name,
+  ...[properties]: AnalyticsEvents[Name] extends Record<string, never>
+    ? []
+    : [AnalyticsEvents[Name]]
+): void {
+  void client().then((amplitude) => {
+    amplitude?.track(name, properties);
+  });
+}
+
+/** Ties what follows to an account's random id, or to no account. */
+export function identify(userId: string | null): void {
+  void client().then((amplitude) => {
+    if (!amplitude) return;
+    if (userId) amplitude.setUserId(userId);
+    else if (amplitude.getUserId()) amplitude.reset();
+  });
+}
+
+/**
+ * The kind of page for an address, with ids and tokens taken out:
+ * "/garage/3f2a..." becomes "/garage/[id]".
+ */
+export function pageKind(pathname: string): string {
+  if (pathname.startsWith("/shared/")) return "/shared/[token]";
+  const rig = /^\/garage\/(?!new$)[^/]+(\/edit)?$/.exec(pathname);
+  if (rig) return `/garage/[id]${rig[1] ?? ""}`;
+  return pathname;
+}

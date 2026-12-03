@@ -9,6 +9,8 @@ import "./globals.css";
 import { brand } from "@rc-garage/core";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Analytics } from "@/components/analytics";
+import { FeedbackDialog } from "@/components/feedback";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -54,6 +56,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </main>
           <SiteFooter />
           <MobileTabBar />
+          <FeedbackDialog />
+          <Analytics />
         </ThemeProvider>
       </body>
     </html>
