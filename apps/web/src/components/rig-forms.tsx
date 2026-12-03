@@ -17,6 +17,7 @@ import { useMemo, useState, type SyntheticEvent } from "react";
 import { fromDateInputValue, todayInputValue } from "@/lib/dates";
 import {
   fieldErrorsFrom,
+  priceValue,
   textValue,
   type FieldErrors,
   type FormStatusState,
@@ -30,6 +31,7 @@ const installMessages = {
   slot: "Enter the kind of part, such as ESC or motor.",
   name: "Enter the part name.",
   brand: "Keep the brand under 80 characters.",
+  price: "Enter a price as a number, such as 89.99, or leave it empty.",
   note: "Keep the note under 4,000 characters.",
   occurredAt: dateError,
 };
@@ -126,6 +128,7 @@ export function InstallPartForm({
         slot: textValue(formData, "slot"),
         name: textValue(formData, "name"),
         brand: textValue(formData, "brand"),
+        price: priceValue(formData, "price"),
         ...(note ? { note } : {}),
         occurredAt,
       });
@@ -163,6 +166,17 @@ export function InstallPartForm({
         required
         maxLength={120}
         error={errors.name}
+      />
+      <TextField
+        label="Price (optional)"
+        name="price"
+        type="number"
+        inputMode="decimal"
+        min={0}
+        max={1000000}
+        step="0.01"
+        hint="In dollars. Adds to what this rig has cost."
+        error={errors.price}
       />
       <TextField
         label="Note (optional)"

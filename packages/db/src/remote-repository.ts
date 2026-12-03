@@ -60,6 +60,13 @@ const day = z
       : (typeof value === "string" ? value : value.toISOString()).slice(0, 10),
   );
 
+// A money column arrives as a number or as text such as "89.99". It is
+// missing until the prices migration has been applied.
+const money = z
+  .union([z.number(), z.string()])
+  .nullish()
+  .transform((value) => (value == null ? null : Number(value)));
+
 const vehicleRow = z
   .object({
     id: z.string(),
@@ -72,6 +79,8 @@ const vehicleRow = z
     specs: z.record(z.string(), z.string()),
     purchased_on: day,
     sold_on: day,
+    purchase_price: money,
+    sold_price: money,
     // Missing until the runs and reminders migration has been applied.
     reminders: z.unknown().nullish(),
     todos: z.unknown().nullish(),
@@ -90,6 +99,8 @@ const vehicleRow = z
       specs: row.specs,
       purchasedOn: row.purchased_on,
       soldOn: row.sold_on,
+      purchasePrice: row.purchase_price,
+      soldPrice: row.sold_price,
       reminders: row.reminders ?? [],
       todos: row.todos ?? [],
       createdAt: row.created_at,
@@ -105,6 +116,7 @@ const componentRow = z
     name: z.string(),
     // Missing until the part brands migration has been applied.
     brand: z.string().nullish(),
+    price: money,
     installed_at: timestamp,
     removed_at: timestamp.nullable(),
   })
@@ -115,6 +127,7 @@ const componentRow = z
       slot: row.slot,
       name: row.name,
       brand: row.brand ?? null,
+      price: row.price,
       installedAt: row.installed_at,
       removedAt: row.removed_at,
     }),
@@ -214,6 +227,8 @@ export class RemoteGarageRepository implements GarageRepository {
         specs: vehicle.specs,
         purchased_on: vehicle.purchasedOn,
         sold_on: vehicle.soldOn,
+        purchase_price: vehicle.purchasePrice,
+        sold_price: vehicle.soldPrice,
         reminders: vehicle.reminders,
         todos: vehicle.todos,
         created_at: vehicle.createdAt,
@@ -235,6 +250,8 @@ export class RemoteGarageRepository implements GarageRepository {
         specs: vehicle.specs,
         purchased_on: vehicle.purchasedOn,
         sold_on: vehicle.soldOn,
+        purchase_price: vehicle.purchasePrice,
+        sold_price: vehicle.soldPrice,
         reminders: vehicle.reminders,
         todos: vehicle.todos,
         updated_at: vehicle.updatedAt,
@@ -268,6 +285,7 @@ export class RemoteGarageRepository implements GarageRepository {
         slot: component.slot,
         name: component.name,
         brand: component.brand,
+        price: component.price,
         installed_at: component.installedAt,
         removed_at: component.removedAt,
       },

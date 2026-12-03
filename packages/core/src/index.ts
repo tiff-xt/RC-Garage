@@ -3,6 +3,7 @@ export * from "./memory-repository";
 export type * from "./repository";
 export * from "./schemas";
 export * from "./catalog";
+export * from "./costs";
 export * from "./garage-index";
 export * from "./parts";
 export * from "./runs";

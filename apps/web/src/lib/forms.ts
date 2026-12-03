@@ -31,3 +31,12 @@ export function textValue(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === "string" ? value : "";
 }
+
+/**
+ * A price field's value: empty when left blank, otherwise a number. Text
+ * that is not a number becomes NaN, which validation then rejects.
+ */
+export function priceValue(formData: FormData, key: string): number | "" {
+  const raw = textValue(formData, key).trim();
+  return raw === "" ? "" : Number(raw);
+}

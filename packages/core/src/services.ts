@@ -15,6 +15,7 @@ import {
   reminderRefSchema,
   removePartInputSchema,
   todoRefSchema,
+  toPrice,
   updateEntryInputSchema,
   updateVehicleInputSchema,
   type AddNoteInput,
@@ -151,12 +152,18 @@ function describeChanges(before: Vehicle, after: Vehicle): FieldChange[] {
   for (const [field, label] of [
     ["purchasedOn", "purchase date"],
     ["soldOn", "sell date"],
+    ["purchasePrice", "purchase price"],
+    ["soldPrice", "sale price"],
   ] as const) {
     const from = before[field];
     const to = after[field];
     if (from === to) continue;
     const verb = from === null ? "Set" : to === null ? "Cleared" : "Changed";
-    changes.push({ summary: `${verb} ${label}`, before: from, after: to });
+    changes.push({
+      summary: `${verb} ${label}`,
+      before: from === null ? null : String(from),
+      after: to === null ? null : String(to),
+    });
   }
   const specNames = new Set([
     ...Object.keys(before.specs),
@@ -281,6 +288,8 @@ export function createGarageService(
         specs: data.specs ?? {},
         purchasedOn: data.purchasedOn || null,
         soldOn: data.soldOn || null,
+        purchasePrice: toPrice(data.purchasePrice),
+        soldPrice: toPrice(data.soldPrice),
         reminders: [],
         todos: [],
         createdAt: timestamp,
@@ -321,6 +330,8 @@ export function createGarageService(
           specs: data.specs ?? {},
           purchasedOn: data.purchasedOn || null,
           soldOn: data.soldOn || null,
+          purchasePrice: toPrice(data.purchasePrice),
+          soldPrice: toPrice(data.soldPrice),
           updatedAt: timestamp,
         };
         const changes = describeChanges(current, next);
@@ -377,6 +388,7 @@ export function createGarageService(
           vehicleId: data.vehicleId,
           slot: data.slot,
           ...part,
+          price: toPrice(data.price),
           installedAt: occurredAt,
           removedAt: null,
         });

@@ -23,6 +23,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, type SyntheticEvent } from "react";
 import {
   fieldErrorsFrom,
+  priceValue,
   textValue,
   type FieldErrors,
   type FormStatusState,
@@ -46,6 +47,9 @@ const messages = {
   notes: "Keep the notes under 4,000 characters.",
   purchasedOn: "Enter a real date, or leave it empty.",
   soldOn: "Enter a real date on or after the purchase date, or leave it empty.",
+  purchasePrice:
+    "Enter a price as a number, such as 549.99, or leave it empty.",
+  soldPrice: "Enter a price as a number, such as 350, or leave it empty.",
   specs: "Keep spec names under 60 characters and values under 200.",
 };
 
@@ -135,6 +139,8 @@ export function RigFormFields({
       notes: textValue(formData, "notes"),
       purchasedOn: textValue(formData, "purchasedOn"),
       soldOn: textValue(formData, "soldOn"),
+      purchasePrice: priceValue(formData, "purchasePrice"),
+      soldPrice: priceValue(formData, "soldPrice"),
       specs: specResult.specs,
     };
 
@@ -222,6 +228,30 @@ export function RigFormFields({
           type="date"
           defaultValue={vehicle?.soldOn ?? ""}
           error={errors.soldOn}
+        />
+        <TextField
+          label="Purchase price (optional)"
+          name="purchasePrice"
+          type="number"
+          inputMode="decimal"
+          min={0}
+          max={1000000}
+          step="0.01"
+          hint="In dollars."
+          defaultValue={vehicle?.purchasePrice ?? ""}
+          error={errors.purchasePrice}
+        />
+        <TextField
+          label="Sale price (optional)"
+          name="soldPrice"
+          type="number"
+          inputMode="decimal"
+          min={0}
+          max={1000000}
+          step="0.01"
+          hint="In dollars, if you sold it."
+          defaultValue={vehicle?.soldPrice ?? ""}
+          error={errors.soldPrice}
         />
       </div>
       <TextAreaField

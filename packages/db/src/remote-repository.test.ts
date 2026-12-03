@@ -682,4 +682,53 @@ describe("remote garage repository on the real database setup", () => {
     expect(both?.todos).toHaveLength(1);
     expect(both?.reminders).toHaveLength(1);
   });
+
+  it("stores prices, and keeps them when an older page saves", async () => {
+    const service = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const rig = await service.createVehicle({
+      ownerId: ALICE,
+      name: "Priced rig",
+      type: "car",
+      purchasePrice: 399.5,
+    });
+    await service.installPart({
+      vehicleId: rig.id,
+      slot: "motor",
+      name: "Hackmoto",
+      price: 74.99,
+    });
+    const profile = await service.getVehicleProfile(rig.id);
+    expect(profile?.vehicle.purchasePrice).toBe(399.5);
+    expect(profile?.vehicle.soldPrice).toBeNull();
+    expect(profile?.components[0]?.price).toBe(74.99);
+
+    await backendFor(ALICE).applyOps([
+      {
+        op: "update_vehicle",
+        data: {
+          id: rig.id,
+          name: "Priced rig",
+          type: "car",
+          specs: {},
+          updated_at: new Date().toISOString(),
+        },
+      },
+    ]);
+    expect(
+      (await service.getVehicleProfile(rig.id))?.vehicle.purchasePrice,
+    ).toBe(399.5);
+    // Clearing the price on purpose still works.
+    const cleared = await service.updateVehicle({
+      vehicleId: rig.id,
+      name: "Priced rig",
+      type: "car",
+      purchasePrice: "",
+    });
+    expect(cleared.purchasePrice).toBeNull();
+    expect(
+      (await service.getVehicleProfile(rig.id))?.vehicle.purchasePrice,
+    ).toBe(null);
+  });
 });

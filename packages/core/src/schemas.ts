@@ -7,6 +7,20 @@ const day = z.iso.date();
 /** A day from a form, where an empty field means "not set". */
 const optionalDay = z.union([z.literal(""), day]).optional();
 
+/** An amount of money, to the cent. No currency is stored. */
+const price = z.number().min(0).max(1_000_000);
+/** A price from a form, where an empty field means "not set". */
+const optionalPrice = z
+  .union([z.literal(""), z.coerce.number().min(0).max(1_000_000)])
+  .optional();
+
+/** A form's price as stored: rounded to the cent, or null when left empty. */
+export function toPrice(value: number | "" | undefined): number | null {
+  return value === "" || value === undefined
+    ? null
+    : Math.round(value * 100) / 100;
+}
+
 function soldAfterBought(value: {
   purchasedOn?: string | undefined;
   soldOn?: string | undefined;
@@ -78,6 +92,9 @@ export const vehicleSchema = z.object({
    */
   purchasedOn: day.nullable().default(null),
   soldOn: day.nullable().default(null),
+  /** What the rig cost to buy and what it sold for. Both optional. */
+  purchasePrice: price.nullable().default(null),
+  soldPrice: price.nullable().default(null),
   /** Maintenance reminders. Rigs saved before these existed have none. */
   reminders: z.array(reminderSchema).max(maxReminders).default([]),
   /** Things still to do on this rig. */
@@ -99,6 +116,8 @@ export const componentSchema = z.object({
    * before brands were recorded.
    */
   brand: z.string().trim().max(80).nullable().default(null),
+  /** What the part cost. Optional. */
+  price: price.nullable().default(null),
   installedAt: timestamp,
   removedAt: timestamp.nullable(),
 });
@@ -171,6 +190,8 @@ export const createVehicleInputSchema = z
     specs: z.record(z.string(), z.string()).optional(),
     purchasedOn: optionalDay,
     soldOn: optionalDay,
+    purchasePrice: optionalPrice,
+    soldPrice: optionalPrice,
   })
   .refine(soldAfterBought, soldAfterBoughtIssue);
 export type CreateVehicleInput = z.infer<typeof createVehicleInputSchema>;
@@ -181,6 +202,8 @@ export const installPartInputSchema = z.object({
   name: componentSchema.shape.name,
   /** Who makes the part. Optional. */
   brand: z.string().trim().max(80).optional(),
+  /** What the part cost. Optional. */
+  price: optionalPrice,
   note: z.string().max(4000).optional(),
   /** When the work happened. Defaults to now. */
   occurredAt: timestamp.optional(),
@@ -249,6 +272,8 @@ export const updateVehicleInputSchema = z
       .optional(),
     purchasedOn: optionalDay,
     soldOn: optionalDay,
+    purchasePrice: optionalPrice,
+    soldPrice: optionalPrice,
   })
   .refine(soldAfterBought, soldAfterBoughtIssue);
 export type UpdateVehicleInput = z.infer<typeof updateVehicleInputSchema>;
