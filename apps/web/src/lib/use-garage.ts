@@ -67,6 +67,7 @@ function counted(service: GarageService): GarageService {
       track("Part Installed", {
         source: input.source ?? "manual",
         hasBrand: Boolean(input.brand?.trim()),
+        hasPrice: input.price !== undefined && input.price !== "",
       });
       return result;
     },

@@ -27,6 +27,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { formatDate, formatDay } from "@/lib/dates";
+import { formatMoney } from "@/lib/money";
 import type { FormStatusState } from "@/lib/forms";
 import { deletePhotoFilesForVehicle } from "@/lib/photos";
 import { garageService, useGarage } from "@/lib/use-garage";
@@ -36,6 +37,7 @@ import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
 import { FormStatus } from "./form-status";
 import { GarageLoading, RigNotFound } from "./garage-states";
 import { HistoryList, type ListedEntry } from "./history-list";
+import { RigCostCard } from "./rig-cost";
 import { RigFormFields } from "./rig-form";
 import { RigGallery } from "./rig-gallery";
 import { ShareRig } from "./share-rig";
@@ -351,6 +353,9 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
                         <time dateTime={component.installedAt}>
                           {formatDate(component.installedAt)}
                         </time>
+                        {component.price === null
+                          ? ""
+                          : `, ${formatMoney(component.price)}`}
                       </span>
                     </div>
                     <Button
@@ -374,6 +379,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
             <RigReminders vehicle={vehicle} history={history} />
           )}
           <RigTodos vehicle={vehicle} />
+          <RigCostCard vehicle={vehicle} components={garage.data.components} />
 
           <Card className="flex flex-col gap-4">
             <SectionHeading>Specs</SectionHeading>
