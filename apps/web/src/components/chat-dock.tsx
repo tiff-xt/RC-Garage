@@ -13,11 +13,20 @@ import {
 import { track } from "@/lib/analytics";
 import { ChatPanel } from "./chat-panel";
 
+/** The plus button: the by-hand way to do what the chat does. */
+export interface ByHand {
+  label: string;
+  onClick: () => void;
+}
+
 export interface ChatDockProps {
-  vehicleId: string;
-  vehicleName: string;
-  /** Opens the form for logging a part or an entry by hand. */
-  onLogByHand: () => void;
+  /** The rig this page is about. Leave out on pages about the whole garage. */
+  vehicleId?: string;
+  vehicleName?: string;
+  byHand: ByHand;
+  /** Things to say, offered while the box is empty and in use. */
+  starters: string[];
+  placeholder: string;
 }
 
 /**
@@ -31,7 +40,9 @@ export interface ChatDockProps {
 export function ChatDock({
   vehicleId,
   vehicleName,
-  onLogByHand,
+  byHand,
+  starters,
+  placeholder,
 }: ChatDockProps) {
   const [draft, setDraft] = useState("");
   /** Null while closed. Otherwise the message the chat opens with, if any. */
@@ -39,11 +50,7 @@ export function ChatDock({
   const [focused, setFocused] = useState(false);
   const inputId = useId();
   const dockRef = useRef<HTMLDivElement>(null);
-  const starters = [
-    "I ran 2 packs today",
-    `What is due on ${vehicleName}?`,
-    "What have I changed this month?",
-  ];
+  const title = vehicleName ? `Ask about ${vehicleName}` : "Ask the assistant";
   // Starters show while the box is in use and still empty: the moment
   // someone is wondering what they can say.
   const showStarters = focused && draft.trim() === "";
@@ -99,19 +106,21 @@ export function ChatDock({
         ) : null}
         <form
           onSubmit={handleSubmit}
-          aria-label={`Ask about ${vehicleName}`}
-          className="glass pointer-events-auto mx-auto flex max-w-2xl items-center gap-1 rounded-full border border-border-strong p-1.5 shadow-card"
+          aria-label={title}
+          className="glass pointer-events-auto mx-auto flex w-full max-w-2xl items-center gap-1 rounded-full border border-border-strong p-1.5 shadow-card"
         >
           <Button
             variant="ghost"
             className="w-11 shrink-0 rounded-full px-0"
-            aria-label="Log something by hand"
-            onClick={onLogByHand}
+            aria-label={byHand.label}
+            onClick={byHand.onClick}
           >
             <IconPlus aria-hidden className="size-5" />
           </Button>
           <label htmlFor={inputId} className="sr-only">
-            Tell the assistant what you did to {vehicleName}, or ask a question
+            {vehicleName
+              ? `Tell the assistant what you did to ${vehicleName}, or ask a question`
+              : "Tell the assistant what you own or changed, or ask a question"}
           </label>
           <input
             id={inputId}
@@ -127,7 +136,7 @@ export function ChatDock({
               setFocused(true);
             }}
             onBlur={handleBlur}
-            placeholder="Say what you did, or ask"
+            placeholder={placeholder}
             className="min-h-11 w-full min-w-0 rounded-full bg-transparent px-2 text-base text-fg placeholder:text-fg-muted"
           />
           <Button
@@ -157,14 +166,13 @@ export function ChatDock({
         onClose={() => {
           setOpened(null);
         }}
-        title={`Ask about ${vehicleName}`}
+        title={title}
         // On a phone the chat rises from the dock as a sheet along the
         // bottom edge. On wider screens it is an ordinary dialog.
         className="mt-auto mb-0 max-h-[calc(100dvh-1rem)] w-full max-w-none animate-pop-in rounded-b-none px-4 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:rounded-b-card sm:p-6"
       >
         <ChatPanel
-          vehicleId={vehicleId}
-          vehicleName={vehicleName}
+          {...(vehicleId && vehicleName ? { vehicleId, vehicleName } : {})}
           compact
           {...(opened?.message ? { initialMessage: opened.message } : {})}
         />
@@ -178,15 +186,22 @@ export function ChatDock({
  * by-hand button working and the chat box leading to a free account. A
  * guest's garage never leaves their browser, so the assistant cannot see it.
  */
-export function ChatDockTeaser({ onLogByHand }: { onLogByHand: () => void }) {
+export function ChatDockTeaser({
+  byHand,
+  invite,
+}: {
+  byHand: ByHand;
+  /** What an account's chat would do here, such as "to log by chat". */
+  invite: string;
+}) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-3 sm:bottom-6 sm:px-6">
-      <div className="glass pointer-events-auto mx-auto flex max-w-2xl items-center gap-1 rounded-full border border-border-strong p-1.5 shadow-card">
+      <div className="glass pointer-events-auto mx-auto flex w-full max-w-2xl items-center gap-1 rounded-full border border-border-strong p-1.5 shadow-card">
         <Button
           variant="ghost"
           className="w-11 shrink-0 rounded-full px-0"
-          aria-label="Log something by hand"
-          onClick={onLogByHand}
+          aria-label={byHand.label}
+          onClick={byHand.onClick}
         >
           <IconPlus aria-hidden className="size-5" />
         </Button>
@@ -202,7 +217,7 @@ export function ChatDockTeaser({ onLogByHand }: { onLogByHand: () => void }) {
             <span className="font-semibold text-secondary underline underline-offset-2">
               Create a free account
             </span>{" "}
-            to log by chat
+            {invite}
           </span>
         </Link>
       </div>

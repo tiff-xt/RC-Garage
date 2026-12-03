@@ -182,6 +182,12 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   const hasDock = Boolean(assistantEnabled) && garage.mode === "account";
 
   const spares = garage.data.items.filter((item) => item.kind === "spare");
+  const logByHand = {
+    label: "Log something by hand",
+    onClick: () => {
+      setLogging("install");
+    },
+  };
 
   async function handleRemovePart(component: Component, keep: boolean) {
     const event = await garageService().removePart({
@@ -515,16 +521,16 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
         <ChatDock
           vehicleId={vehicle.id}
           vehicleName={vehicle.name}
-          onLogByHand={() => {
-            setLogging("install");
-          }}
+          byHand={logByHand}
+          placeholder="Say what you did, or ask"
+          starters={[
+            "I ran 2 packs today",
+            `What is due on ${vehicle.name}?`,
+            "What have I changed this month?",
+          ]}
         />
       ) : assistantEnabled && garage.mode === "guest" ? (
-        <ChatDockTeaser
-          onLogByHand={() => {
-            setLogging("install");
-          }}
-        />
+        <ChatDockTeaser byHand={logByHand} invite="to log by chat" />
       ) : (
         <Button
           size="lg"

@@ -1,4 +1,4 @@
-import { partLabel } from "@rc-fleets/core";
+import { partLabel, vehicleTypes } from "@rc-fleets/core";
 import { z } from "zod";
 import { ownKeySchema } from "./ai-providers";
 
@@ -45,6 +45,26 @@ export const chatProposalSchema = z.discriminatedUnion("kind", [
     packs: z.number().int().min(1).max(99),
     note: z.string().optional(),
     batteries: z.array(z.object({ id, name: z.string() })).optional(),
+  }),
+  z.object({
+    kind: z.literal("add_rig"),
+    name: z.string().min(1).max(80),
+    type: z.enum(vehicleTypes),
+    make: z.string().max(80).optional(),
+    model: z.string().max(80).optional(),
+    notes: z.string().max(4000).optional(),
+    purchasedOn: z.string().optional(),
+    purchasePrice: z.number().min(0).max(1_000_000).optional(),
+    parts: z
+      .array(
+        z.object({
+          slot: z.string().min(1).max(40),
+          name: z.string().min(1).max(120),
+          brand: z.string().max(80).optional(),
+        }),
+      )
+      .max(20)
+      .optional(),
   }),
   z.object({
     kind: z.literal("add_todo"),
@@ -141,6 +161,13 @@ export function describeProposal(proposal: ChatProposal): string {
     case "log_run": {
       const used = proposal.batteries?.map((battery) => battery.name) ?? [];
       return `Log a run on ${proposal.vehicleName}: ${plural(proposal.packs, "pack", "packs")}${used.length > 0 ? `, using ${used.join(", ")}` : ""}`;
+    }
+    case "add_rig": {
+      const makeModel = [proposal.make, proposal.model]
+        .filter(Boolean)
+        .join(" ");
+      const parts = proposal.parts?.length ?? 0;
+      return `Add rig: ${proposal.name} (${[proposal.type, makeModel].filter(Boolean).join(", ")})${parts > 0 ? `, with ${plural(parts, "part", "parts")}` : ""}`;
     }
     case "add_todo":
       return `Add to ${proposal.vehicleName}'s to-do list: ${proposal.text}`;

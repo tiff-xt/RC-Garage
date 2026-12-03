@@ -8,6 +8,7 @@ import {
   rigCost,
   selectBatteries,
   selectProfile,
+  vehicleTypes,
   type GarageData,
   type Item,
   type Vehicle,
@@ -179,6 +180,10 @@ Rules:
 - Write plain text. No markdown, no headings, no asterisks. Keep answers short unless asked for detail.
 - You cannot change the garage yourself. When the person tells you about a change they made or want (a part installed or removed, a run, maintenance done, a reminder, something to do, a spare fitted, something worth noting), call the matching propose tool. The app then shows them a card to confirm. Say you have prepared it for them to confirm. Never say it has been logged or saved.
 - Only propose changes the person has clearly stated. If you are unsure which rig or which part they mean, ask instead of guessing.
+- To add a rig you need two things: a name and its type (car, truck, crawler, drone, plane, helicopter, boat or other). Everything else is optional. If the person gives a make and model but no name, use the model as the name. Work the type out yourself when the model is well known (a Traxxas Slash is a truck, a 5 inch FPV quad is a drone) and say which type you used. Ask only for what you truly cannot tell, in one short question covering every rig at once.
+- When the person lists several rigs, call propose_add_rig once for each in the same turn, so they confirm them together. Do not ask them to go one at a time.
+- A rig that is only being proposed does not exist yet. Put the parts the person mentioned in propose_add_rig's parts list. Do not call any other tool for that rig until they have confirmed it.
+- If the garage is empty, offer to add their rigs and say they can list them all in one message.
 - When maintenance that has a reminder was done, use propose_complete_reminder, not propose_log_entry: it logs the work and restarts the count.
 - For specs, cost, reminders, to-dos or setups of a rig other than the one this conversation is about, call get_rig_details first.
 - Prices are in US dollars. Add them up only from the figures given, and say when some parts have no price.
@@ -288,6 +293,100 @@ export function buildTools(
           rig: vehicle.name,
           details: rigDetails(data, vehicle, new Date()),
         };
+      },
+    }),
+
+    propose_add_rig: tool({
+      description:
+        "Propose adding a new rig to the garage. Call it once per rig, several times in one turn when the person lists several. Needs a name and a type. Include any parts the person said are on it.",
+      inputSchema: z.object({
+        name: z
+          .string()
+          .min(1)
+          .max(80)
+          .describe(
+            "What the person calls it. Use the model if they gave no name.",
+          ),
+        type: z
+          .enum(vehicleTypes)
+          .describe(
+            "Trucks include short course, monster, stadium and truggy. Cars include buggies, touring and drift.",
+          ),
+        make: z
+          .string()
+          .max(80)
+          .optional()
+          .describe("The manufacturer, such as Traxxas."),
+        model: z.string().max(80).optional(),
+        purchasedOn: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional()
+          .describe(
+            "Purchase date as YYYY-MM-DD, only if the person gave a full date.",
+          ),
+        purchasePrice: z.number().min(0).max(1_000_000).optional(),
+        notes: z.string().max(2000).optional(),
+        parts: z
+          .array(
+            z.object({
+              slot: z
+                .string()
+                .min(1)
+                .max(40)
+                .describe("The kind of part, such as esc or motor."),
+              name: z.string().min(1).max(120),
+              brand: z.string().max(80).optional(),
+            }),
+          )
+          .max(20)
+          .optional(),
+      }),
+      execute: ({
+        name,
+        type,
+        make,
+        model,
+        purchasedOn,
+        purchasePrice,
+        notes,
+        parts,
+      }) => {
+        const wanted = name.trim().toLowerCase();
+        if (data.vehicles.some((v) => v.name.toLowerCase() === wanted)) {
+          return {
+            error: `There is already a rig called "${name.trim()}". Ask what to call this one, or whether they meant the existing rig.`,
+          };
+        }
+        if (
+          proposals.some(
+            (p) => p.kind === "add_rig" && p.name.toLowerCase() === wanted,
+          )
+        ) {
+          return {
+            error: `"${name.trim()}" is already being added in this message. Give the second one a different name, such as "${name.trim()} 2".`,
+          };
+        }
+        proposals.push({
+          kind: "add_rig",
+          name: name.trim(),
+          type,
+          ...(make?.trim() ? { make: make.trim() } : {}),
+          ...(model?.trim() ? { model: model.trim() } : {}),
+          ...(purchasedOn ? { purchasedOn } : {}),
+          ...(purchasePrice === undefined ? {} : { purchasePrice }),
+          ...(notes?.trim() ? { notes: notes.trim() } : {}),
+          ...(parts && parts.length > 0
+            ? {
+                parts: parts.map((part) => ({
+                  slot: part.slot.trim().toLowerCase(),
+                  name: part.name.trim(),
+                  ...(part.brand?.trim() ? { brand: part.brand.trim() } : {}),
+                })),
+              }
+            : {}),
+        });
+        return { result: awaiting };
       },
     }),
 
