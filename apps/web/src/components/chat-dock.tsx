@@ -2,7 +2,14 @@
 
 import { Button, Dialog } from "@rc-fleets/ui";
 import { IconMessages, IconPlus, IconSend2 } from "@tabler/icons-react";
-import { useId, useState, type SyntheticEvent } from "react";
+import Link from "next/link";
+import {
+  useId,
+  useRef,
+  useState,
+  type FocusEvent,
+  type SyntheticEvent,
+} from "react";
 import { track } from "@/lib/analytics";
 import { ChatPanel } from "./chat-panel";
 
@@ -29,7 +36,17 @@ export function ChatDock({
   const [draft, setDraft] = useState("");
   /** Null while closed. Otherwise the message the chat opens with, if any. */
   const [opened, setOpened] = useState<{ message?: string } | null>(null);
+  const [focused, setFocused] = useState(false);
   const inputId = useId();
+  const dockRef = useRef<HTMLDivElement>(null);
+  const starters = [
+    "I ran 2 packs today",
+    `What is due on ${vehicleName}?`,
+    "What have I changed this month?",
+  ];
+  // Starters show while the box is in use and still empty: the moment
+  // someone is wondering what they can say.
+  const showStarters = focused && draft.trim() === "";
 
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,9 +57,46 @@ export function ChatDock({
     setOpened({ message });
   }
 
+  function handleBlur(event: FocusEvent<HTMLElement>) {
+    // Moving between the box and a starter keeps the starters open.
+    if (!dockRef.current?.contains(event.relatedTarget)) setFocused(false);
+  }
+
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-3 sm:bottom-6 sm:px-6">
+      <div
+        ref={dockRef}
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2 px-3 sm:bottom-6 sm:px-6"
+      >
+        {showStarters ? (
+          <ul
+            aria-label="Things you can say"
+            className="pointer-events-auto mx-auto flex w-full max-w-2xl flex-wrap gap-2"
+          >
+            {starters.map((starter) => (
+              <li key={starter}>
+                <button
+                  type="button"
+                  className="glass min-h-11 rounded-full border border-border-strong px-4 text-[0.9375rem] font-semibold shadow-card transition-colors hover:bg-surface-raised"
+                  onBlur={handleBlur}
+                  // Phones do not move focus to a tapped button, so without
+                  // this the box would blur and the starters would vanish
+                  // before the tap landed.
+                  onPointerDown={(event) => {
+                    event.preventDefault();
+                  }}
+                  onClick={() => {
+                    track("Chat Opened", { from: "dock starter" });
+                    setFocused(false);
+                    setOpened({ message: starter });
+                  }}
+                >
+                  {starter}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <form
           onSubmit={handleSubmit}
           aria-label={`Ask about ${vehicleName}`}
@@ -69,7 +123,11 @@ export function ChatDock({
             onChange={(event) => {
               setDraft(event.target.value);
             }}
-            placeholder="Log a change or ask"
+            onFocus={() => {
+              setFocused(true);
+            }}
+            onBlur={handleBlur}
+            placeholder="Say what you did, or ask"
             className="min-h-11 w-full min-w-0 rounded-full bg-transparent px-2 text-base text-fg placeholder:text-fg-muted"
           />
           <Button
@@ -112,5 +170,42 @@ export function ChatDock({
         />
       </Dialog>
     </>
+  );
+}
+
+/**
+ * What guests see where the chat dock would be: the same bar, with the
+ * by-hand button working and the chat box leading to a free account. A
+ * guest's garage never leaves their browser, so the assistant cannot see it.
+ */
+export function ChatDockTeaser({ onLogByHand }: { onLogByHand: () => void }) {
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-3 sm:bottom-6 sm:px-6">
+      <div className="glass pointer-events-auto mx-auto flex max-w-2xl items-center gap-1 rounded-full border border-border-strong p-1.5 shadow-card">
+        <Button
+          variant="ghost"
+          className="w-11 shrink-0 rounded-full px-0"
+          aria-label="Log something by hand"
+          onClick={onLogByHand}
+        >
+          <IconPlus aria-hidden className="size-5" />
+        </Button>
+        <Link
+          href="/signup"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-2 text-[0.9375rem] text-fg-muted hover:text-fg"
+          onClick={() => {
+            track("Chat Teaser Clicked");
+          }}
+        >
+          <IconMessages aria-hidden className="size-5 shrink-0" />
+          <span className="min-w-0">
+            <span className="font-semibold text-secondary underline underline-offset-2">
+              Create a free account
+            </span>{" "}
+            to log by chat
+          </span>
+        </Link>
+      </div>
+    </div>
   );
 }

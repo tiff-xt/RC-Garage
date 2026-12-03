@@ -507,14 +507,14 @@ export function ChatPanel({
   const isNew = view.threadId === null && !sending;
   const examples = vehicleName
     ? [
+        "I ran 2 packs today",
+        `What is due on ${vehicleName}?`,
         `What did I change last on ${vehicleName}?`,
-        "I rebuilt the diffs today",
-        "What should I check after a hard crash?",
       ]
     : [
-        "What have I changed this month?",
+        "What maintenance is due across my rigs?",
+        "Which battery has the most cycles?",
         "How do I pick a pinion for more top speed?",
-        "What does the KV rating on a motor mean?",
       ];
 
   return (
@@ -558,8 +558,8 @@ export function ChatPanel({
           <div className="m-auto flex max-w-sm flex-col items-center gap-4 text-center">
             <p className="text-fg-muted">
               {vehicleName
-                ? `Tell me what you did to ${vehicleName}, or ask about its history.`
-                : "Tell me what you changed on a rig, or ask anything RC."}
+                ? `Tell me what you did to ${vehicleName}, or ask anything about it. I can see its parts, history, reminders, to-dos and costs.`
+                : "Tell me what you changed on a rig, or ask anything. I can see every rig, battery and spare part in your garage."}
             </p>
             <ul className="flex flex-col gap-2">
               {examples.map((example) => (
