@@ -1,5 +1,6 @@
 import { eventTypes, vehicleTypes } from "@rc-fleets/core";
 import {
+  boolean,
   date,
   index,
   integer,
@@ -38,6 +39,7 @@ export const vehicles = pgTable(
     soldOn: date("sold_on"),
     purchasePrice: numeric("purchase_price", { precision: 10, scale: 2 }),
     soldPrice: numeric("sold_price", { precision: 10, scale: 2 }),
+    favorite: boolean("favorite").notNull().default(false),
     reminders: jsonb("reminders").$type<unknown[]>().notNull().default([]),
     todos: jsonb("todos").$type<unknown[]>().notNull().default([]),
     setups: jsonb("setups").$type<unknown[]>().notNull().default([]),

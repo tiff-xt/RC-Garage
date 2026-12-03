@@ -24,6 +24,8 @@ export interface GarageRow {
   openTodoCount: number;
   /** A sold rig is kept as a record, shown apart from the active ones. */
   sold: boolean;
+  /** Starred, so it leads the active rigs. A sold rig never counts. */
+  favorite: boolean;
   /** Lower-cased text the search box matches against. */
   searchText: string;
 }
@@ -35,13 +37,15 @@ export interface GarageFilter {
   query?: string;
   type?: VehicleType | "all";
   status?: RigStatusFilter;
+  /** Show starred rigs only. */
+  favoritesOnly?: boolean;
 }
 
 export const isSold = (vehicle: Vehicle): boolean => vehicle.soldOn !== null;
 
 /**
- * Rows for every rig an owner has: active rigs first, then sold ones, each
- * group by name. `typeLabels` lets the search match "truck" or "crawler" as
+ * Rows for every rig an owner has: favourites first, then the other active
+ * rigs, then sold ones, each group by name. `typeLabels` lets the search match "truck" or "crawler" as
  * the person sees them.
  */
 export function selectGarageRows(
@@ -89,6 +93,7 @@ export function selectGarageRows(
           ),
       openTodoCount: vehicle.todos.filter((todo) => !todo.done).length,
       sold: isSold(vehicle),
+      favorite: vehicle.favorite && !isSold(vehicle),
       searchText: [
         vehicle.name,
         vehicle.make,
@@ -103,6 +108,7 @@ export function selectGarageRows(
     .sort(
       (a, b) =>
         Number(a.sold) - Number(b.sold) ||
+        Number(b.favorite) - Number(a.favorite) ||
         a.vehicle.name.localeCompare(b.vehicle.name),
     );
 }
@@ -115,11 +121,18 @@ export function filterGarageRows(
   const words = (filter.query ?? "").toLowerCase().split(/\s+/).filter(Boolean);
   const type = filter.type ?? "all";
   const status = filter.status ?? "all";
-  if (words.length === 0 && type === "all" && status === "all") {
+  const favoritesOnly = filter.favoritesOnly ?? false;
+  if (
+    words.length === 0 &&
+    type === "all" &&
+    status === "all" &&
+    !favoritesOnly
+  ) {
     return [...rows];
   }
   return rows.filter(
     (row) =>
+      (!favoritesOnly || row.favorite) &&
       (type === "all" || row.vehicle.type === type) &&
       (status === "all" || (status === "sold") === row.sold) &&
       words.every((word) => row.searchText.includes(word)),
@@ -131,6 +144,7 @@ export function isFiltering(filter: GarageFilter): boolean {
   return (
     Boolean(filter.query?.trim()) ||
     (filter.type ?? "all") !== "all" ||
-    (filter.status ?? "all") !== "all"
+    (filter.status ?? "all") !== "all" ||
+    Boolean(filter.favoritesOnly)
   );
 }

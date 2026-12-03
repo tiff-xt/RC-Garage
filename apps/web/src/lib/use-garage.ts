@@ -58,6 +58,11 @@ function counted(service: GarageService): GarageService {
       track("Rig Updated");
       return vehicle;
     },
+    async setFavorite(input) {
+      const vehicle = await service.setFavorite(input);
+      track("Rig Favorited", { favorite: input.favorite });
+      return vehicle;
+    },
     async duplicateVehicle(input) {
       const vehicle = await service.duplicateVehicle(input);
       track("Rig Duplicated");

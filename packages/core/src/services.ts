@@ -22,6 +22,7 @@ import {
   reminderRefSchema,
   removePartInputSchema,
   saveSetupInputSchema,
+  setFavoriteInputSchema,
   setupRefSchema,
   todoRefSchema,
   toPrice,
@@ -47,6 +48,7 @@ import {
   type ReminderRef,
   type RemovePartInput,
   type SaveSetupInput,
+  type SetFavoriteInput,
   type Setup,
   type SetupRef,
   type Todo,
@@ -438,6 +440,7 @@ export function createGarageService(
         soldOn: data.soldOn || null,
         purchasePrice: toPrice(data.purchasePrice),
         soldPrice: toPrice(data.soldPrice),
+        favorite: false,
         reminders: [],
         todos: [],
         setups: [],
@@ -457,6 +460,20 @@ export function createGarageService(
         );
       });
       return vehicle;
+    },
+
+    /**
+     * Stars or un-stars a rig. It is a display choice, not a change to the
+     * rig, so it is not logged and does not count as the rig being updated.
+     */
+    async setFavorite(input: SetFavoriteInput): Promise<Vehicle> {
+      const data = setFavoriteInputSchema.parse(input);
+      return repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, data.vehicleId);
+        const next = { ...vehicle, favorite: data.favorite };
+        if (vehicle.favorite !== data.favorite) await tx.updateVehicle(next);
+        return next;
+      });
     },
 
     /**
@@ -480,6 +497,7 @@ export function createGarageService(
           soldOn: null,
           purchasePrice: null,
           soldPrice: null,
+          favorite: false,
           todos: [],
           reminders: original.reminders.map((reminder) => ({
             ...reminder,

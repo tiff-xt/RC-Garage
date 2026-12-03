@@ -17,7 +17,7 @@ import {
   SelectField,
   TextField,
 } from "@rc-fleets/ui";
-import { IconPlus } from "@tabler/icons-react";
+import { IconStar, IconStarFilled, IconPlus } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
@@ -121,6 +121,7 @@ export function GarageScreen({
   const [query, setQuery] = useState("");
   const [type, setType] = useState<VehicleType | "all">("all");
   const [status, setStatus] = useState<RigStatusFilter>("all");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [shown, setShown] = useState(PAGE_SIZE);
   // Typing stays instant: the box updates at once and the list catches up
   // a moment later if the browser is busy.
@@ -142,8 +143,8 @@ export function GarageScreen({
     [data, ownerId],
   );
   const filter = useMemo(
-    () => ({ query: deferredQuery, type, status }),
-    [deferredQuery, type, status],
+    () => ({ query: deferredQuery, type, status, favoritesOnly }),
+    [deferredQuery, type, status, favoritesOnly],
   );
   const visible = useMemo(() => filterGarageRows(rows, filter), [rows, filter]);
 
@@ -175,12 +176,14 @@ export function GarageScreen({
   ];
   // Filters earn their place once there is something to sort through.
   const showFilters = rows.length > 3 || soldCount > 0;
+  const favoriteCount = rows.filter((row) => row.favorite).length;
 
   function clearFilters() {
     setShown(PAGE_SIZE);
     setQuery("");
     setType("all");
     setStatus("all");
+    setFavoritesOnly(false);
   }
 
   return (
@@ -224,7 +227,7 @@ export function GarageScreen({
       ) : (
         <>
           {showFilters ? (
-            <search className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            <search className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
               <TextField
                 label="Search rigs"
                 type="search"
@@ -263,6 +266,28 @@ export function GarageScreen({
                   track("Garage Filtered", { by: "status" });
                 }}
               />
+              {favoriteCount > 0 || favoritesOnly ? (
+                <Button
+                  variant="secondary"
+                  aria-pressed={favoritesOnly}
+                  className={cn(
+                    "col-span-2 sm:col-span-1",
+                    favoritesOnly && "border border-line",
+                  )}
+                  onClick={() => {
+                    setFavoritesOnly((current) => !current);
+                    setShown(PAGE_SIZE);
+                    track("Garage Filtered", { by: "favorites" });
+                  }}
+                >
+                  {favoritesOnly ? (
+                    <IconStarFilled aria-hidden className="size-5 text-brand" />
+                  ) : (
+                    <IconStar aria-hidden className="size-5" />
+                  )}
+                  Favorites only
+                </Button>
+              ) : null}
             </search>
           ) : null}
           <p role="status" className="sr-only">
