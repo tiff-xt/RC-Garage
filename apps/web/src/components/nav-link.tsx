@@ -5,12 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isCurrent, primaryNav } from "@/lib/nav";
 
-/** Pill navigation shown in the header from tablet width up. */
-export function NavPills() {
+/**
+ * Primary links in the top bar from tablet width up: plain text, with a red
+ * line under the current one.
+ */
+export function NavLinks() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className="hidden sm:block">
-      <ul className="flex items-center gap-1 rounded-full bg-surface-raised/60 p-1">
+    <nav aria-label="Main" className="hidden self-stretch sm:block">
+      <ul className="flex h-full items-stretch">
         {primaryNav.map((item) => {
           const current = isCurrent(pathname, item.href);
           return (
@@ -19,11 +22,11 @@ export function NavPills() {
                 href={item.href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-semibold text-fg-muted transition-colors hover:text-fg",
-                  current && "bg-surface text-fg shadow-card",
+                  "inline-flex h-full items-center px-3 text-[0.9375rem] font-semibold text-fg-muted transition-colors hover:text-fg",
+                  current &&
+                    "text-fg shadow-[inset_0_-3px_0_var(--color-brand)]",
                 )}
               >
-                <item.icon aria-hidden className="size-5" />
                 {item.label}
               </Link>
             </li>

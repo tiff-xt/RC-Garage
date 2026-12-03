@@ -11,6 +11,8 @@ import { brand } from "@rc-fleets/core";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Analytics } from "@/components/analytics";
+import { AppFrame } from "@/components/app-frame";
+import { AppSidebar } from "@/components/app-sidebar";
 import { FeedbackDialog } from "@/components/feedback";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { OfflineSupport } from "@/components/offline-support";
@@ -58,10 +60,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             Skip to main content
           </a>
           <SiteHeader />
-          <main id="main" tabIndex={-1} className="outline-none">
-            {children}
-          </main>
-          <SiteFooter />
+          <AppSidebar />
+          <AppFrame>
+            <main id="main" tabIndex={-1} className="outline-none">
+              {children}
+            </main>
+            <SiteFooter />
+          </AppFrame>
           <MobileTabBar />
           <FeedbackDialog />
           <Analytics />

@@ -101,7 +101,7 @@ export const VehicleCard = memo(function VehicleCard({
           ) : null}
         </p>
       ) : null}
-      <dl className="mt-auto grid grid-cols-3 gap-2 border-t border-border pt-2 text-sm [&_dd]:font-semibold [&_dd]:tabular-nums [&_dt]:text-xs [&_dt]:text-fg-muted">
+      <dl className="mt-auto flex justify-between gap-3 border-t border-border pt-2 text-sm [&_dd]:font-semibold [&_dd]:tabular-nums [&_dd]:whitespace-nowrap [&_dt]:text-xs [&_dt]:text-fg-muted">
         <div>
           <dt>Packs</dt>
           <dd>{row.packs}</dd>

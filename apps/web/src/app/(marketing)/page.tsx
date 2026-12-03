@@ -142,7 +142,7 @@ export default function LandingPage() {
   return (
     <div className="flex flex-col">
       {/* The bay. The header is clear here, so pull the section up under it. */}
-      <section className="relative -mt-16 overflow-hidden pt-16">
+      <section className="relative -mt-14 overflow-hidden pt-14">
         <div
           aria-hidden
           className="door-slats pointer-events-none absolute inset-0 z-30 animate-door-up motion-reduce:hidden"
@@ -159,7 +159,7 @@ export default function LandingPage() {
           className="pointer-events-none absolute bottom-0 -left-40 size-[30rem] rounded-full bg-secondary/20 blur-[120px]"
         />
         <div
-          className={`${container} relative flex min-h-[calc(100dvh-4rem)] flex-col justify-center gap-10 py-12 sm:py-16`}
+          className={`${container} relative flex min-h-[calc(100dvh-3.5rem)] flex-col justify-center gap-10 py-12 sm:py-16`}
         >
           <div className="flex flex-col items-start gap-5">
             <h1 className="font-display text-[clamp(3.5rem,11.5vw,8rem)] leading-[0.86] font-bold tracking-wide uppercase italic">

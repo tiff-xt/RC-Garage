@@ -73,7 +73,7 @@ export function ChatDock({
     <>
       <div
         ref={dockRef}
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2 px-3 sm:bottom-6 sm:px-6"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2 px-3 sm:bottom-6 sm:px-6 lg:left-(--sidebar-w)"
       >
         {showStarters ? (
           <ul
@@ -195,7 +195,7 @@ export function ChatDockTeaser({
   invite: string;
 }) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-3 sm:bottom-6 sm:px-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-3 sm:bottom-6 sm:px-6 lg:left-(--sidebar-w)">
       <div className="glass pointer-events-auto mx-auto flex w-full max-w-2xl items-center gap-1 rounded-full border border-border-strong p-1.5 shadow-card">
         <Button
           variant="ghost"
