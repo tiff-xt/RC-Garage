@@ -6,6 +6,7 @@ export * from "./schemas";
 export * from "./catalog";
 export * from "./costs";
 export * from "./garage-index";
+export * from "./gear-index";
 export * from "./parts";
 export * from "./runs";
 export * from "./selectors";
