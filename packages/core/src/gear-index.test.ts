@@ -4,7 +4,6 @@ import {
   filterBatteries,
   filterSpares,
   gearStats,
-  groupSparesBySlot,
   slotCounts,
 } from "./gear-index";
 import type { Item } from "./schemas";
@@ -56,19 +55,34 @@ describe("batteries", () => {
   });
 
   it("sorts by cycles either way, still with retired packs last", () => {
-    expect(names(filterBatteries(packs, { sort: "most-cycles" }))).toEqual([
+    const by = (
+      key: "cycles" | "added" | "size" | "brand",
+      descending: boolean,
+    ) => names(filterBatteries(packs, { sort: { by: key, descending } }));
+    expect(by("cycles", true)).toEqual([
       "6S #2",
       "4S #1",
       "6S #10",
       "Mystery pack",
       "Old 3S",
     ]);
-    expect(
-      names(filterBatteries(packs, { sort: "fewest-cycles" })).slice(0, 2),
-    ).toEqual(["Mystery pack", "6S #10"]);
-    expect(names(filterBatteries(packs, { sort: "newest" }))[0]).toBe(
+    expect(by("cycles", false).slice(0, 2)).toEqual(["Mystery pack", "6S #10"]);
+    expect(by("added", true)[0]).toBe("Mystery pack");
+    // Size is cells then capacity. A pack with no size goes last either way.
+    expect(by("size", false)).toEqual([
+      "4S #1",
+      "6S #2",
+      "6S #10",
       "Mystery pack",
-    );
+      "Old 3S",
+    ]);
+    expect(by("size", true).slice(0, 4)).toEqual([
+      "6S #2",
+      "6S #10",
+      "4S #1",
+      "Mystery pack",
+    ]);
+    expect(by("brand", false)[0]).toBe("6S #2");
   });
 
   it("filters by cells, by status and by words in any field", () => {
@@ -109,33 +123,29 @@ describe("spares", () => {
     spare("Loose bits", "part", { slot: null }),
   ];
 
-  it("sorts by kind then name by default, and groups that way", () => {
-    const sorted = filterSpares(spares);
-    expect(names(sorted)).toEqual([
+  it("sorts by kind then name by default", () => {
+    expect(names(filterSpares(spares))).toEqual([
       "Max6",
       "Stock ESC",
       "Loose bits",
       "SB-2290SG",
       "Trencher X",
-    ]);
-    expect(
-      groupSparesBySlot(sorted).map((g) => [g.slot, g.spares.length]),
-    ).toEqual([
-      ["esc", 2],
-      ["part", 1],
-      ["servo", 1],
-      ["tires", 1],
     ]);
   });
 
-  it("sorts by price with unpriced spares last", () => {
-    expect(names(filterSpares(spares, { sort: "price" }))).toEqual([
-      "Max6",
-      "SB-2290SG",
-      "Trencher X",
-      "Loose bits",
-      "Stock ESC",
-    ]);
+  it("sorts by price either way, with unpriced spares always last", () => {
+    expect(
+      names(filterSpares(spares, { sort: { by: "price", descending: true } })),
+    ).toEqual(["Max6", "SB-2290SG", "Trencher X", "Loose bits", "Stock ESC"]);
+    expect(
+      names(filterSpares(spares, { sort: { by: "price", descending: false } })),
+    ).toEqual(["Trencher X", "SB-2290SG", "Max6", "Loose bits", "Stock ESC"]);
+    // By part, as shown: brand first.
+    expect(
+      names(
+        filterSpares(spares, { sort: { by: "part", descending: false } }),
+      )[0],
+    ).toBe("Max6");
   });
 
   it("filters by kind and by words, including the rig it came off", () => {
@@ -179,7 +189,6 @@ describe("gear stats", () => {
       batteriesInUse: 2,
       batteriesRetired: 1,
       cycles: 40,
-      mostCycles: 30,
       spares: 3,
       sparesValue: 0.3,
       unpricedSpares: 1,
@@ -193,8 +202,14 @@ describe("gear stats", () => {
         : spare(`Spare ${i}`, `kind-${i % 40}`, { price: i }),
     );
     const start = performance.now();
-    filterBatteries(many, { query: "pack 4", sort: "most-cycles" });
-    filterSpares(many, { query: "spare", sort: "price" });
+    filterBatteries(many, {
+      query: "pack 4",
+      sort: { by: "cycles", descending: true },
+    });
+    filterSpares(many, {
+      query: "spare",
+      sort: { by: "price", descending: true },
+    });
     gearStats(many, "o");
     expect(performance.now() - start).toBeLessThan(250);
   });

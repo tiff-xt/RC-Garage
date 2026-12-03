@@ -3,7 +3,7 @@ import { cn } from "./cn";
 
 export type ButtonVariant =
   "primary" | "confirm" | "secondary" | "ghost" | "danger";
-export type ButtonSize = "md" | "lg";
+export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
   "inline-flex items-center justify-center gap-2 rounded-control font-semibold " +
@@ -24,8 +24,11 @@ const variants: Record<ButtonVariant, string> = {
     "border border-current bg-transparent text-danger-text hover:bg-danger-text/10",
 };
 
-// Both sizes meet the 44px minimum touch target.
+// md and lg meet the 44px touch target. sm is 32px, for rows in dense lists
+// and tables where many actions sit close together: still well over the
+// 24px minimum that WCAG 2.2 asks for.
 const sizes: Record<ButtonSize, string> = {
+  sm: "min-h-8 px-2.5 text-sm",
   md: "min-h-11 px-4 text-[0.9375rem]",
   lg: "min-h-12 px-6 text-base",
 };

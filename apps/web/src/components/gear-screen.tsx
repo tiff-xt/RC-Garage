@@ -5,85 +5,46 @@ import {
   filterBatteries,
   filterSpares,
   gearStats,
-  groupSparesBySlot,
   partLabel,
   selectVehicles,
   slotCounts,
-  type BatterySort,
-  type BatteryStatusFilter,
+  type BatterySortKey,
+  type GearStats,
   type Item,
-  type SpareSort,
+  type SortOrder,
+  type SpareSortKey,
 } from "@rc-fleets/core";
 import {
   Button,
+  ChipGroup,
   Dialog,
   DisplayHeading,
-  SelectField,
   TabPanel,
   Tabs,
-  TextField,
-  cn,
   toast,
 } from "@rc-fleets/ui";
 import { IconBattery3, IconPackage, IconPlus } from "@tabler/icons-react";
-import { useDeferredValue, useId, useMemo, useState } from "react";
+import {
+  useDeferredValue,
+  useId,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { track } from "@/lib/analytics";
 import { formatMoney } from "@/lib/money";
 import { garageService, useGarage } from "@/lib/use-garage";
-import { BatteryCard, BatteryForm } from "./batteries";
+import { BatteryForm } from "./batteries";
 import { GarageLoading } from "./garage-states";
-import { AddSpareForm, FitSpareDialog, SpareCard } from "./spares";
+import { BatteryTable, SpareTable } from "./gear-tables";
+import { AddSpareForm, FitSpareDialog } from "./spares";
 
 /** Search and filters appear once a list is long enough to need them. */
 const FILTERS_FROM = 7;
-/** Cards drawn at first, and added by each "Show more". */
-const PAGE_SIZE = 24;
-const gridClass = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
-const toolbarClass =
-  "grid grid-cols-2 items-end gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]";
+/** Rows drawn at first, and added by each "Show more". */
+const PAGE_SIZE = 50;
 
 type GearTab = "batteries" | "spares";
-
-const batteryStatusOptions = [
-  { value: "all", label: "In use and retired" },
-  { value: "active", label: "In use only" },
-  { value: "retired", label: "Retired only" },
-] as const;
-
-const batterySortOptions = [
-  { value: "name", label: "Name" },
-  { value: "most-cycles", label: "Most cycles" },
-  { value: "fewest-cycles", label: "Fewest cycles" },
-  { value: "newest", label: "Newest" },
-] as const;
-
-const spareSortOptions = [
-  { value: "kind", label: "Kind of part" },
-  { value: "name", label: "Name" },
-  { value: "price", label: "Price, highest first" },
-  { value: "newest", label: "Newest" },
-] as const;
-
-/** One headline number at the top of the page. */
-function Stat({
-  label,
-  value,
-  note,
-}: {
-  label: string;
-  value: string;
-  note?: string | undefined;
-}) {
-  return (
-    <div className="flex flex-col gap-0.5 rounded-card border border-border bg-surface px-5 py-4">
-      <dt className="text-sm text-fg-muted">{label}</dt>
-      <dd className="font-display text-4xl leading-none font-bold tracking-wide italic">
-        {value}
-      </dd>
-      {note ? <dd className="text-sm text-fg-muted">{note}</dd> : null}
-    </div>
-  );
-}
 
 /** Says how many are showing while a filter hides some, and offers a way out. */
 function FilterSummary({
@@ -103,7 +64,7 @@ function FilterSummary({
       role="status"
       className={
         filtering
-          ? "flex flex-wrap items-center gap-x-4 gap-y-2 text-fg-muted"
+          ? "flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-muted"
           : "sr-only"
       }
     >
@@ -111,11 +72,11 @@ function FilterSummary({
         <>
           <p>
             {shown === 0
-              ? `No ${noun} match these filters.`
+              ? `No ${noun} match.`
               : `Showing ${shown} of ${total} ${noun}.`}
           </p>
-          <Button variant="secondary" onClick={onClear}>
-            Clear filters
+          <Button size="sm" variant="secondary" onClick={onClear}>
+            Clear
           </Button>
         </>
       ) : null}
@@ -134,30 +95,105 @@ function ShowMore({
 }) {
   if (hidden <= 0) return null;
   return (
-    <Button variant="secondary" className="self-center" onClick={onClick}>
+    <Button
+      size="sm"
+      variant="secondary"
+      className="self-center"
+      onClick={onClick}
+    >
       Show more {noun} ({hidden} more)
     </Button>
   );
 }
 
+/** Search on the left, the add button on the right, on one line. */
+function Toolbar({
+  searchLabel,
+  placeholder,
+  query,
+  onQuery,
+  addLabel,
+  onAdd,
+  showSearch,
+}: {
+  searchLabel: string;
+  placeholder: string;
+  query: string;
+  onQuery: (query: string) => void;
+  addLabel: string;
+  onAdd: () => void;
+  showSearch: boolean;
+}) {
+  const inputId = useId();
+  return (
+    <div className="flex items-center gap-2">
+      {showSearch ? (
+        <search className="min-w-0 flex-1">
+          <label htmlFor={inputId} className="sr-only">
+            {searchLabel}
+          </label>
+          <input
+            id={inputId}
+            type="search"
+            autoComplete="off"
+            placeholder={placeholder}
+            value={query}
+            onChange={(event) => {
+              onQuery(event.target.value);
+            }}
+            className="min-h-8 w-full rounded-control border border-border-strong bg-surface px-3 text-sm text-fg placeholder:text-fg-muted"
+          />
+        </search>
+      ) : null}
+      <Button size="sm" className="shrink-0" onClick={onAdd}>
+        <IconPlus aria-hidden className="size-4" />
+        {addLabel}
+      </Button>
+    </div>
+  );
+}
+
+function EmptyTab({
+  children,
+  addLabel,
+  onAdd,
+}: {
+  children: ReactNode;
+  addLabel: string;
+  onAdd: () => void;
+}) {
+  return (
+    <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-border-strong p-6">
+      <p className="max-w-prose text-fg-muted">{children}</p>
+      <Button onClick={onAdd}>
+        <IconPlus aria-hidden className="size-5" />
+        {addLabel}
+      </Button>
+    </div>
+  );
+}
+
 function BatteriesTab({
   batteries,
-  mostCycles,
+  stats,
   onAdd,
   onEdit,
 }: {
   batteries: Item[];
-  mostCycles: number;
+  stats: GearStats;
   onAdd: () => void;
   onEdit: (battery: Item) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [cells, setCells] = useState("all");
-  const [status, setStatus] = useState<BatteryStatusFilter>("all");
-  const [sort, setSort] = useState<BatterySort>("name");
+  // "all", "retired", or a cell count such as "6".
+  const [group, setGroup] = useState("all");
+  const [order, setOrder] = useState<SortOrder<BatterySortKey>>({
+    by: "name",
+    descending: false,
+  });
   const [shown, setShown] = useState(PAGE_SIZE);
   // Typing stays instant with a long list: the box updates at once and the
-  // cards catch up a moment later if the browser is busy.
+  // rows catch up a moment later if the browser is busy.
   const deferredQuery = useDeferredValue(query);
 
   const sizes = useMemo(() => cellCounts(batteries), [batteries]);
@@ -165,130 +201,90 @@ function BatteriesTab({
     () =>
       filterBatteries(batteries, {
         query: deferredQuery,
-        cells: cells === "all" ? "all" : Number(cells),
-        status,
-        sort,
+        cells: group === "all" || group === "retired" ? "all" : Number(group),
+        status: group === "retired" ? "retired" : "all",
+        sort: order,
       }),
-    [batteries, deferredQuery, cells, status, sort],
+    [batteries, deferredQuery, group, order],
   );
-  const reset = () => {
-    setShown(PAGE_SIZE);
-  };
 
   if (batteries.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-4 rounded-card border border-dashed border-border-strong p-8">
-        <p className="max-w-prose text-fg-muted">
-          No batteries yet. Add your packs to keep count of their cycles. When
-          you log a run you can tick the packs you used, and each one gains a
-          cycle.
-        </p>
-        <Button onClick={onAdd}>
-          <IconPlus aria-hidden className="size-5" />
-          Add a battery
-        </Button>
-      </div>
+      <EmptyTab addLabel="Add a battery" onAdd={onAdd}>
+        No batteries yet. Add your packs to keep count of their cycles. When you
+        log a run you can tick the packs you used, and each one gains a cycle.
+      </EmptyTab>
     );
   }
 
+  const showFilters = batteries.length >= FILTERS_FROM;
   return (
-    <div className="flex flex-col gap-5">
-      {batteries.length >= FILTERS_FROM ? (
-        <search
-          className={cn(
-            toolbarClass,
-            "lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]",
-          )}
-        >
-          <TextField
-            label="Search batteries"
-            type="search"
-            name="q"
-            autoComplete="off"
-            placeholder="Name, brand, size or notes"
-            className="col-span-2 lg:col-span-1"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              reset();
-            }}
-          />
-          <SelectField
-            label="Cells"
-            name="cells"
-            value={cells}
-            onChange={(event) => {
-              setCells(event.target.value);
-              reset();
-              track("Gear Filtered", { tab: "batteries", by: "cells" });
-            }}
-            options={[
-              { value: "all", label: "All sizes" },
-              ...sizes.map((size) => ({
-                value: String(size.cells),
-                label: `${size.cells}S (${size.count})`,
-              })),
-            ]}
-          />
-          <SelectField
-            label="Show"
-            name="status"
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value as BatteryStatusFilter);
-              reset();
-              track("Gear Filtered", { tab: "batteries", by: "status" });
-            }}
-            options={batteryStatusOptions}
-          />
-          <SelectField
-            label="Sort by"
-            name="sort"
-            className="col-span-2 lg:col-span-1"
-            value={sort}
-            onChange={(event) => {
-              setSort(event.target.value as BatterySort);
-              reset();
-              track("Gear Filtered", { tab: "batteries", by: "sort" });
-            }}
-            options={batterySortOptions}
-          />
-          <Button className="col-span-2 lg:col-span-1" onClick={onAdd}>
-            <IconPlus aria-hidden className="size-5" />
-            Add a battery
-          </Button>
-        </search>
-      ) : (
-        <Button className="self-start" onClick={onAdd}>
-          <IconPlus aria-hidden className="size-5" />
-          Add a battery
-        </Button>
-      )}
-
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-fg-muted">
+        {stats.batteriesInUse} in use
+        {stats.batteriesRetired > 0
+          ? `, ${stats.batteriesRetired} retired`
+          : ""}
+        {`, ${stats.cycles.toLocaleString("en-US")} cycles between them`}
+      </p>
+      <Toolbar
+        searchLabel="Search batteries"
+        placeholder="Search name, brand, size or notes"
+        query={query}
+        onQuery={(next) => {
+          setQuery(next);
+          setShown(PAGE_SIZE);
+        }}
+        addLabel="Add a battery"
+        onAdd={onAdd}
+        showSearch={showFilters}
+      />
+      {showFilters ? (
+        <ChipGroup
+          label="Filter batteries"
+          value={group}
+          onChange={(next) => {
+            setGroup(next);
+            setShown(PAGE_SIZE);
+            track("Gear Filtered", { tab: "batteries", by: "group" });
+          }}
+          options={[
+            { value: "all", label: "All", count: batteries.length },
+            ...sizes.map((size) => ({
+              value: String(size.cells),
+              label: `${size.cells}S`,
+              count: size.count,
+            })),
+            ...(stats.batteriesRetired > 0
+              ? [
+                  {
+                    value: "retired",
+                    label: "Retired",
+                    count: stats.batteriesRetired,
+                  },
+                ]
+              : []),
+          ]}
+        />
+      ) : null}
       <FilterSummary
         shown={visible.length}
         total={batteries.length}
         noun="batteries"
         onClear={() => {
           setQuery("");
-          setCells("all");
-          setStatus("all");
-          reset();
+          setGroup("all");
+          setShown(PAGE_SIZE);
         }}
       />
-
-      <ul className={gridClass}>
-        {visible.slice(0, shown).map((battery) => (
-          <BatteryCard
-            key={battery.id}
-            battery={battery}
-            mostCycles={mostCycles}
-            onEdit={() => {
-              onEdit(battery);
-            }}
-          />
-        ))}
-      </ul>
+      {visible.length > 0 ? (
+        <BatteryTable
+          batteries={visible.slice(0, shown)}
+          order={order}
+          onSort={setOrder}
+          onEdit={onEdit}
+        />
+      ) : null}
       <ShowMore
         hidden={visible.length - shown}
         noun="batteries"
@@ -302,125 +298,85 @@ function BatteriesTab({
 
 function SparesTab({
   spares,
+  stats,
   onAdd,
   onFit,
   onDelete,
 }: {
   spares: Item[];
+  stats: GearStats;
   onAdd: () => void;
   onFit: (spare: Item) => void;
   onDelete: (spare: Item) => void;
 }) {
   const [query, setQuery] = useState("");
   const [slot, setSlot] = useState("all");
-  const [sort, setSort] = useState<SpareSort>("kind");
+  const [order, setOrder] = useState<SortOrder<SpareSortKey>>({
+    by: "kind",
+    descending: false,
+  });
   const [shown, setShown] = useState(PAGE_SIZE);
   const deferredQuery = useDeferredValue(query);
 
   const kinds = useMemo(() => slotCounts(spares), [spares]);
   const visible = useMemo(
-    () => filterSpares(spares, { query: deferredQuery, slot, sort }),
-    [spares, deferredQuery, slot, sort],
+    () => filterSpares(spares, { query: deferredQuery, slot, sort: order }),
+    [spares, deferredQuery, slot, order],
   );
-  const drawn = visible.slice(0, shown);
-  // Sorted by kind, the list reads best under a heading per kind.
-  const groups = useMemo(
-    () => (sort === "kind" ? groupSparesBySlot(drawn) : null),
-    // `drawn` is a fresh array each time; its inputs say when it changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sort, visible, shown],
-  );
-  const reset = () => {
-    setShown(PAGE_SIZE);
-  };
 
   if (spares.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-4 rounded-card border border-dashed border-border-strong p-8">
-        <p className="max-w-prose text-fg-muted">
-          The parts bin is empty. When you take a part off a rig, choose to keep
-          it and it lands here, ready to fit to another rig with its story
-          intact. You can also add spares you bought ahead.
-        </p>
-        <Button onClick={onAdd}>
-          <IconPlus aria-hidden className="size-5" />
-          Add a spare
-        </Button>
-      </div>
+      <EmptyTab addLabel="Add a spare" onAdd={onAdd}>
+        The parts bin is empty. When you take a part off a rig, choose to keep
+        it and it lands here, ready to fit to another rig with its story intact.
+        You can also add spares you bought ahead.
+      </EmptyTab>
     );
   }
 
-  const card = (spare: Item) => (
-    <SpareCard
-      key={spare.id}
-      spare={spare}
-      heading={groups ? "h4" : "h3"}
-      onFit={() => {
-        onFit(spare);
-      }}
-      onDelete={() => {
-        onDelete(spare);
-      }}
-    />
-  );
-
+  const showFilters = spares.length >= FILTERS_FROM;
   return (
-    <div className="flex flex-col gap-5">
-      {spares.length >= FILTERS_FROM ? (
-        <search className={toolbarClass}>
-          <TextField
-            label="Search spares"
-            type="search"
-            name="q"
-            autoComplete="off"
-            placeholder="Name, brand, kind or the rig it came off"
-            className="col-span-2 lg:col-span-1"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              reset();
-            }}
-          />
-          <SelectField
-            label="Kind of part"
-            name="slot"
-            value={slot}
-            onChange={(event) => {
-              setSlot(event.target.value);
-              reset();
-              track("Gear Filtered", { tab: "spares", by: "kind" });
-            }}
-            options={[
-              { value: "all", label: "All kinds" },
-              ...kinds.map((kind) => ({
-                value: kind.slot,
-                label: `${kind.slot} (${kind.count})`,
-              })),
-            ]}
-          />
-          <SelectField
-            label="Sort by"
-            name="sort"
-            value={sort}
-            onChange={(event) => {
-              setSort(event.target.value as SpareSort);
-              reset();
-              track("Gear Filtered", { tab: "spares", by: "sort" });
-            }}
-            options={spareSortOptions}
-          />
-          <Button className="col-span-2 lg:col-span-1" onClick={onAdd}>
-            <IconPlus aria-hidden className="size-5" />
-            Add a spare
-          </Button>
-        </search>
-      ) : (
-        <Button className="self-start" onClick={onAdd}>
-          <IconPlus aria-hidden className="size-5" />
-          Add a spare
-        </Button>
-      )}
-
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-fg-muted">
+        {stats.spares === 1 ? "1 spare" : `${stats.spares} spares`}
+        {stats.sparesValue > 0
+          ? `, ${formatMoney(stats.sparesValue)} in priced parts`
+          : ""}
+        {stats.unpricedSpares > 0
+          ? `, ${stats.unpricedSpares} with no price`
+          : ""}
+      </p>
+      <Toolbar
+        searchLabel="Search spares"
+        placeholder="Search name, brand, kind or rig"
+        query={query}
+        onQuery={(next) => {
+          setQuery(next);
+          setShown(PAGE_SIZE);
+        }}
+        addLabel="Add a spare"
+        onAdd={onAdd}
+        showSearch={showFilters}
+      />
+      {showFilters ? (
+        <ChipGroup
+          label="Filter spares by kind"
+          value={slot}
+          onChange={(next) => {
+            setSlot(next);
+            setShown(PAGE_SIZE);
+            track("Gear Filtered", { tab: "spares", by: "kind" });
+          }}
+          options={[
+            { value: "all", label: "All", count: spares.length },
+            ...kinds.map((kind) => ({
+              value: kind.slot,
+              label: kind.slot,
+              count: kind.count,
+            })),
+          ]}
+        />
+      ) : null}
       <FilterSummary
         shown={visible.length}
         total={spares.length}
@@ -428,29 +384,18 @@ function SparesTab({
         onClear={() => {
           setQuery("");
           setSlot("all");
-          reset();
+          setShown(PAGE_SIZE);
         }}
       />
-
-      {groups ? (
-        groups.map((group) => (
-          <section
-            key={group.slot}
-            aria-label={`${group.slot} spares`}
-            className="flex flex-col gap-3"
-          >
-            <h3 className="flex items-baseline gap-2 text-sm font-semibold tracking-wider text-fg-muted uppercase">
-              {group.slot}
-              <span className="font-normal tracking-normal normal-case">
-                {group.spares.length}
-              </span>
-            </h3>
-            <ul className={gridClass}>{group.spares.map(card)}</ul>
-          </section>
-        ))
-      ) : (
-        <ul className={gridClass}>{drawn.map(card)}</ul>
-      )}
+      {visible.length > 0 ? (
+        <SpareTable
+          spares={visible.slice(0, shown)}
+          order={order}
+          onSort={setOrder}
+          onFit={onFit}
+          onDelete={onDelete}
+        />
+      ) : null}
       <ShowMore
         hidden={visible.length - shown}
         noun="spares"
@@ -514,45 +459,14 @@ export function GearScreen() {
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <DisplayHeading>Gear</DisplayHeading>
-        <p className="max-w-prose text-fg-muted">
-          What you own that does not belong to one rig: battery packs, and parts
-          waiting for a home.
-        </p>
-      </div>
-
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat
-          label="Batteries in use"
-          value={String(stats.batteriesInUse)}
-          note={
-            stats.batteriesRetired > 0
-              ? `${stats.batteriesRetired} retired`
-              : undefined
-          }
-        />
-        <Stat label="Cycles on them" value={String(stats.cycles)} />
-        <Stat label="Spare parts" value={String(stats.spares)} />
-        <Stat
-          label="Spares worth"
-          value={formatMoney(stats.sparesValue)}
-          note={
-            stats.unpricedSpares > 0
-              ? `${stats.unpricedSpares} with no price`
-              : undefined
-          }
-        />
-      </dl>
-
-      <div className="flex flex-col gap-6">
         <Tabs
           label="Kinds of gear"
           baseId={baseId}
           active={tab}
           onChange={setTab}
-          className="self-start"
           tabs={[
             {
               id: "batteries",
@@ -580,11 +494,14 @@ export function GearScreen() {
             },
           ]}
         />
+      </div>
+
+      <div>
         <TabPanel baseId={baseId} id="batteries" active={tab === "batteries"}>
           <h2 className="sr-only">Batteries</h2>
           <BatteriesTab
             batteries={batteries}
-            mostCycles={stats.mostCycles}
+            stats={stats}
             onAdd={() => {
               setBattery("new");
             }}
@@ -595,6 +512,7 @@ export function GearScreen() {
           <h2 className="sr-only">Parts bin</h2>
           <SparesTab
             spares={spares}
+            stats={stats}
             onAdd={() => {
               setAdding(true);
             }}
