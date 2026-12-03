@@ -30,7 +30,11 @@ import {
   type ChatMessage,
   type ChatThread,
 } from "@/lib/chat";
-import { describeProposal, type ChatProposal } from "@/lib/chat-types";
+import {
+  savesItself,
+  describeProposal,
+  type ChatProposal,
+} from "@/lib/chat-types";
 import { aiProviders } from "@/lib/ai-providers";
 import { track } from "@/lib/analytics";
 import { formatDate } from "@/lib/dates";
@@ -53,10 +57,14 @@ export interface ChatPanelProps {
 type View = { kind: "list" } | { kind: "thread"; threadId: string | null };
 
 /** Writes one confirmed proposal to the garage, marked as coming from chat. */
+/** Takes a saved change back. Null when the change cannot be undone. */
+type Undo = (() => Promise<void>) | null;
+
+/** Saves one proposed change, and says how to undo it if that is possible. */
 async function applyProposal(
   proposal: ChatProposal,
   ownerId: string,
-): Promise<void> {
+): Promise<Undo> {
   const service = garageService();
   switch (proposal.kind) {
     case "add_rig": {
@@ -81,7 +89,7 @@ async function applyProposal(
           source: "chat",
         });
       }
-      return;
+      return () => service.deleteVehicle(rig.id);
     }
     case "install_part":
       await service.installPart({
@@ -94,7 +102,7 @@ async function applyProposal(
         ...(proposal.note ? { note: proposal.note } : {}),
         source: "chat",
       });
-      return;
+      return null;
     case "remove_part":
       await service.removePart({
         vehicleId: proposal.vehicleId,
@@ -102,66 +110,93 @@ async function applyProposal(
         keep: proposal.keep ?? false,
         source: "chat",
       });
-      return;
-    case "log_entry":
-      await service.addNote({
+      return null;
+    case "log_entry": {
+      const entry = await service.addNote({
         vehicleId: proposal.vehicleId,
         summary: proposal.summary,
         ...(proposal.detail ? { detail: proposal.detail } : {}),
         type: proposal.entryKind,
         source: "chat",
       });
-      return;
-    case "log_run":
-      await service.logRun({
+      return () => service.deleteEntry(entry.id);
+    }
+    case "log_run": {
+      const run = await service.logRun({
         vehicleId: proposal.vehicleId,
         packs: proposal.packs,
         batteryIds: proposal.batteries?.map((battery) => battery.id) ?? [],
         ...(proposal.note ? { note: proposal.note } : {}),
         source: "chat",
       });
-      return;
-    case "add_todo":
-      await service.addTodo({
+      // Deleting the entry would not take back battery cycles.
+      return proposal.batteries?.length
+        ? null
+        : () => service.deleteEntry(run.id);
+    }
+    case "add_todo": {
+      const todo = await service.addTodo({
         vehicleId: proposal.vehicleId,
         text: proposal.text,
       });
-      return;
-    case "add_reminder":
-      await service.addReminder({
+      return () =>
+        service.deleteTodo({ vehicleId: proposal.vehicleId, todoId: todo.id });
+    }
+    case "add_reminder": {
+      const reminder = await service.addReminder({
         vehicleId: proposal.vehicleId,
         title: proposal.title,
         ...(proposal.everyRuns ? { everyRuns: proposal.everyRuns } : {}),
         ...(proposal.everyDays ? { everyDays: proposal.everyDays } : {}),
       });
-      return;
+      return () =>
+        service.deleteReminder({
+          vehicleId: proposal.vehicleId,
+          reminderId: reminder.id,
+        });
+    }
     case "complete_reminder":
       await service.completeReminder({
         vehicleId: proposal.vehicleId,
         reminderId: proposal.reminderId,
       });
-      return;
+      return null;
     case "fit_spare":
       await service.fitSpare({
         itemId: proposal.itemId,
         vehicleId: proposal.vehicleId,
         source: "chat",
       });
+      return null;
   }
 }
+
+/*
+ * How to take back changes saved without asking, by the reply they came
+ * from. Held outside the panel so closing and reopening the chat keeps the
+ * Undo. It lasts for this visit: after a reload, changes are removed by hand.
+ */
+const undoSteps = new Map<string, (() => Promise<void>)[]>();
 
 interface ProposalCardProps {
   message: ChatMessage;
   /** Who new rigs are added for. */
   ownerId: string;
   onSettled: () => void;
+  /** Present while a change saved in this visit can still be taken back. */
+  onUndo?: (() => Promise<void>) | undefined;
 }
 
 /**
  * The assistant never changes the garage itself. It prepares a change, and
  * this card is where the person saves or drops it.
  */
-function ProposalCard({ message, ownerId, onSettled }: ProposalCardProps) {
+function ProposalCard({
+  message,
+  ownerId,
+  onSettled,
+  onUndo,
+}: ProposalCardProps) {
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -175,7 +210,7 @@ function ProposalCard({ message, ownerId, onSettled }: ProposalCardProps) {
         saved += 1;
       }
       await setProposalStatus(message.id, "confirmed");
-      track("Chat Change Saved", { changes: saved });
+      track("Chat Change Saved", { changes: saved, auto: false });
       onSettled();
     } catch {
       if (saved > 0) {
@@ -266,8 +301,28 @@ function ProposalCard({ message, ownerId, onSettled }: ProposalCardProps) {
               {savedLabel}
             </>
           ) : (
-            "Dismissed, nothing was saved"
+            "Nothing was saved"
           )}
+          {message.proposalStatus === "confirmed" && onUndo ? (
+            <Button
+              variant="ghost"
+              className="ml-auto text-fg"
+              disabled={working}
+              onClick={() => {
+                setWorking(true);
+                setProblem(null);
+                void onUndo()
+                  .catch(() => {
+                    setProblem("This could not be undone. Remove it by hand.");
+                  })
+                  .finally(() => {
+                    setWorking(false);
+                  });
+              }}
+            >
+              Undo
+            </Button>
+          ) : null}
         </p>
       )}
       <p role="status" className={problem ? "text-danger-text" : "sr-only"}>
@@ -298,6 +353,9 @@ export function ChatPanel({
   const [threads, setThreads] = useState<ChatThread[] | null>(null);
   const [view, setView] = useState<View>({ kind: "thread", threadId: null });
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [undoable, setUndoable] = useState<ReadonlySet<string>>(
+    () => new Set(undoSteps.keys()),
+  );
   const [draft, setDraft] = useState("");
   // A message typed before opening shows at once, while the panel loads.
   const [sending, setSending] = useState<string | null>(initialMessage ?? null);
@@ -319,55 +377,57 @@ export function ChatPanel({
     (garage?.data.vehicles ?? []).map((vehicle) => [vehicle.id, vehicle.name]),
   );
 
-  async function showThread(threadId: string) {
+  async function showThread(threadId: string): Promise<ChatMessage[]> {
     openThread.current = threadId;
     try {
       const loaded = await listMessages(threadId);
       if (openThread.current === threadId) setMessages(loaded);
+      return loaded;
     } catch {
       if (openThread.current === threadId) {
         setProblem("This chat could not be loaded. Try again.");
       }
+      return [];
     }
   }
 
-  // Sends the message the panel was opened with, into the conversation the
-  // first load settled on. Says whether there was one to send.
-  const sendFirst = useEffectEvent((threadId: string | null): boolean => {
-    if (!initialMessage) return false;
-    void handleSend(initialMessage, threadId);
-    return true;
-  });
+  /**
+   * Saves a reply's changes without asking, when every one of them can be
+   * undone. Only ever called for the reply that has just arrived, so opening
+   * an old conversation never saves anything by itself.
+   */
+  async function saveAtOnce(reply: ChatMessage, threadId: string) {
+    if (!garage) return;
+    const taken: Undo[] = [];
+    try {
+      for (const proposal of reply.proposals) {
+        taken.push(await applyProposal(proposal, garage.ownerId));
+      }
+    } catch {
+      // Nothing saved: leave the card asking, so it can be tried by hand.
+      if (taken.length === 0) return;
+      setProblem("Only part of that could be saved. Check the garage.");
+    }
+    await setProposalStatus(reply.id, "confirmed").catch(() => undefined);
+    track("Chat Change Saved", { changes: taken.length, auto: true });
+    undoSteps.set(
+      reply.id,
+      taken.filter((undo) => undo !== null),
+    );
+    setUndoable(new Set(undoSteps.keys()));
+    await showThread(threadId);
+  }
 
-  // First load: carry on the latest conversation about this rig, or show
-  // the list on the Chat page. With no earlier chats, start a new one.
-  useEffect(() => {
-    let cancelled = false;
-    listThreads(vehicleId)
-      .then((loaded) => {
-        if (cancelled) return;
-        setThreads(loaded);
-        const latest = loaded[0];
-        if (latest && vehicleId) {
-          setView({ kind: "thread", threadId: latest.id });
-          void showThread(latest.id).then(() => {
-            if (!cancelled) sendFirst(latest.id);
-          });
-        } else if (!sendFirst(null) && latest) {
-          // Nothing to send and earlier chats exist: show the list.
-          setView({ kind: "list" });
-        }
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setThreads([]);
-        setSending(null);
-        setProblem("Your chats could not be loaded. Try again.");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [vehicleId]);
+  async function handleUndo(messageId: string, threadId: string) {
+    const steps = undoSteps.get(messageId) ?? [];
+    // Newest first, so a rig's own entries go before anything they rest on.
+    for (const undo of [...steps].reverse()) await undo();
+    undoSteps.delete(messageId);
+    setUndoable(new Set(undoSteps.keys()));
+    await setProposalStatus(messageId, "dismissed");
+    track("Chat Change Undone");
+    await showThread(threadId);
+  }
 
   // Keep the newest message in view.
   useEffect(() => {
@@ -443,10 +503,57 @@ export function ChatPanel({
     });
     setRemaining(result.remainingToday);
     setView({ kind: "thread", threadId: result.threadId });
-    await showThread(result.threadId);
+    const loaded = await showThread(result.threadId);
+    const reply = loaded.at(-1);
+    if (
+      reply?.role === "assistant" &&
+      reply.proposalStatus === "pending" &&
+      reply.proposals.length > 0 &&
+      reply.proposals.every(savesItself)
+    ) {
+      await saveAtOnce(reply, result.threadId);
+    }
     setSending(null);
     refreshThreads();
   }
+
+  // Sends the message the panel was opened with, into the conversation the
+  // first load settled on. Says whether there was one to send.
+  const sendFirst = useEffectEvent((threadId: string | null): boolean => {
+    if (!initialMessage) return false;
+    void handleSend(initialMessage, threadId);
+    return true;
+  });
+
+  // First load: carry on the latest conversation about this rig, or show
+  // the list on the Chat page. With no earlier chats, start a new one.
+  useEffect(() => {
+    let cancelled = false;
+    listThreads(vehicleId)
+      .then((loaded) => {
+        if (cancelled) return;
+        setThreads(loaded);
+        const latest = loaded[0];
+        if (latest && vehicleId) {
+          setView({ kind: "thread", threadId: latest.id });
+          void showThread(latest.id).then(() => {
+            if (!cancelled) sendFirst(latest.id);
+          });
+        } else if (!sendFirst(null) && latest) {
+          // Nothing to send and earlier chats exist: show the list.
+          setView({ kind: "list" });
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setThreads([]);
+        setSending(null);
+        setProblem("Your chats could not be loaded. Try again.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [vehicleId]);
 
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -651,6 +758,11 @@ export function ChatPanel({
               <ProposalCard
                 message={message}
                 ownerId={garage?.ownerId ?? ""}
+                onUndo={
+                  view.threadId && undoable.has(message.id)
+                    ? () => handleUndo(message.id, view.threadId ?? "")
+                    : undefined
+                }
                 onSettled={() => {
                   if (view.threadId) void showThread(view.threadId);
                 }}

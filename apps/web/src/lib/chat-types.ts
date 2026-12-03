@@ -136,6 +136,33 @@ export type ChatResponse =
     }
   | { ok: false; error: ChatErrorCode; limit?: number };
 
+/**
+ * Whether the app saves a proposed change straight away, with an undo, in
+ * place of asking first. True only for changes that can be cleanly taken
+ * back: a new rig, a to-do, a reminder, a note or maintenance entry, and a
+ * run that names no batteries.
+ *
+ * Fitting or removing a part writes history that cannot be deleted, marking
+ * a reminder done restarts its count, and a run with batteries adds to
+ * their cycles. Those still wait for a tap.
+ */
+export function savesItself(proposal: ChatProposal): boolean {
+  switch (proposal.kind) {
+    case "add_rig":
+    case "add_todo":
+    case "add_reminder":
+    case "log_entry":
+      return true;
+    case "log_run":
+      return (proposal.batteries?.length ?? 0) === 0;
+    case "install_part":
+    case "remove_part":
+    case "complete_reminder":
+    case "fit_spare":
+      return false;
+  }
+}
+
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
 

@@ -59,7 +59,8 @@ export interface AnalyticsEvents {
   "Chat Demo Used": { step: string };
   "Chat Message Sent": { from: "rig" | "chat page"; ownKey: boolean };
   "Chat Limit Reached": { limit: "daily" | "shared quota" };
-  "Chat Change Saved": { changes: number };
+  "Chat Change Saved": { changes: number; auto: boolean };
+  "Chat Change Undone": Record<string, never>;
   "Chat Change Dismissed": Record<string, never>;
   "Own AI Key Saved": { provider: string };
   "Own AI Key Removed": Record<string, never>;
