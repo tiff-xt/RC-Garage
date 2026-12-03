@@ -114,7 +114,7 @@ export function AppSidebar() {
       <div
         className={cn(
           "flex items-center pb-3",
-          rail ? "flex-col gap-2" : "justify-between gap-1 pl-1.5",
+          rail ? "justify-center" : "gap-2 pl-1.5",
         )}
       >
         <Link
@@ -128,22 +128,9 @@ export function AppSidebar() {
             <Logo name={brand.name} className="whitespace-nowrap" />
           )}
         </Link>
-        <button
-          type="button"
-          aria-expanded={!rail}
-          aria-label={rail ? "Expand the sidebar" : "Collapse the sidebar"}
-          title={rail ? "Expand the sidebar" : "Collapse the sidebar"}
-          className="flex size-9 shrink-0 items-center justify-center rounded-control text-fg-muted transition-colors hover:bg-surface-raised hover:text-fg"
-          onClick={() => {
-            setSidebarCollapsed(!rail);
-          }}
-        >
-          {rail ? (
-            <IconLayoutSidebarLeftExpand aria-hidden className="size-5" />
-          ) : (
-            <IconLayoutSidebarLeftCollapse aria-hidden className="size-5" />
-          )}
-        </button>
+        {brand.stage === "beta" && !rail ? (
+          <Badge tone="info">Beta</Badge>
+        ) : null}
       </div>
 
       <nav aria-label="Main">
@@ -181,6 +168,32 @@ export function AppSidebar() {
             this device only.
           </li>
         ) : null}
+        <li>
+          <button
+            type="button"
+            aria-expanded={!rail}
+            title={rail ? "Expand the sidebar" : undefined}
+            className={item}
+            onClick={() => {
+              setSidebarCollapsed(!rail);
+            }}
+          >
+            {rail ? (
+              <IconLayoutSidebarLeftExpand
+                aria-hidden
+                className="size-5 shrink-0"
+              />
+            ) : (
+              <IconLayoutSidebarLeftCollapse
+                aria-hidden
+                className="size-5 shrink-0"
+              />
+            )}
+            <span className={label}>
+              {rail ? "Expand the sidebar" : "Collapse the sidebar"}
+            </span>
+          </button>
+        </li>
         <li>
           <button
             type="button"
@@ -282,6 +295,16 @@ export function AppSidebar() {
             </li>
           </>
         ) : null}
+        {rail ? null : (
+          <li className="flex gap-3 px-2.5 pt-2 text-xs text-fg-muted">
+            <Link href="/privacy" className="hover:text-fg hover:underline">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-fg hover:underline">
+              Terms
+            </Link>
+          </li>
+        )}
       </ul>
     </aside>
   );

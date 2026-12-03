@@ -212,6 +212,15 @@ export function SettingsScreen() {
         </Button>
       </Card>
 
+      <p className="flex gap-4 text-sm text-fg-muted">
+        <Link href="/privacy" className="underline underline-offset-2">
+          Privacy
+        </Link>
+        <Link href="/terms" className="underline underline-offset-2">
+          Terms
+        </Link>
+      </p>
+
       <Dialog
         open={confirmingClear}
         onClose={() => {

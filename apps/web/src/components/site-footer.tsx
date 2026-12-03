@@ -1,5 +1,9 @@
+"use client";
+
 import { brand } from "@rc-fleets/core";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { isAppRoute } from "@/lib/nav";
 
 const links = [
   { href: "/garage", label: "Garage" },
@@ -12,7 +16,15 @@ const links = [
   { href: "/terms", label: "Terms" },
 ];
 
+/**
+ * The footer of the marketing, legal and account pages. The working screens
+ * leave it out: their navigation already reaches every section, the chat
+ * dock sits where it would be, and the legal links are in the sidebar, the
+ * More menu and Settings instead.
+ */
 export function SiteFooter() {
+  const pathname = usePathname();
+  if (isAppRoute(pathname)) return null;
   return (
     <footer className="mt-auto border-t border-border">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-6 sm:px-6">
