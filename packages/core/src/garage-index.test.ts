@@ -47,6 +47,7 @@ function entry(id: string, vehicleId: string, day: number): VehicleEvent {
 }
 
 const data: GarageData = {
+  items: [],
   vehicles: [
     rig("Zephyr", { type: "plane" }),
     rig("Old Basher", { type: "truck", soldOn: "2026-01-20" }),
@@ -152,7 +153,12 @@ describe("garage rows", () => {
   });
 
   it("stays quick with a very large garage", () => {
-    const many: GarageData = { vehicles: [], components: [], events: [] };
+    const many: GarageData = {
+      vehicles: [],
+      components: [],
+      events: [],
+      items: [],
+    };
     for (let i = 0; i < 2000; i += 1) {
       const id = `rig-${String(i)}`;
       many.vehicles.push(rig(id, { name: `Rig ${String(i)}`, make: "Arrma" }));

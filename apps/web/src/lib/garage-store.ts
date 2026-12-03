@@ -228,6 +228,9 @@ class AccountGarageStore extends BaseStore implements GarageStore {
       await deletePhotoFilesForVehicle(vehicle.id);
       await this.plainService.deleteVehicle(vehicle.id);
     }
+    for (const item of this.snapshot?.data.items ?? []) {
+      await this.plainService.deleteItem(item.id);
+    }
     await this.reload();
   }
 }

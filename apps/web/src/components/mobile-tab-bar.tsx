@@ -20,7 +20,7 @@ export function MobileTabBar() {
         aria-label="Main"
         className="glass fixed inset-x-0 bottom-0 z-40 border-t border-border pb-[env(safe-area-inset-bottom)]"
       >
-        <ul className="mx-auto grid max-w-md grid-cols-3">
+        <ul className="mx-auto grid max-w-md grid-cols-4">
           {primaryNav.map((item) => {
             const current = isCurrent(pathname, item.href);
             return (

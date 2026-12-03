@@ -24,6 +24,7 @@ import {
 } from "@/lib/forms";
 import { garageService } from "@/lib/use-garage";
 import { FormStatus } from "./form-status";
+import { KeepReplacedCheckbox } from "./keep-checkbox";
 
 const dateError = "Enter a valid date.";
 
@@ -129,6 +130,7 @@ export function InstallPartForm({
         name: textValue(formData, "name"),
         brand: textValue(formData, "brand"),
         price: priceValue(formData, "price"),
+        keepReplaced: formData.get("keepReplaced") === "on",
         ...(note ? { note } : {}),
         occurredAt,
       });
@@ -193,6 +195,7 @@ export function InstallPartForm({
         defaultValue={todayInputValue()}
         error={errors.occurredAt}
       />
+      <KeepReplacedCheckbox name="keepReplaced" />
       <div className="flex flex-col items-start gap-3">
         <Button type="submit" variant="confirm">
           Log install

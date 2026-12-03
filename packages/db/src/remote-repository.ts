@@ -1,17 +1,20 @@
 import {
   componentSchema,
+  itemSchema,
   vehicleEventSchema,
   vehicleSchema,
   type Component,
   type GarageData,
   type GarageRepository,
+  type Item,
   type Vehicle,
   type VehicleEvent,
 } from "@rc-fleets/core";
 import { z } from "zod";
 
 /** Tables the garage repository reads. */
-export type GarageTable = "vehicles" | "components" | "vehicle_events";
+export type GarageTable =
+  "vehicles" | "components" | "vehicle_events" | "inventory_items";
 
 /** One change in a batch sent to the `apply_garage_ops` database function. */
 export interface GarageOp {
@@ -24,7 +27,10 @@ export interface GarageOp {
     | "remove_component"
     | "insert_event"
     | "update_event"
-    | "delete_event";
+    | "delete_event"
+    | "insert_item"
+    | "update_item"
+    | "delete_item";
   data: Record<string, unknown>;
 }
 
@@ -163,7 +169,64 @@ const eventRow = z
     }),
   );
 
+const itemRow = z
+  .object({
+    id: z.string(),
+    owner_id: z.string(),
+    kind: z.string(),
+    name: z.string(),
+    brand: z.string().nullable(),
+    price: money,
+    notes: z.string().nullable(),
+    slot: z.string().nullable(),
+    origin: z.string().nullable(),
+    cells: z.number().nullable(),
+    capacity_mah: z.number().nullable(),
+    cycles: z.number(),
+    retired_on: day,
+    created_at: timestamp,
+    updated_at: timestamp,
+  })
+  .transform((row) =>
+    itemSchema.parse({
+      id: row.id,
+      ownerId: row.owner_id,
+      kind: row.kind,
+      name: row.name,
+      brand: row.brand,
+      price: row.price,
+      notes: row.notes,
+      slot: row.slot,
+      origin: row.origin,
+      cells: row.cells,
+      capacityMah: row.capacity_mah,
+      cycles: row.cycles,
+      retiredOn: row.retired_on,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }),
+  );
+
+/** The columns of an item that a save sends, apart from its id and owner. */
+function itemColumns(item: Item): Record<string, unknown> {
+  return {
+    kind: item.kind,
+    name: item.name,
+    brand: item.brand,
+    price: item.price,
+    notes: item.notes,
+    slot: item.slot,
+    origin: item.origin,
+    cells: item.cells,
+    capacity_mah: item.capacityMah,
+    cycles: item.cycles,
+    retired_on: item.retiredOn,
+    updated_at: item.updatedAt,
+  };
+}
+
 const vehicleRows = z.array(vehicleRow);
+const itemRows = z.array(itemRow);
 const componentRows = z.array(componentRow);
 const eventRows = z.array(eventRow);
 
@@ -182,17 +245,21 @@ export class RemoteGarageRepository implements GarageRepository {
     private readonly pending: GarageOp[] | null = null,
   ) {}
 
-  /** Everything the caller is allowed to see, in three queries. */
+  /** Everything the caller is allowed to see, in four queries. */
   async loadAll(): Promise<GarageData> {
-    const [vehicles, components, events] = await Promise.all([
+    const [vehicles, components, events, items] = await Promise.all([
       this.backend.select("vehicles"),
       this.backend.select("components"),
       this.backend.select("vehicle_events"),
+      // The table is missing until the parts bin migration has been
+      // applied. The rest of the garage must still load without it.
+      this.backend.select("inventory_items").catch(() => []),
     ]);
     return {
       vehicles: vehicleRows.parse(vehicles),
       components: componentRows.parse(components),
       events: eventRows.parse(events),
+      items: itemRows.parse(items),
     };
   }
 
@@ -346,6 +413,37 @@ export class RemoteGarageRepository implements GarageRepository {
 
   deleteEvent(id: string): Promise<void> {
     return this.write({ op: "delete_event", data: { id } });
+  }
+
+  async listItems(ownerId: string): Promise<Item[]> {
+    return itemRows.parse(
+      await this.backend.select("inventory_items", { owner_id: ownerId }),
+    );
+  }
+
+  async getItem(id: string): Promise<Item | null> {
+    const rows = itemRows.parse(
+      await this.backend.select("inventory_items", { id }),
+    );
+    return rows[0] ?? null;
+  }
+
+  insertItem(item: Item): Promise<void> {
+    return this.write({
+      op: "insert_item",
+      data: { id: item.id, created_at: item.createdAt, ...itemColumns(item) },
+    });
+  }
+
+  updateItem(item: Item): Promise<void> {
+    return this.write({
+      op: "update_item",
+      data: { id: item.id, ...itemColumns(item) },
+    });
+  }
+
+  deleteItem(id: string): Promise<void> {
+    return this.write({ op: "delete_item", data: { id } });
   }
 
   async transaction<T>(work: (tx: GarageRepository) => Promise<T>): Promise<T> {

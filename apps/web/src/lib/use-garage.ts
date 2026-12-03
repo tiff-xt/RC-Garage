@@ -73,7 +73,20 @@ function counted(service: GarageService): GarageService {
     },
     async removePart(input) {
       const result = await service.removePart(input);
-      track("Part Removed", { source: input.source ?? "manual" });
+      track("Part Removed", {
+        source: input.source ?? "manual",
+        kept: Boolean(input.keep),
+      });
+      return result;
+    },
+    async addSpare(input) {
+      const result = await service.addSpare(input);
+      track("Spare Added");
+      return result;
+    },
+    async fitSpare(input) {
+      const result = await service.fitSpare(input);
+      track("Spare Fitted");
       return result;
     },
     async addNote(input) {
