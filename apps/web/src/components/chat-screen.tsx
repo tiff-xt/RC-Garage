@@ -1,6 +1,6 @@
 "use client";
 
-import { Card } from "@rc-garage/ui";
+import { Card } from "@rc-fleets/ui";
 import type { ReactNode } from "react";
 import { useSession } from "@/lib/session";
 import { ChatPanel } from "./chat-panel";

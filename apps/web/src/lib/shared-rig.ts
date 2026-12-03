@@ -1,4 +1,4 @@
-import { eventTypeSchema, vehicleTypeSchema } from "@rc-garage/core";
+import { eventTypeSchema, vehicleTypeSchema } from "@rc-fleets/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 

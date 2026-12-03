@@ -1,4 +1,4 @@
-import { eventTypes, vehicleTypes } from "@rc-garage/core";
+import { eventTypes, vehicleTypes } from "@rc-fleets/core";
 import {
   date,
   index,
@@ -10,7 +10,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-// Enum values come from @rc-garage/core so the database and the Zod schemas
+// Enum values come from @rc-fleets/core so the database and the Zod schemas
 // cannot drift apart.
 export const vehicleTypeEnum = pgEnum("vehicle_type", vehicleTypes);
 export const eventTypeEnum = pgEnum("event_type", eventTypes);

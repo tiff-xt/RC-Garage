@@ -1,5 +1,5 @@
-import { RemoteGarageRepository } from "@rc-garage/db";
-import { createSupabaseBackend } from "@rc-garage/db/supabase";
+import { RemoteGarageRepository } from "@rc-fleets/db";
+import { createSupabaseBackend } from "@rc-fleets/db/supabase";
 import { createClient } from "@supabase/supabase-js";
 import {
   APICallError,

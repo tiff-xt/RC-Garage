@@ -6,7 +6,7 @@ import {
   Card,
   Dialog,
   SectionHeading,
-} from "@rc-garage/ui";
+} from "@rc-fleets/ui";
 import {
   IconChevronLeft,
   IconChevronRight,

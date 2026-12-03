@@ -1,5 +1,5 @@
 /*
- * RC Garage brand tokens ("Pit Lane").
+ * RC Fleets brand tokens ("Pit Lane").
  *
  * Raw palette values are defined once per theme as --rcg-* variables, then
  * mapped to Tailwind colour names in @theme. Components use the semantic

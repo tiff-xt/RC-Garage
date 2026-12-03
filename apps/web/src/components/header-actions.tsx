@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, buttonStyles } from "@rc-garage/ui";
+import { Button, buttonStyles } from "@rc-fleets/ui";
 import {
   IconMessageReport,
   IconMoon,

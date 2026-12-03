@@ -1,4 +1,4 @@
-import { buttonStyles, DisplayHeading } from "@rc-garage/ui";
+import { buttonStyles, DisplayHeading } from "@rc-fleets/ui";
 import Link from "next/link";
 
 export default function NotFound() {

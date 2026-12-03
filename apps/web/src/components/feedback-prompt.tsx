@@ -1,10 +1,12 @@
 "use client";
 
-import { brand } from "@rc-garage/core";
-import { Button } from "@rc-garage/ui";
+import { brand } from "@rc-fleets/core";
+import { Button } from "@rc-fleets/ui";
 import { useSyncExternalStore } from "react";
 import { openFeedback } from "./feedback";
 
+// The "rc-garage" prefix is the app's earlier name. It is kept so that
+// what people already have saved in their browser keeps working.
 const STORAGE_KEY = "rc-garage:feedback-prompt:v1";
 /** Enough use to have an opinion. */
 const ENTRIES_BEFORE_ASKING = 4;

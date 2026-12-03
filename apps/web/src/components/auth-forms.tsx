@@ -5,8 +5,8 @@ import {
   passwordResetRequestSchema,
   signInInputSchema,
   signUpInputSchema,
-} from "@rc-garage/core";
-import { Button, TextField } from "@rc-garage/ui";
+} from "@rc-fleets/core";
+import { Button, TextField } from "@rc-fleets/ui";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode, type SyntheticEvent } from "react";
 import type { z } from "zod";

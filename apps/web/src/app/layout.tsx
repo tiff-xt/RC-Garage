@@ -6,7 +6,7 @@ import "@fontsource/barlow-condensed/700.css";
 import "@fontsource/barlow-condensed/700-italic.css";
 import "./globals.css";
 
-import { brand } from "@rc-garage/core";
+import { brand } from "@rc-fleets/core";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Analytics } from "@/components/analytics";

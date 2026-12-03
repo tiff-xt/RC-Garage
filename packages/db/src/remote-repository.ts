@@ -7,7 +7,7 @@ import {
   type GarageRepository,
   type Vehicle,
   type VehicleEvent,
-} from "@rc-garage/core";
+} from "@rc-fleets/core";
 import { z } from "zod";
 
 /** Tables the garage repository reads. */

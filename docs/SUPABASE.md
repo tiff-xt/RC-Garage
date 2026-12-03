@@ -147,7 +147,7 @@ new files there by itself when they reach the `main` branch.
 To switch that on, once:
 
 1. In the Supabase dashboard, open Project Settings > Integrations and
-   find the GitHub integration. Connect the `RC-Garage` repository if it
+   find the GitHub integration. Connect this GitHub repository if it
    is not connected yet.
 2. Set the working directory to `.` (the `supabase` folder is at the top
    of the repository).

@@ -1,6 +1,6 @@
 "use client";
 
-import { selectProfile, type Vehicle } from "@rc-garage/core";
+import { selectProfile, type Vehicle } from "@rc-fleets/core";
 import {
   Button,
   buttonStyles,
@@ -9,7 +9,7 @@ import {
   SelectField,
   TextAreaField,
   TextField,
-} from "@rc-garage/ui";
+} from "@rc-fleets/ui";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";

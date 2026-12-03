@@ -84,33 +84,27 @@ testers are surprised. Two things prevent that:
   every rig they have, with full access. The limit only stops them adding
   more. Deleting or locking someone's records would break the rule above.
 
-### Decided: beta accounts keep unlimited rigs
+### Beta accounts and unlimited rigs: not announced
 
-Decided 2 December 2026. Accounts created during the beta keep unlimited
-rigs for as long as RC Garage runs, as a thank-you for testing early. This
-also removes the awkward case of someone holding more rigs than a later
-limit allows.
-
-The sign-up page says so, in these words, while `stage` is `"beta"`:
+On 2 December 2026 the plan was for accounts created during the beta to
+keep unlimited rigs, and the sign-up page said so for a few hours:
 
 > RC Garage is free during the beta. A free plan with a rig limit is
 > planned for later. Accounts created during the beta keep unlimited rigs.
 
-What this does and does not cover:
+That note was removed the same day, so the app now makes no public promise
+about rig limits. Whether beta accounts keep unlimited rigs is open again
+(see below).
 
-- **Who:** accounts created before the beta ends. Supabase records when
-  each account was created, so nothing needs storing now. Write the end
-  date here when `stage` changes to `"live"`: ____.
-- **What:** the number of rigs only. It is not a promise that every later
-  paid feature is free for these accounts.
-- **How long:** for as long as the service runs. The wording avoids
-  "forever" on purpose.
-- **Guests:** a guest garage is not an account. A guest who creates an
-  account during the beta is covered from then on.
+Two things to keep in mind:
 
-This is a public promise. Do not weaken it for accounts it already covers.
-The 5-rig number is not stated publicly yet, only that a limit is planned,
-which leaves room to choose a more generous number.
+- Anyone who created an account while the note was showing was told they
+  keep unlimited rigs. Treat that as a promise to those accounts. Supabase
+  records when each account was created, and the note was live from the
+  evening of 2 December 2026, Mountain Time, until this change was
+  deployed.
+- The principle from earlier in this section still holds whatever is
+  decided: when a limit arrives, nobody loses rigs they already have.
 
 ### Decided: sold rigs do not count toward the limit
 
@@ -126,11 +120,13 @@ against the limit too, or it becomes a way around it.
 
 **Decisions still open**
 
+- Whether accounts created during the beta keep unlimited rigs, and
+  whether to say anything about a future limit before it exists.
 - The date the beta ends.
 
 ## Before any money is taken
 
-- Register a business name. `RC Garage` is a plain brand name today.
+- Register a business name. `RC Fleets` is a plain brand name today.
 - Choose and set up a payment provider.
 - Store each account's plan in the database, and enforce limits there, in
   the access rules, not only in the screens.

@@ -1,5 +1,5 @@
-import { brand } from "@rc-garage/core";
-import { DisplayHeading, Notice } from "@rc-garage/ui";
+import { brand } from "@rc-fleets/core";
+import { DisplayHeading, Notice } from "@rc-fleets/ui";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 

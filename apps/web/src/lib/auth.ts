@@ -3,7 +3,7 @@ import type {
   PasswordResetRequest,
   SignInInput,
   SignUpInput,
-} from "@rc-garage/core";
+} from "@rc-fleets/core";
 import { getSupabase, supabaseConfigured } from "./supabase";
 
 export type AuthFailure =

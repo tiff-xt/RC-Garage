@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@rc-garage/ui/theme.css";
+@import "@rc-fleets/ui/theme.css";
 
 /* Let Tailwind see the classes used inside the shared UI package. */
 @source "../../../../packages/ui/src";

@@ -3,8 +3,8 @@
  * here, so a rename is a one-file change.
  */
 export const brand = {
-  name: "RC Garage",
-  shortName: "RC Garage",
+  name: "RC Fleets",
+  shortName: "RC Fleets",
   tagline: "Wrench now. Remember later.",
   /** "beta" shows a Beta tag by the logo. Change to "live" at launch. */
   stage: "beta" as "beta" | "live",
@@ -18,7 +18,7 @@ export const brand = {
   legal: {
     // A plain brand name, not a registered company. Change this, and
     // register the name, before the service takes payments.
-    operator: "RC Garage",
+    operator: "RC Fleets",
     contactEmail: "rcgarageapp@gmail.com",
     governingLaw: "Colorado",
     effectiveDate: "December 2, 2026",

@@ -1,4 +1,4 @@
-import { Card, DisplayHeading } from "@rc-garage/ui";
+import { Card, DisplayHeading } from "@rc-fleets/ui";
 import type { Metadata } from "next";
 import { ChatGate } from "@/components/chat-gate";
 import { ChatScreen } from "@/components/chat-screen";

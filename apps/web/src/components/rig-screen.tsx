@@ -1,6 +1,6 @@
 "use client";
 
-import { selectProfile, type Component } from "@rc-garage/core";
+import { selectProfile, type Component } from "@rc-fleets/core";
 import {
   Badge,
   Button,
@@ -9,7 +9,7 @@ import {
   Dialog,
   DisplayHeading,
   SectionHeading,
-} from "@rc-garage/ui";
+} from "@rc-fleets/ui";
 import {
   IconArrowLeft,
   IconPencil,

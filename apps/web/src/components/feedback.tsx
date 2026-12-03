@@ -1,13 +1,13 @@
 "use client";
 
-import { brand } from "@rc-garage/core";
+import { brand } from "@rc-fleets/core";
 import {
   Button,
   Dialog,
   SelectField,
   TextAreaField,
   TextField,
-} from "@rc-garage/ui";
+} from "@rc-fleets/ui";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore, type SyntheticEvent } from "react";
 import { pageKind, track } from "@/lib/analytics";

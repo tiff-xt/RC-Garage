@@ -1,5 +1,4 @@
-import { brand } from "@rc-garage/core";
-import { Badge, SectionHeading } from "@rc-garage/ui";
+import { SectionHeading } from "@rc-fleets/ui";
 import {
   IconCloudUpload,
   IconDevices,
@@ -78,21 +77,6 @@ export default function SignupPage() {
         </section>
       }
     >
-      {/*
-        A promise to early testers. The wording is deliberate and recorded
-        in docs/PAYWALL-PLAN.md: change both together, and never in a way
-        that takes something back from accounts that already exist.
-      */}
-      {brand.stage === "beta" ? (
-        <div className="mb-6 flex flex-col items-start gap-2 rounded-control bg-surface-raised/60 px-4 py-3">
-          <Badge tone="info">Beta</Badge>
-          <p className="text-[0.9375rem]">
-            {brand.name} is free during the beta. A free plan with a rig limit
-            is planned for later. Accounts created during the beta keep
-            unlimited rigs.
-          </p>
-        </div>
-      ) : null}
       <SignupForm />
     </AuthShell>
   );

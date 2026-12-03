@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@rc-garage/ui";
+import { cn } from "@rc-fleets/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isCurrent, primaryNav } from "@/lib/nav";

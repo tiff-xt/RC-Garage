@@ -1,4 +1,4 @@
-import type { HistoryEntry } from "@rc-garage/core";
+import type { HistoryEntry } from "@rc-fleets/core";
 import { toDateInputValue } from "./dates";
 import { eventTypeLabels } from "./vehicle-types";
 

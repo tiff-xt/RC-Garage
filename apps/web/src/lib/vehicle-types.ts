@@ -2,7 +2,7 @@ import {
   vehicleTypes,
   type EventType,
   type VehicleType,
-} from "@rc-garage/core";
+} from "@rc-fleets/core";
 import {
   IconCar4wd,
   IconDrone,

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Dialog } from "@rc-garage/ui";
+import { Button, Dialog } from "@rc-fleets/ui";
 import { IconMessages, IconPlus, IconSend2 } from "@tabler/icons-react";
 import { useId, useState, type SyntheticEvent } from "react";
 import { track } from "@/lib/analytics";

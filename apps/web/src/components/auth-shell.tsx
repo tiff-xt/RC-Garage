@@ -1,4 +1,4 @@
-import { Card, DisplayHeading, Notice } from "@rc-garage/ui";
+import { Card, DisplayHeading, Notice } from "@rc-fleets/ui";
 import { IconInfoCircle } from "@tabler/icons-react";
 import Link from "next/link";
 import type { ReactNode } from "react";

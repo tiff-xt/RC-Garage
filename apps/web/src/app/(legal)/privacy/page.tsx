@@ -1,4 +1,4 @@
-import { brand } from "@rc-garage/core";
+import { brand } from "@rc-fleets/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Fill, LegalDocument } from "@/components/legal-document";

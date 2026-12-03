@@ -1,4 +1,4 @@
-import { brand } from "@rc-garage/core";
+import { brand } from "@rc-fleets/core";
 import Link from "next/link";
 
 const links = [

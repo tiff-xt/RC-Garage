@@ -1,4 +1,4 @@
--- RC Garage: purchase and sell dates on rigs.
+-- RC Fleets: purchase and sell dates on rigs.
 --
 -- Run this once, after 0001_init.sql, in the Supabase SQL Editor. It is safe
 -- to run before or after the matching version of the site goes live.

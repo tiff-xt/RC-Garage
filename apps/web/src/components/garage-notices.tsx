@@ -1,8 +1,8 @@
 "use client";
 
 import { track } from "@/lib/analytics";
-import { GUEST_OWNER_ID, selectVehicles } from "@rc-garage/core";
-import { Button, Notice } from "@rc-garage/ui";
+import { GUEST_OWNER_ID, selectVehicles } from "@rc-fleets/core";
+import { Button, Notice } from "@rc-fleets/ui";
 import { IconAlertTriangle, IconArrowsTransferUp } from "@tabler/icons-react";
 import { useState } from "react";
 import { useSession } from "@/lib/session";

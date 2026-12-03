@@ -1,4 +1,4 @@
--- RC Garage: first database setup for Supabase.
+-- RC Fleets: first database setup for Supabase.
 --
 -- Run this once in the Supabase dashboard: SQL Editor > New query > paste > Run.
 -- It creates the tables, the access rules that keep each person's garage

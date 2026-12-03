@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, cn } from "@rc-garage/ui";
+import { Button, cn } from "@rc-fleets/ui";
 import {
   IconDotsVertical,
   IconLogin2,

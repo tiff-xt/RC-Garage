@@ -1,13 +1,13 @@
 "use client";
 
-import { brand } from "@rc-garage/core";
+import { brand } from "@rc-fleets/core";
 import {
   Button,
   Card,
   SectionHeading,
   SelectField,
   TextField,
-} from "@rc-garage/ui";
+} from "@rc-fleets/ui";
 import { IconTrash } from "@tabler/icons-react";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import {

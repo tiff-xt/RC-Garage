@@ -1,4 +1,4 @@
--- RC Garage: share a rig with a public, read-only link.
+-- RC Fleets: share a rig with a public, read-only link.
 --
 -- Run this once, after 0002_photos.sql, in the Supabase SQL Editor.
 --
