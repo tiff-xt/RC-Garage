@@ -8,6 +8,7 @@ import {
   type VehicleType,
 } from "@rc-fleets/core";
 import {
+  cn,
   Button,
   Dialog,
   DisplayHeading,
@@ -27,15 +28,19 @@ import { vehicleTypeLabels, vehicleTypeOptions } from "@/lib/vehicle-types";
 import { FeedbackPrompt } from "./feedback-prompt";
 import { GarageLoading } from "./garage-states";
 import { RigFormFields } from "./rig-form";
+import { ChatDock, ChatDockTeaser } from "./chat-dock";
 import { VehicleCard } from "./vehicle-card";
 
 /** First-run view: explains the payoff and offers two ways to start. */
 function EmptyGarage({
   ownerId,
   onAdd,
+  canChat,
 }: {
   ownerId: string;
   onAdd: () => void;
+  /** The chat bar is on this page, so adding rigs by chat can be offered. */
+  canChat: boolean;
 }) {
   const router = useRouter();
   const [isAdding, setIsAdding] = useState(false);
@@ -79,6 +84,13 @@ function EmptyGarage({
             {isAdding ? "Adding…" : "Try a sample rig"}
           </Button>
         </div>
+        {canChat ? (
+          <p className="max-w-prose text-fg-muted">
+            Got a whole fleet? Tell the assistant in the bar below what you own,
+            such as &ldquo;a Traxxas Slash 4x4, an Arrma Kraton 6S and a 5 inch
+            FPV quad&rdquo;, and it will add them all at once.
+          </p>
+        ) : null}
       </div>
     </div>
   );
@@ -98,7 +110,12 @@ const PAGE_SIZE = 60;
 
 const gridClass = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
 
-export function GarageScreen() {
+export function GarageScreen({
+  assistantEnabled,
+}: {
+  /** Whether the assistant is switched on for this deployment. */
+  assistantEnabled?: boolean;
+}) {
   const garage = useGarage();
   const covers = useCovers(garage?.mode === "account");
   const [query, setQuery] = useState("");
@@ -132,6 +149,14 @@ export function GarageScreen() {
 
   if (!garage) return <GarageLoading />;
 
+  const hasDock = Boolean(assistantEnabled) && garage.mode === "account";
+  const addByHand = {
+    label: "Add a rig by hand",
+    onClick: () => {
+      openAdd();
+    },
+  };
+
   const entryCount = garage.data.events.length;
   const soldCount = rows.filter((row) => row.sold).length;
   const activeCount = rows.length - soldCount;
@@ -159,7 +184,7 @@ export function GarageScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className={cn("flex flex-col gap-8", assistantEnabled && "pb-20")}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <DisplayHeading>Garage</DisplayHeading>
@@ -194,6 +219,7 @@ export function GarageScreen() {
           onAdd={() => {
             openAdd("empty garage");
           }}
+          canChat={hasDock}
         />
       ) : (
         <>
@@ -316,6 +342,26 @@ export function GarageScreen() {
           ) : null}
         </>
       )}
+
+      {hasDock ? (
+        <ChatDock
+          byHand={addByHand}
+          placeholder={
+            rows.length === 0 ? "List the rigs you own" : "Add rigs, or ask"
+          }
+          starters={
+            rows.length === 0
+              ? ["Help me add my rigs"]
+              : [
+                  "What maintenance is due?",
+                  "Which battery has the most cycles?",
+                  "Add another rig",
+                ]
+          }
+        />
+      ) : assistantEnabled && garage.mode === "guest" ? (
+        <ChatDockTeaser byHand={addByHand} invite="to add rigs by chat" />
+      ) : null}
 
       <Dialog
         open={adding}

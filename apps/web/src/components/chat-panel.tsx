@@ -53,9 +53,36 @@ export interface ChatPanelProps {
 type View = { kind: "list" } | { kind: "thread"; threadId: string | null };
 
 /** Writes one confirmed proposal to the garage, marked as coming from chat. */
-async function applyProposal(proposal: ChatProposal): Promise<void> {
+async function applyProposal(
+  proposal: ChatProposal,
+  ownerId: string,
+): Promise<void> {
   const service = garageService();
   switch (proposal.kind) {
+    case "add_rig": {
+      const rig = await service.createVehicle({
+        ownerId,
+        name: proposal.name,
+        type: proposal.type,
+        ...(proposal.make ? { make: proposal.make } : {}),
+        ...(proposal.model ? { model: proposal.model } : {}),
+        ...(proposal.notes ? { notes: proposal.notes } : {}),
+        ...(proposal.purchasedOn ? { purchasedOn: proposal.purchasedOn } : {}),
+        ...(proposal.purchasePrice === undefined
+          ? {}
+          : { purchasePrice: proposal.purchasePrice }),
+      });
+      for (const part of proposal.parts ?? []) {
+        await service.installPart({
+          vehicleId: rig.id,
+          slot: part.slot,
+          name: part.name,
+          ...(part.brand ? { brand: part.brand } : {}),
+          source: "chat",
+        });
+      }
+      return;
+    }
     case "install_part":
       await service.installPart({
         vehicleId: proposal.vehicleId,
@@ -125,6 +152,8 @@ async function applyProposal(proposal: ChatProposal): Promise<void> {
 
 interface ProposalCardProps {
   message: ChatMessage;
+  /** Who new rigs are added for. */
+  ownerId: string;
   onSettled: () => void;
 }
 
@@ -132,7 +161,7 @@ interface ProposalCardProps {
  * The assistant never changes the garage itself. It prepares a change, and
  * this card is where the person saves or drops it.
  */
-function ProposalCard({ message, onSettled }: ProposalCardProps) {
+function ProposalCard({ message, ownerId, onSettled }: ProposalCardProps) {
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -142,7 +171,7 @@ function ProposalCard({ message, onSettled }: ProposalCardProps) {
     let saved = 0;
     try {
       for (const proposal of message.proposals) {
-        await applyProposal(proposal);
+        await applyProposal(proposal, ownerId);
         saved += 1;
       }
       await setProposalStatus(message.id, "confirmed");
@@ -158,7 +187,7 @@ function ProposalCard({ message, onSettled }: ProposalCardProps) {
       setProblem(
         saved > 0
           ? "Only part of this could be saved. Check the rig's history."
-          : "This could not be saved. The rig or part may have changed since.",
+          : "This could not be saved. The rig or part may have changed since, or a detail may be missing.",
       );
     } finally {
       setWorking(false);
@@ -179,10 +208,29 @@ function ProposalCard({ message, onSettled }: ProposalCardProps) {
   }
 
   // To-dos and reminders are saved to the rig, not written to its history.
+  const adds = message.proposals.filter((p) => p.kind === "add_rig").length;
   const toHistory = message.proposals.some(
     (proposal) =>
-      proposal.kind !== "add_todo" && proposal.kind !== "add_reminder",
+      proposal.kind !== "add_todo" &&
+      proposal.kind !== "add_reminder" &&
+      proposal.kind !== "add_rig",
   );
+  const saveLabel =
+    adds > 0 && adds === message.proposals.length
+      ? adds === 1
+        ? "Add rig"
+        : `Add ${adds} rigs`
+      : toHistory
+        ? "Save to history"
+        : "Save";
+  const savedLabel =
+    adds > 0 && adds === message.proposals.length
+      ? adds === 1
+        ? "Added to your garage"
+        : `${adds} rigs added to your garage`
+      : toHistory
+        ? "Saved to history"
+        : "Saved";
 
   return (
     <div className="mt-3 flex flex-col gap-3 rounded-card border border-border-strong bg-surface-raised/60 p-4 text-fg">
@@ -200,7 +248,7 @@ function ProposalCard({ message, onSettled }: ProposalCardProps) {
             disabled={working}
             onClick={() => void handleConfirm()}
           >
-            {toHistory ? "Save to history" : "Save"}
+            {saveLabel}
           </Button>
           <Button
             variant="ghost"
@@ -215,7 +263,7 @@ function ProposalCard({ message, onSettled }: ProposalCardProps) {
           {message.proposalStatus === "confirmed" ? (
             <>
               <IconCircleCheck aria-hidden className="size-5" />
-              {toHistory ? "Saved to history" : "Saved"}
+              {savedLabel}
             </>
           ) : (
             "Dismissed, nothing was saved"
@@ -514,11 +562,17 @@ export function ChatPanel({
         `What is due on ${vehicleName}?`,
         `What did I change last on ${vehicleName}?`,
       ]
-    : [
-        "What maintenance is due across my rigs?",
-        "Which battery has the most cycles?",
-        "How do I pick a pinion for more top speed?",
-      ];
+    : garage && garage.data.vehicles.length === 0
+      ? [
+          "Help me add my rigs",
+          "How do I pick a pinion for more top speed?",
+          "What does the KV rating on a motor mean?",
+        ]
+      : [
+          "What maintenance is due across my rigs?",
+          "Which battery has the most cycles?",
+          "How do I pick a pinion for more top speed?",
+        ];
 
   return (
     <div className="flex flex-col gap-3">
@@ -562,7 +616,9 @@ export function ChatPanel({
             <p className="text-fg-muted">
               {vehicleName
                 ? `Tell me what you did to ${vehicleName}, or ask anything about it. I can see its parts, history, reminders, to-dos and costs.`
-                : "Tell me what you changed on a rig, or ask anything. I can see every rig, battery and spare part in your garage."}
+                : garage && garage.data.vehicles.length === 0
+                  ? "List the rigs you own and I will add them all at once. A name or model each is enough to start."
+                  : "Tell me what you changed on a rig, or ask anything. I can see every rig, battery and spare part in your garage."}
             </p>
             <ul className="flex flex-col gap-2">
               {examples.map((example) => (
@@ -594,6 +650,7 @@ export function ChatPanel({
             {message.proposals.length > 0 ? (
               <ProposalCard
                 message={message}
+                ownerId={garage?.ownerId ?? ""}
                 onSettled={() => {
                   if (view.threadId) void showThread(view.threadId);
                 }}
