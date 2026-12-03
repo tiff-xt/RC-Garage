@@ -21,9 +21,15 @@ export interface RigPhoto {
   path: string;
   width: number;
   height: number;
+  /** What the photo shows, in the owner's words. Empty when not captioned. */
+  caption: string;
+  /** The day it was taken, as yyyy-mm-dd. */
+  takenOn: string;
   /** Short-lived link to the image, or null if it could not be created. */
   url: string | null;
 }
+
+export const MAX_CAPTION_LENGTH = 200;
 
 const photoRows = z.array(
   z.object({
@@ -31,8 +37,33 @@ const photoRows = z.array(
     path: z.string(),
     width: z.number(),
     height: z.number(),
+    created_at: z.string(),
+    // Missing until the photo captions migration has been applied.
+    caption: z.string().nullish(),
+    taken_on: z.string().nullish(),
   }),
 );
+
+/** A yyyy-mm-dd day in local time. */
+function localDay(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/**
+ * True when every word typed appears in the photo's caption or its date,
+ * written out, so "new body", "2025" and "december" all find things.
+ */
+export function photoMatches(photo: RigPhoto, query: string): boolean {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const [year = 0, month = 1, day = 1] = photo.takenOn.split("-").map(Number);
+  const written = new Date(year, month - 1, day).toLocaleDateString("en-US", {
+    dateStyle: "long",
+  });
+  const text = `${photo.caption} ${photo.takenOn} ${written}`.toLowerCase();
+  return words.every((word) => text.includes(word));
+}
 
 function client() {
   const supabase = getSupabase();
@@ -40,17 +71,35 @@ function client() {
   return supabase;
 }
 
-/** A rig's photos, oldest first, each with a fresh link. */
+/** A rig's photos, newest first by the day taken, each with a fresh link. */
 export async function listPhotos(vehicleId: string): Promise<RigPhoto[]> {
   const supabase = client();
   const { data, error } = await supabase
     .from("vehicle_photos")
-    .select("id, path, width, height")
+    // Every column, so this keeps working whether or not the caption
+    // columns exist yet.
+    .select("*")
     .eq("vehicle_id", vehicleId)
     .order("created_at", { ascending: true });
   if (error) throw new Error(`Could not load photos: ${error.message}`);
 
-  const rows = photoRows.parse(data);
+  const rows = photoRows
+    .parse(data)
+    .map((row) => ({
+      id: row.id,
+      path: row.path,
+      width: row.width,
+      height: row.height,
+      caption: row.caption ?? "",
+      // Only the day part, in case a time is sent along with it.
+      takenOn: row.taken_on?.slice(0, 10) ?? localDay(new Date(row.created_at)),
+      createdAt: row.created_at,
+    }))
+    .sort(
+      (a, b) =>
+        b.takenOn.localeCompare(a.takenOn) ||
+        b.createdAt.localeCompare(a.createdAt),
+    );
   if (rows.length === 0) return [];
 
   const signed = await supabase.storage.from(BUCKET).createSignedUrls(
@@ -60,7 +109,15 @@ export async function listPhotos(vehicleId: string): Promise<RigPhoto[]> {
   const urls = new Map(
     (signed.data ?? []).map((item) => [item.path, item.signedUrl]),
   );
-  return rows.map((row) => ({ ...row, url: urls.get(row.path) ?? null }));
+  return rows.map((row) => ({
+    id: row.id,
+    path: row.path,
+    width: row.width,
+    height: row.height,
+    caption: row.caption,
+    takenOn: row.takenOn,
+    url: urls.get(row.path) ?? null,
+  }));
 }
 
 const coverRows = z.array(
@@ -176,6 +233,33 @@ export async function uploadPhoto(
     await supabase.storage.from(BUCKET).remove([path]);
     throw new Error(`Could not save the photo: ${error.message}`);
   }
+
+  // Date the photo by when the file was last changed, which for a picture
+  // straight off a phone is when it was taken. A separate step, and allowed
+  // to fail, so uploads keep working before the caption columns exist.
+  const taken = new Date(file.lastModified);
+  if (!Number.isNaN(taken.getTime()) && taken.getTime() <= Date.now()) {
+    await supabase
+      .from("vehicle_photos")
+      .update({ taken_on: localDay(taken) })
+      .eq("id", id);
+  }
+}
+
+/** Saves a photo's caption and date. */
+export async function updatePhoto(
+  photo: RigPhoto,
+  changes: { caption: string; takenOn: string },
+): Promise<void> {
+  const caption = changes.caption.trim().slice(0, MAX_CAPTION_LENGTH);
+  const { error } = await client()
+    .from("vehicle_photos")
+    .update({
+      caption: caption === "" ? null : caption,
+      taken_on: changes.takenOn,
+    })
+    .eq("id", photo.id);
+  if (error) throw new Error(`Could not save the photo: ${error.message}`);
 }
 
 export async function deletePhoto(photo: RigPhoto): Promise<void> {
@@ -200,9 +284,12 @@ export async function deletePhotoFilesForVehicle(
   if (!supabase) return;
   const { data, error } = await supabase
     .from("vehicle_photos")
-    .select("id, path, width, height")
+    .select("path")
     .eq("vehicle_id", vehicleId);
   if (error) return;
-  const paths = photoRows.parse(data).map((row) => row.path);
+  const paths = z
+    .array(z.object({ path: z.string() }))
+    .parse(data)
+    .map((row) => row.path);
   if (paths.length > 0) await supabase.storage.from(BUCKET).remove(paths);
 }

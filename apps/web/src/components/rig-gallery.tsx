@@ -4,8 +4,10 @@ import {
   Button,
   buttonStyles,
   Card,
+  cn,
   Dialog,
   SectionHeading,
+  TextField,
   toast,
 } from "@rc-fleets/ui";
 import {
@@ -18,15 +20,23 @@ import Link from "next/link";
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type ChangeEvent,
+  type SyntheticEvent,
 } from "react";
+import { compactControl } from "@/lib/compact-control";
+import { formatDay, todayInputValue } from "@/lib/dates";
+import { textValue } from "@/lib/forms";
 import type { FormStatusState } from "@/lib/forms";
 import {
   deletePhoto,
   listPhotos,
+  MAX_CAPTION_LENGTH,
   MAX_PHOTOS_PER_RIG,
+  photoMatches,
+  updatePhoto,
   uploadPhoto,
   type RigPhoto,
 } from "@/lib/photos";
@@ -63,8 +73,12 @@ function GalleryForOwner({
   const [photos, setPhotos] = useState<RigPhoto[] | null>(null);
   const [status, setStatus] = useState<FormStatusState | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [viewing, setViewing] = useState<number | null>(null);
+  // The photo open in the viewer, by id, so it stays open when a new date
+  // moves it to a different place in the list.
+  const [viewingId, setViewingId] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [query, setQuery] = useState("");
+  const searchId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
 
   const showLoadError = useCallback(() => {
@@ -102,7 +116,9 @@ function GalleryForOwner({
 
   const count = photos?.length ?? 0;
   const remaining = MAX_PHOTOS_PER_RIG - count;
-  const current = viewing === null ? undefined : photos?.[viewing];
+  const visible = (photos ?? []).filter((photo) => photoMatches(photo, query));
+  const viewing = visible.findIndex((photo) => photo.id === viewingId);
+  const current = viewing < 0 ? undefined : visible[viewing];
 
   async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
     const chosen = Array.from(event.target.files ?? []);
@@ -155,14 +171,34 @@ function GalleryForOwner({
       });
     }
     setConfirmingDelete(false);
-    setViewing(null);
+    setViewingId(null);
     await refresh();
   }
 
+  async function handleSave(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!current) return;
+    const formData = new FormData(event.currentTarget);
+    try {
+      await updatePhoto(current, {
+        caption: textValue(formData, "caption"),
+        takenOn: textValue(formData, "takenOn") || current.takenOn,
+      });
+      toast("Photo details saved.");
+      await refresh();
+    } catch {
+      setStatus({
+        tone: "error",
+        message: "The photo details could not be saved. Try again.",
+      });
+    }
+  }
+
   function step(direction: 1 | -1) {
-    if (viewing === null || count === 0) return;
+    if (viewing < 0 || visible.length === 0) return;
     setConfirmingDelete(false);
-    setViewing((viewing + direction + count) % count);
+    const next = (viewing + direction + visible.length) % visible.length;
+    setViewingId(visible[next]?.id ?? null);
   }
 
   return (
@@ -183,32 +219,76 @@ function GalleryForOwner({
           No photos yet. Add a few of {vehicleName} to make this page yours.
         </p>
       ) : (
-        <ul className="grid grid-cols-3 gap-2">
-          {photos.map((photo, index) => (
-            <li key={photo.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setViewing(index);
+        <>
+          {count >= 4 ? (
+            <search>
+              <label htmlFor={searchId} className="sr-only">
+                Search photos
+              </label>
+              <input
+                id={searchId}
+                type="search"
+                autoComplete="off"
+                placeholder="Search captions and dates"
+                className={cn(compactControl, "w-full px-3")}
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
                 }}
-                aria-label={`View photo ${index + 1} of ${count}`}
-                className="block aspect-square w-full overflow-hidden rounded-control bg-surface-raised transition-transform duration-150 hover:scale-[1.03]"
-              >
-                {photo.url ? (
-                  // Private, short-lived links cannot go through the image
-                  // optimiser, and the files are already resized on upload.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={photo.url}
-                    alt=""
-                    loading="lazy"
-                    className="size-full object-cover"
-                  />
-                ) : null}
-              </button>
-            </li>
-          ))}
-        </ul>
+              />
+            </search>
+          ) : null}
+          <p role="status" className="sr-only">
+            {query.trim() ? `${visible.length} of ${count} photos shown` : ""}
+          </p>
+          {visible.length === 0 ? (
+            <p className="text-fg-muted">No photos match that search.</p>
+          ) : (
+            <ul className="grid grid-cols-3 gap-x-2 gap-y-3">
+              {visible.map((photo) => (
+                <li key={photo.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setViewingId(photo.id);
+                    }}
+                    className="group flex w-full flex-col gap-1 rounded-control text-left"
+                  >
+                    <span className="block aspect-square w-full overflow-hidden rounded-control bg-surface-raised">
+                      {photo.url ? (
+                        // Private, short-lived links cannot go through the
+                        // image optimiser, and the files are already resized
+                        // on upload.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={photo.url}
+                          alt=""
+                          loading="lazy"
+                          className="size-full object-cover transition-transform duration-150 group-hover:scale-[1.03]"
+                        />
+                      ) : null}
+                    </span>
+                    <span className="sr-only">View photo: </span>
+                    <span
+                      className={cn(
+                        "line-clamp-2 text-sm leading-snug break-words",
+                        photo.caption ? "font-semibold" : "text-fg-muted",
+                      )}
+                    >
+                      {photo.caption || "No caption"}
+                    </span>
+                    <time
+                      dateTime={photo.takenOn}
+                      className="text-xs text-fg-muted"
+                    >
+                      {formatDay(photo.takenOn)}
+                    </time>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
 
       <div className="flex flex-col items-start gap-3">
@@ -243,13 +323,13 @@ function GalleryForOwner({
       <Dialog
         open={current !== undefined}
         onClose={() => {
-          setViewing(null);
+          setViewingId(null);
           setConfirmingDelete(false);
         }}
         title={
-          viewing === null
-            ? vehicleName
-            : `${vehicleName}, photo ${viewing + 1} of ${count}`
+          current
+            ? `${vehicleName}, photo ${viewing + 1} of ${visible.length}`
+            : vehicleName
         }
         className="max-w-3xl"
       >
@@ -259,7 +339,7 @@ function GalleryForOwner({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={current.url}
-                alt={`${vehicleName}, ${(viewing ?? 0) + 1} of ${count}`}
+                alt={current.caption || `${vehicleName}, photo ${viewing + 1}`}
                 width={current.width}
                 height={current.height}
                 className="max-h-[65dvh] w-full rounded-control object-contain"
@@ -267,13 +347,39 @@ function GalleryForOwner({
             ) : (
               <p className="text-fg-muted">This photo could not be loaded.</p>
             )}
+            {/* Keyed so the fields start from the photo being shown. */}
+            <form
+              key={`${current.id}:${current.caption}:${current.takenOn}`}
+              onSubmit={(event) => void handleSave(event)}
+              className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
+            >
+              <TextField
+                label="Caption"
+                name="caption"
+                autoComplete="off"
+                maxLength={MAX_CAPTION_LENGTH}
+                placeholder="New body"
+                defaultValue={current.caption}
+              />
+              <TextField
+                label="Taken on"
+                name="takenOn"
+                type="date"
+                required
+                max={todayInputValue()}
+                defaultValue={current.takenOn}
+              />
+              <Button type="submit" variant="confirm">
+                Save
+              </Button>
+            </form>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex gap-2">
                 <Button
                   variant="secondary"
                   className="w-11 rounded-full px-0"
                   aria-label="Previous photo"
-                  aria-disabled={count < 2}
+                  aria-disabled={visible.length < 2}
                   onClick={() => {
                     step(-1);
                   }}
@@ -284,7 +390,7 @@ function GalleryForOwner({
                   variant="secondary"
                   className="w-11 rounded-full px-0"
                   aria-label="Next photo"
-                  aria-disabled={count < 2}
+                  aria-disabled={visible.length < 2}
                   onClick={() => {
                     step(1);
                   }}
