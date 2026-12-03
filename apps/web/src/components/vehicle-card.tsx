@@ -67,6 +67,11 @@ export const VehicleCard = memo(function VehicleCard({
         <TypeIcon aria-hidden className="size-5" />
         {vehicleTypeLabels[vehicle.type]}
         {sold ? <Badge>Sold</Badge> : null}
+        {row.dueCount > 0 ? (
+          <Badge className="bg-brand text-on-brand">
+            {row.dueCount === 1 ? "1 job due" : `${row.dueCount} jobs due`}
+          </Badge>
+        ) : null}
       </p>
       <h2
         className={cn(

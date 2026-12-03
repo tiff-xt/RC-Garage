@@ -89,12 +89,17 @@ export function selectLatestEvent(
 }
 
 /**
- * Only entries a person wrote can be corrected or deleted. Entries the app
+ * Only entries a person wrote (notes, maintenance, runs) can be corrected
+ * or deleted. Entries the app
  * records itself (rig added, part swapped, spec changed) are locked so the
  * history stays trustworthy.
  */
 export function isEntryEditable(event: VehicleEvent): boolean {
-  return event.type === "note" || event.type === "maintenance";
+  return (
+    event.type === "note" ||
+    event.type === "maintenance" ||
+    event.type === "run"
+  );
 }
 
 /** Case-insensitive match of a search term against the text of an entry. */

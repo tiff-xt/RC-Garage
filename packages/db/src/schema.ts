@@ -34,6 +34,7 @@ export const vehicles = pgTable(
     specs: jsonb("specs").$type<Record<string, string>>().notNull().default({}),
     purchasedOn: date("purchased_on"),
     soldOn: date("sold_on"),
+    reminders: jsonb("reminders").$type<unknown[]>().notNull().default([]),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
     updatedAt: timestamptz("updated_at").notNull().defaultNow(),
   },

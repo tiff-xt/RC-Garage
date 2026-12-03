@@ -37,6 +37,10 @@ export interface AnalyticsEvents {
   "Part Installed": { source: string; hasBrand: boolean };
   "Part Removed": { source: string };
   "Entry Added": { kind: string; source: string };
+  "Run Logged": { source: string };
+  "Reminder Added": { by: "runs" | "days" | "both" };
+  "Reminder Done": { wasDue: boolean };
+  "Reminder Deleted": Record<string, never>;
   "Entry Edited": Record<string, never>;
   "Entry Deleted": Record<string, never>;
   "Photos Added": { count: number };

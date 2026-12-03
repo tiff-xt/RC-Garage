@@ -267,5 +267,32 @@ export function buildTools(
         return { result: awaiting };
       },
     }),
+
+    propose_log_run: tool({
+      description:
+        "Propose logging that a rig was run, driven or flown, with how many battery packs or fuel tanks went through it. Use it when the person says they ran, drove, raced, bashed or flew a rig. Runs are what maintenance reminders count.",
+      inputSchema: z.object({
+        rig: rigField,
+        packs: z
+          .number()
+          .int()
+          .min(1)
+          .max(99)
+          .describe("Packs or tanks used. Use 1 if the person did not say."),
+        note: z.string().max(1000).optional(),
+      }),
+      execute: ({ rig, packs, note }) => {
+        const vehicle = resolveRig(data, rig, focus);
+        if (typeof vehicle === "string") return { error: vehicle };
+        proposals.push({
+          kind: "log_run",
+          vehicleId: vehicle.id,
+          vehicleName: vehicle.name,
+          packs,
+          ...(note ? { note } : {}),
+        });
+        return { result: awaiting };
+      },
+    }),
   };
 }

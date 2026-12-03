@@ -83,6 +83,27 @@ function counted(service: GarageService): GarageService {
       });
       return result;
     },
+    async logRun(input) {
+      const result = await service.logRun(input);
+      track("Run Logged", { source: input.source ?? "manual" });
+      return result;
+    },
+    async addReminder(input) {
+      const result = await service.addReminder(input);
+      track("Reminder Added", {
+        by:
+          input.everyRuns && input.everyDays
+            ? "both"
+            : input.everyRuns
+              ? "runs"
+              : "days",
+      });
+      return result;
+    },
+    async deleteReminder(input) {
+      await service.deleteReminder(input);
+      track("Reminder Deleted");
+    },
     async updateEntry(input) {
       const result = await service.updateEntry(input);
       track("Entry Edited");

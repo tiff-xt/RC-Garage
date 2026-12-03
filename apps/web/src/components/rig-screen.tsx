@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  countPacks,
   partLabel,
   selectProfile,
   type Component,
@@ -17,6 +18,7 @@ import {
 } from "@rc-fleets/ui";
 import {
   IconArrowLeft,
+  IconFlag,
   IconPencil,
   IconPlus,
   IconTrash,
@@ -37,34 +39,40 @@ import { HistoryList, type ListedEntry } from "./history-list";
 import { RigFormFields } from "./rig-form";
 import { RigGallery } from "./rig-gallery";
 import { ShareRig } from "./share-rig";
-import { AddEntryForm, InstallPartForm } from "./rig-forms";
+import { AddEntryForm, InstallPartForm, LogRunForm } from "./rig-forms";
+import { RigReminders } from "./rig-reminders";
 
 const logTabs = [
-  { id: "install", label: "Part install" },
-  { id: "entry", label: "Maintenance or note" },
+  { id: "run", label: "Run" },
+  { id: "install", label: "Part" },
+  { id: "entry", label: "Work or note" },
 ] as const;
 type LogTab = (typeof logTabs)[number]["id"];
 
 /**
- * The two log forms behind tabs. Both forms stay mounted, so switching tabs
+ * The log forms behind tabs. Every form stays mounted, so switching tabs
  * never loses what was typed. Arrow keys move between tabs, as the tab
  * pattern expects.
  */
 function LogTabs({
   vehicleId,
   vehicleType,
+  initialTab,
 }: {
   vehicleId: string;
   vehicleType: VehicleType;
+  initialTab: LogTab;
 }) {
-  const [active, setActive] = useState<LogTab>("install");
+  const [active, setActive] = useState<LogTab>(initialTab);
   const baseId = useId();
   const tabRefs = useRef(new Map<LogTab, HTMLButtonElement>());
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    const next = active === "install" ? "entry" : "install";
+    const index = logTabs.findIndex((tab) => tab.id === active);
+    const step = event.key === "ArrowRight" ? 1 : logTabs.length - 1;
+    const next = logTabs[(index + step) % logTabs.length]?.id ?? active;
     setActive(next);
     tabRefs.current.get(next)?.focus();
   }
@@ -77,7 +85,7 @@ function LogTabs({
         role="tablist"
         aria-label="What to log"
         onKeyDown={handleKeyDown}
-        className="grid grid-cols-2 gap-1 rounded-full bg-surface-raised p-1"
+        className="grid grid-cols-3 gap-1 rounded-full bg-surface-raised p-1"
       >
         {logTabs.map((tab) => (
           <button
@@ -111,7 +119,9 @@ function LogTabs({
           aria-labelledby={`${baseId}-tab-${tab.id}`}
           hidden={active !== tab.id}
         >
-          {tab.id === "install" ? (
+          {tab.id === "run" ? (
+            <LogRunForm vehicleId={vehicleId} vehicleType={vehicleType} />
+          ) : tab.id === "install" ? (
             <InstallPartForm vehicleId={vehicleId} vehicleType={vehicleType} />
           ) : (
             <AddEntryForm vehicleId={vehicleId} />
@@ -136,7 +146,8 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   const [removingPart, setRemovingPart] = useState<Component | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [editingRig, setEditingRig] = useState(false);
-  const [logging, setLogging] = useState(false);
+  // Which tab the log dialog opens on, or null while it is closed.
+  const [logging, setLogging] = useState<LogTab | null>(null);
   const [partsStatus, setPartsStatus] = useState<FormStatusState | null>(null);
   const [historyStatus, setHistoryStatus] = useState<FormStatusState | null>(
     null,
@@ -220,6 +231,17 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
               {garage.mode === "account" ? (
                 <ShareRig vehicleId={vehicle.id} vehicleName={vehicle.name} />
               ) : null}
+              {vehicle.soldOn ? null : (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setLogging("run");
+                  }}
+                >
+                  <IconFlag aria-hidden className="size-5" />
+                  Log a run
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -263,6 +285,10 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
             <div>
               <dt className="text-sm text-fg-muted">Parts fitted</dt>
               <dd className="text-lg font-semibold">{components.length}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-fg-muted">Packs run</dt>
+              <dd className="text-lg font-semibold">{countPacks(history)}</dd>
             </div>
             <div>
               <dt className="text-sm text-fg-muted">Log entries</dt>
@@ -343,6 +369,10 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
             <FormStatus status={partsStatus} />
           </Card>
 
+          {vehicle.soldOn ? null : (
+            <RigReminders vehicle={vehicle} history={history} />
+          )}
+
           <Card className="flex flex-col gap-4">
             <SectionHeading>Specs</SectionHeading>
             {specs.length === 0 ? (
@@ -415,7 +445,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
           vehicleId={vehicle.id}
           vehicleName={vehicle.name}
           onLogByHand={() => {
-            setLogging(true);
+            setLogging("install");
           }}
         />
       ) : (
@@ -423,7 +453,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
           size="lg"
           className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 rounded-full shadow-card sm:right-6 sm:bottom-6"
           onClick={() => {
-            setLogging(true);
+            setLogging("install");
           }}
         >
           <IconPlus aria-hidden className="size-5" />
@@ -431,13 +461,19 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
         </Button>
       )}
       <Dialog
-        open={logging}
+        open={logging !== null}
         onClose={() => {
-          setLogging(false);
+          setLogging(null);
         }}
         title={`Log on ${vehicle.name}`}
       >
-        <LogTabs vehicleId={vehicle.id} vehicleType={vehicle.type} />
+        {/* Keyed so that each opening starts on the tab that was asked for. */}
+        <LogTabs
+          key={logging ?? "closed"}
+          vehicleId={vehicle.id}
+          vehicleType={vehicle.type}
+          initialTab={logging ?? "install"}
+        />
       </Dialog>
       <Dialog
         open={editingRig}
