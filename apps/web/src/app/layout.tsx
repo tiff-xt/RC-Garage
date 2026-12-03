@@ -27,8 +27,15 @@ export const metadata: Metadata = {
   },
   description: brand.description,
   applicationName: brand.name,
-  // The icon phones use when the site is added to the home screen.
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  // Listed in full: naming any icon here switches off the automatic link
+  // to app/icon.svg, which is what left browser tabs without one.
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
   appleWebApp: { capable: true, title: brand.name, statusBarStyle: "black" },
   // Lets link previews resolve images and links against the real address.
   metadataBase: new URL(brand.url),

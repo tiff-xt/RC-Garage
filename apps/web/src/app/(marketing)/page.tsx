@@ -6,15 +6,17 @@ import {
   IconTool,
   type Icon,
 } from "@tabler/icons-react";
-import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import chatDark from "@/assets/screens/chat-dark.png";
 import chatLight from "@/assets/screens/chat-light.png";
+import garageDark from "@/assets/screens/garage-dark.png";
+import garageLight from "@/assets/screens/garage-light.png";
 import gearDark from "@/assets/screens/gear-dark.png";
 import gearLight from "@/assets/screens/gear-light.png";
 import upkeepDark from "@/assets/screens/upkeep-dark.png";
 import upkeepLight from "@/assets/screens/upkeep-light.png";
 import { ChatDemo } from "@/components/chat-demo";
+import { ScreenTour, type TourScreen } from "@/components/screen-tour";
 import { Workbench } from "@/components/workbench";
 import { DEFAULT_DAILY_LIMIT } from "@/lib/chat-types";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
@@ -75,36 +77,35 @@ const logbook: { month: string; lines: LogLine[] }[] = [
   },
 ];
 
-interface Screen {
-  light: StaticImageData;
-  dark: StaticImageData;
-  title: string;
-  body: string;
-  alt: string;
-}
-
 // Real screenshots of the app, taken on a phone-sized screen.
-const screens: Screen[] = [
+const screens: TourScreen[] = [
   {
     light: chatLight,
     dark: chatDark,
-    title: "Say it, then confirm it",
-    body: "The assistant prepares the change. Nothing is saved until you tap.",
+    title: "Say it, and it is logged",
+    body: "Tell the assistant what you did the way you would text a friend. It prepares the entry, with the packs and the battery you used.",
     alt: "The chat on a rig's page. The message says: I ran 3 packs today with 6S #1. The assistant has prepared a card reading: Log a run on Kraton 6S, 3 packs, using 6S #1, with a Save to history button.",
+  },
+  {
+    light: garageLight,
+    dark: garageDark,
+    title: "It tells you what is due",
+    body: "Reminders count the packs you run. When a job comes round it goes to the top of your garage, with your open to-dos.",
+    alt: "The garage page. A Needs attention list shows Change diff oil due on Kraton 6S with a Done button, and two to-dos. Below it are cards for each rig with packs run and last run.",
   },
   {
     light: upkeepLight,
     dark: upkeepDark,
-    title: "It tells you what is due",
-    body: "Reminders count the packs you run and flag the job when it comes round.",
-    alt: "A rig's page showing its current parts with prices, and reminders. Change diff oil is marked Due at 3 of 3 packs. The chat box sits along the bottom.",
+    title: "Every rig, down to the pinion",
+    body: "What is fitted now and since when, what it cost, the specs you care about and the full history behind them.",
+    alt: "A rig's page showing its reminders, to-do list and current parts: a Hobbywing Max6 ESC, a Hobbywing 4985 motor and Pro-Line Badlands tires, each with a price.",
   },
   {
     light: gearLight,
     dark: gearDark,
     title: "Packs and spares, too",
-    body: "Battery cycles count themselves, and parts you pull wait in the bin.",
-    alt: "The Gear page listing batteries with their cells, capacity and cycle counts, and a parts bin with spare parts.",
+    body: "Battery cycles count themselves, internal resistance is tracked by date, and parts you pull wait in the bin.",
+    alt: "The Gear page listing three batteries with their internal resistance and cycle counts, and a button to add a cycle to each.",
   },
 ];
 
@@ -188,32 +189,31 @@ export default function LandingPage() {
 
       {/* The radio: chat is the main way in, so it gets the first full stop. */}
       <section aria-labelledby="chat-heading" className="bg-surface">
-        <div
-          className={`${container} grid gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16`}
-        >
-          <div className="flex flex-col gap-10">
-            <h2 id="chat-heading" className={sectionTitle}>
-              Just tell it
-            </h2>
-            <dl className="flex flex-col gap-8">
-              {chatPoints.map((point) => (
-                <div key={point.title} className="flex flex-col gap-2">
-                  <dt className="text-xl font-semibold">{point.title}</dt>
-                  <dd className="max-w-md text-fg-muted">{point.body}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="max-w-md text-[0.9375rem] text-fg-muted">
-              Chat comes with a free account, with {DEFAULT_DAILY_LIMIT}{" "}
-              messages a day included. Want more? Connect your own AI key in
-              Settings. Everything else works without an account, by hand.
-            </p>
-          </div>
+        <div className={`${container} flex flex-col gap-10 py-14 sm:py-20`}>
+          <h2 id="chat-heading" className={sectionTitle}>
+            Just tell it
+          </h2>
+          <dl className="grid gap-8 md:grid-cols-3">
+            {chatPoints.map((point) => (
+              <div
+                key={point.title}
+                className="flex flex-col gap-2 border-l-4 border-line pl-5"
+              >
+                <dt className="text-xl font-semibold">{point.title}</dt>
+                <dd className="text-fg-muted">{point.body}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="max-w-2xl text-[0.9375rem] text-fg-muted">
+            Chat comes with a free account, with {DEFAULT_DAILY_LIMIT} messages
+            a day included. Want more? Connect your own AI key in Settings.
+            Everything else works without an account, by hand.
+          </p>
           <div className="flex flex-col gap-4">
             <Workbench />
             <p className="text-[0.9375rem] text-fg-muted">
               Prefer to tap? This bench is a simplified taste of logging by
-              hand. The real screens are further down.
+              hand.
             </p>
           </div>
         </div>
@@ -300,34 +300,11 @@ export default function LandingPage() {
               The real thing
             </h2>
             <p className="max-w-xl text-lg text-fg-muted">
-              Screenshots of the app itself, on a phone. It works the same on a
-              laptop at the bench.
+              Screenshots of the app itself, on a phone. On a laptop at the
+              bench the same screens get more room.
             </p>
           </div>
-          <ul className="grid gap-10 sm:grid-cols-3 sm:gap-6 lg:gap-10">
-            {screens.map((screen) => (
-              <li key={screen.title} className="flex flex-col gap-5">
-                <div className="mx-auto w-full max-w-xs overflow-hidden rounded-[2rem] border-4 border-border-strong bg-bg shadow-card">
-                  <Image
-                    src={screen.light}
-                    alt={screen.alt}
-                    sizes="(min-width: 640px) 30vw, 20rem"
-                    className="h-auto w-full dark:hidden"
-                  />
-                  <Image
-                    src={screen.dark}
-                    alt={screen.alt}
-                    sizes="(min-width: 640px) 30vw, 20rem"
-                    className="hidden h-auto w-full dark:block"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <h3 className="text-xl font-semibold">{screen.title}</h3>
-                  <p className="text-fg-muted">{screen.body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <ScreenTour screens={screens} />
         </div>
       </section>
 
