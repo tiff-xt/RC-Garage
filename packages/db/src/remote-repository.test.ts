@@ -1,7 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import { createGarageService } from "@rc-fleets/core";
+import {
+  createGarageService,
+  MemoryGarageRepository,
+  type GarageData,
+} from "@rc-fleets/core";
 import { beforeAll, describe, expect, it } from "vitest";
+import { createLocalFirstRepository } from "./local-first-repository";
 import {
   RemoteGarageRepository,
   type GarageBackend,
@@ -864,5 +869,87 @@ describe("remote garage repository on the real database setup", () => {
     const stored = (await service.getVehicleProfile(rig.id))?.vehicle;
     expect(stored?.specs).toEqual({ Pinion: "21T" });
     expect(stored?.setups).toMatchObject([{ name: "Base" }]);
+  });
+
+  it("local-first: recorded batches rebuild the same garage in the database", async () => {
+    const CAROL = "00000000-0000-4000-8000-00000000000c";
+    await db.query("insert into auth.users (id) values ($1)", [CAROL]);
+    const backend = backendFor(CAROL);
+    const local = new MemoryGarageRepository();
+    const batches: GarageOp[][] = [];
+    const service = createGarageService(
+      createLocalFirstRepository(local, (ops) => batches.push(ops)),
+    );
+
+    // A day at the track with no signal: nothing reaches the database.
+    const rig = await service.createVehicle({
+      ownerId: CAROL,
+      name: "Offline rig",
+      type: "truck",
+      specs: { Pinion: "18T" },
+      purchasePrice: 400,
+    });
+    await service.installPart({
+      vehicleId: rig.id,
+      slot: "esc",
+      name: "Stock",
+    });
+    await service.installPart({
+      vehicleId: rig.id,
+      slot: "esc",
+      name: "Max6",
+      brand: "Hobbywing",
+      price: 159.99,
+      keepReplaced: true,
+    });
+    const pack = await service.addBattery({ ownerId: CAROL, name: "6S #1" });
+    await service.logRun({
+      vehicleId: rig.id,
+      packs: 2,
+      batteryIds: [pack.id],
+    });
+    const reminder = await service.addReminder({
+      vehicleId: rig.id,
+      title: "Diff oil",
+      everyRuns: 2,
+    });
+    await service.completeReminder({
+      vehicleId: rig.id,
+      reminderId: reminder.id,
+    });
+    await service.addTodo({ vehicleId: rig.id, text: "Order arms" });
+    await service.saveSetup({ vehicleId: rig.id, name: "Base" });
+    const note = await service.addNote({ vehicleId: rig.id, summary: "Typo" });
+    await service.updateEntry({
+      eventId: note.id,
+      summary: "Fixed",
+      occurredAt: note.occurredAt,
+    });
+    const copy = await service.duplicateVehicle({ vehicleId: rig.id });
+    await service.deleteVehicle(copy.id);
+    // A change that fails validation leaves no trace in either place.
+    const before = batches.length;
+    await expect(
+      service.installPart({ vehicleId: rig.id, slot: "", name: "" }),
+    ).rejects.toThrow();
+    await expect(service.deleteVehicle("missing")).rejects.toThrow();
+    expect(batches).toHaveLength(before);
+    expect(await new RemoteGarageRepository(backend).loadAll()).toMatchObject({
+      vehicles: [],
+    });
+
+    // Back in range: the batches are sent in order.
+    for (const ops of batches) await backend.applyOps(ops);
+
+    const sortById = (data: GarageData): GarageData => ({
+      vehicles: [...data.vehicles].sort((a, b) => a.id.localeCompare(b.id)),
+      components: [...data.components].sort((a, b) => a.id.localeCompare(b.id)),
+      events: [...data.events].sort((a, b) => a.id.localeCompare(b.id)),
+      items: [...data.items].sort((a, b) => a.id.localeCompare(b.id)),
+    });
+    const stored = await new RemoteGarageRepository(backend).loadAll();
+    expect(sortById(stored)).toEqual(sortById(local.getData()));
+    expect(stored.vehicles).toHaveLength(1);
+    expect(stored.items).toHaveLength(2);
   });
 });

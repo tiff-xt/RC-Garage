@@ -7,9 +7,21 @@ import {
   type GarageData,
   type GarageService,
 } from "@rc-fleets/core";
-import { RemoteGarageRepository } from "@rc-fleets/db";
+import {
+  createLocalFirstRepository,
+  RemoteGarageRepository,
+  SaveError,
+  type GarageBackend,
+  type GarageOp,
+} from "@rc-fleets/db";
 import { createSupabaseBackend } from "@rc-fleets/db/supabase";
 import { ZodError } from "zod";
+import {
+  readCachedGarage,
+  readOutbox,
+  writeCachedGarage,
+  writeOutbox,
+} from "./garage-cache";
 import { deletePhotoFilesForVehicle } from "./photos";
 import type { Session } from "./session";
 import { getSupabase } from "./supabase";
@@ -32,6 +44,13 @@ export interface GarageSnapshot {
   loadFailed: boolean;
   /** True when stored guest data could not be read and a fresh garage was started. */
   startedFresh: boolean;
+  /**
+   * Set only when offline sync is on. True while the database cannot be
+   * reached and the garage shown is the copy saved in this browser.
+   */
+  offline?: boolean;
+  /** Changes made here that have not reached the database yet. */
+  pendingChanges?: number;
 }
 
 export interface GarageStore {
@@ -235,10 +254,169 @@ class AccountGarageStore extends BaseStore implements GarageStore {
   }
 }
 
+// Signed in, with offline sync
+
+/**
+ * A signed-in person's garage, kept in this browser and synced with the
+ * database in the background.
+ *
+ * The screens read and change a local copy, so nothing waits for the
+ * network and everything works with no signal. Each change is also queued
+ * as the exact batch the database needs, saved in the browser, and sent in
+ * order when there is a connection. Once the queue is empty the local copy
+ * is refreshed from the database, which stays the source of truth.
+ *
+ * Used only when NEXT_PUBLIC_OFFLINE_SYNC is "on".
+ */
+class SyncedAccountStore extends BaseStore implements GarageStore {
+  readonly service: GarageService;
+  private readonly backend: GarageBackend;
+  private readonly remote: RemoteGarageRepository;
+  private readonly local: MemoryGarageRepository;
+  private outbox: GarageOp[][];
+  /** Goes up with every local change, to spot changes made mid-refresh. */
+  private version = 0;
+  private syncing = false;
+  private syncAgain = false;
+  private offline = false;
+  private rejected = false;
+  private loaded: boolean;
+  private retryTimer: number | undefined;
+
+  constructor(private readonly userId: string) {
+    super();
+    const supabase = getSupabase();
+    if (!supabase) throw new Error("Supabase is not configured.");
+    this.backend = createSupabaseBackend(supabase);
+    this.remote = new RemoteGarageRepository(this.backend);
+
+    const cached = readCachedGarage(userId);
+    this.outbox = readOutbox(userId);
+    this.loaded = cached !== null;
+    this.local = new MemoryGarageRepository(cached ?? emptyGarageData(), {
+      onChange: (data) => {
+        this.version += 1;
+        writeCachedGarage(this.userId, data);
+        this.publishData(data);
+      },
+    });
+    this.service = createGarageService(
+      createLocalFirstRepository(this.local, (ops) => {
+        this.outbox.push(ops);
+        // If the browser cannot store the waiting change, say so: closing
+        // the page before it is sent would lose it.
+        if (!writeOutbox(this.userId, this.outbox)) this.rejected = true;
+        this.publishData(this.local.getData());
+        void this.sync();
+      }),
+    );
+    // Show the saved copy straight away, then catch up with the database.
+    if (cached) this.publishData(cached);
+
+    window.addEventListener("online", () => void this.sync());
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") void this.sync();
+    });
+    void this.sync();
+  }
+
+  private publishData(data: GarageData, loadFailed = false): void {
+    this.publish({
+      data,
+      ownerId: this.userId,
+      mode: "account",
+      saveFailed: this.rejected,
+      loadFailed,
+      startedFresh: false,
+      offline: this.offline,
+      pendingChanges: this.outbox.length,
+    });
+  }
+
+  /** Notes that the database is out of reach, and tries again in a while. */
+  private wentOffline(): void {
+    this.offline = true;
+    // With a saved copy this is just being offline. Without one there is
+    // nothing to show, which is a failed load.
+    this.publishData(this.local.getData(), !this.loaded);
+    // The browser's "online" event is not reliable on a weak signal.
+    window.clearTimeout(this.retryTimer);
+    this.retryTimer = window.setTimeout(() => void this.sync(), 30_000);
+  }
+
+  /** Sends waiting changes in order, then refreshes from the database. */
+  private async sync(): Promise<void> {
+    if (this.syncing) {
+      this.syncAgain = true;
+      return;
+    }
+    this.syncing = true;
+    try {
+      while (this.outbox.length > 0) {
+        const batch = this.outbox[0];
+        if (!batch) break;
+        try {
+          await this.backend.applyOps(batch);
+        } catch (error) {
+          if (error instanceof SaveError && !error.retryable) {
+            // The database refused this change, and would again. Drop it,
+            // say so, and let the refresh below put the screen right.
+            this.rejected = true;
+          } else {
+            this.wentOffline();
+            return;
+          }
+        }
+        this.outbox.shift();
+        writeOutbox(this.userId, this.outbox);
+      }
+
+      const versionAtStart = this.version;
+      let fresh: GarageData;
+      try {
+        fresh = await this.remote.loadAll();
+      } catch {
+        this.wentOffline();
+        return;
+      }
+      this.offline = false;
+      // A change made while the refresh was in flight is newer than what
+      // came back. Keep the local copy and let the next round catch up.
+      if (this.version === versionAtStart && this.outbox.length === 0) {
+        this.loaded = true;
+        this.local.replaceData(fresh, { silent: true });
+        writeCachedGarage(this.userId, fresh);
+        this.publishData(fresh);
+      } else {
+        this.publishData(this.local.getData());
+        this.syncAgain = true;
+      }
+    } finally {
+      this.syncing = false;
+      if (this.syncAgain && !this.offline) {
+        this.syncAgain = false;
+        void this.sync();
+      }
+    }
+  }
+
+  async clear(): Promise<void> {
+    const { vehicles, items } = this.local.getData();
+    for (const vehicle of vehicles) {
+      await deletePhotoFilesForVehicle(vehicle.id);
+      await this.service.deleteVehicle(vehicle.id);
+    }
+    for (const item of items) await this.service.deleteItem(item.id);
+  }
+}
+
+/** Whether signed-in garages are kept in the browser and synced. */
+const offlineSync = process.env.NEXT_PUBLIC_OFFLINE_SYNC === "on";
+
 // Choosing between them
 
 let guestStore: GuestGarageStore | undefined;
-let accountStore: { userId: string; store: AccountGarageStore } | undefined;
+let accountStore: { userId: string; store: GarageStore } | undefined;
 let currentStore: GarageStore | undefined;
 
 /** The guest garage kept in this browser. Browser only. */
@@ -257,7 +435,9 @@ export function storeFor(session: Session): GarageStore | null {
   if (accountStore?.userId !== session.userId) {
     accountStore = {
       userId: session.userId,
-      store: new AccountGarageStore(session.userId),
+      store: offlineSync
+        ? new SyncedAccountStore(session.userId)
+        : new AccountGarageStore(session.userId),
     };
   }
   currentStore = accountStore.store;

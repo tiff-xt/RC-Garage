@@ -5,6 +5,7 @@ import type {
   SignUpInput,
   SocialProviderId,
 } from "@rc-fleets/core";
+import { clearCachedGarages } from "./garage-cache";
 import { socialReturnPath } from "./social-login";
 import { getSupabase, supabaseConfigured } from "./supabase";
 
@@ -130,6 +131,7 @@ export function getAuthClient(): AuthClient {
     },
 
     async signOut() {
+      clearCachedGarages();
       await supabase.auth.signOut();
     },
   };
