@@ -37,6 +37,7 @@ export interface AnalyticsEvents {
   "Entry Edited": Record<string, never>;
   "Entry Deleted": Record<string, never>;
   "Photos Added": { count: number };
+  "Chat Opened": { from: "dock message" | "dock button" };
   "Chat Message Sent": { from: "rig" | "chat page"; ownKey: boolean };
   "Chat Limit Reached": { limit: "daily" | "shared quota" };
   "Chat Change Saved": { changes: number };

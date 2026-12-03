@@ -12,7 +12,6 @@ import {
 } from "@rc-garage/ui";
 import {
   IconArrowLeft,
-  IconMessageCircle,
   IconPencil,
   IconPlus,
   IconTrash,
@@ -25,7 +24,7 @@ import type { FormStatusState } from "@/lib/forms";
 import { deletePhotoFilesForVehicle } from "@/lib/photos";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
-import { ChatPanel } from "./chat-panel";
+import { ChatDock } from "./chat-dock";
 import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
 import { FormStatus } from "./form-status";
 import { GarageLoading, RigNotFound } from "./garage-states";
@@ -127,7 +126,6 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [editingRig, setEditingRig] = useState(false);
   const [logging, setLogging] = useState(false);
-  const [asking, setAsking] = useState(false);
   const [partsStatus, setPartsStatus] = useState<FormStatusState | null>(null);
   const [historyStatus, setHistoryStatus] = useState<FormStatusState | null>(
     null,
@@ -142,6 +140,9 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   const specs = Object.entries(vehicle.specs);
   const makeModel = [vehicle.make, vehicle.model].filter(Boolean).join(" ");
   const latest = history[0];
+  // With the assistant on, a chat dock sits along the bottom of the page.
+  // It needs an account, because a guest's garage never leaves the browser.
+  const hasDock = Boolean(assistantEnabled) && garage.mode === "account";
 
   async function handleRemovePart(component: Component) {
     const event = await garageService().removePart({
@@ -161,7 +162,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   }
 
   return (
-    // Bottom padding leaves room for the floating Log button.
+    // Bottom padding leaves room for the chat dock or the Log button.
     <div className="flex flex-col gap-6 pb-20">
       <Link
         href="/garage"
@@ -203,18 +204,6 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
               </DisplayHeading>
             </div>
             <div className="flex flex-wrap gap-2">
-              {/* The assistant works on a garage saved to an account. */}
-              {assistantEnabled && garage.mode === "account" ? (
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setAsking(true);
-                  }}
-                >
-                  <IconMessageCircle aria-hidden className="size-5" />
-                  Ask
-                </Button>
-              ) : null}
               {/* A guest's rigs live in their browser, so there is nothing
                   on the server to share. */}
               {garage.mode === "account" ? (
@@ -301,7 +290,9 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
             <SectionHeading>Current parts</SectionHeading>
             {components.length === 0 ? (
               <p className="text-fg-muted">
-                Nothing fitted yet. Use Log something to add a part.
+                {hasDock
+                  ? "Nothing fitted yet. Tell the assistant below what you installed, or tap the plus to add it by hand."
+                  : "Nothing fitted yet. Use Log something to add a part."}
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
@@ -404,20 +395,30 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
         }}
       />
       {/*
-        Logging is the thing people come to this page to do, so its button
-        floats in the corner and is always in reach, above the tab bar on
-        phones.
+        Logging is the thing people come to this page to do, so the way to
+        do it floats at the bottom and is always in reach, above the tab bar
+        on phones: the chat dock, or a plain button where there is no chat.
       */}
-      <Button
-        size="lg"
-        className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 rounded-full shadow-card sm:right-6 sm:bottom-6"
-        onClick={() => {
-          setLogging(true);
-        }}
-      >
-        <IconPlus aria-hidden className="size-5" />
-        Log something
-      </Button>
+      {hasDock ? (
+        <ChatDock
+          vehicleId={vehicle.id}
+          vehicleName={vehicle.name}
+          onLogByHand={() => {
+            setLogging(true);
+          }}
+        />
+      ) : (
+        <Button
+          size="lg"
+          className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 rounded-full shadow-card sm:right-6 sm:bottom-6"
+          onClick={() => {
+            setLogging(true);
+          }}
+        >
+          <IconPlus aria-hidden className="size-5" />
+          Log something
+        </Button>
+      )}
       <Dialog
         open={logging}
         onClose={() => {
@@ -426,15 +427,6 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
         title={`Log on ${vehicle.name}`}
       >
         <LogTabs vehicleId={vehicle.id} />
-      </Dialog>
-      <Dialog
-        open={asking}
-        onClose={() => {
-          setAsking(false);
-        }}
-        title={`Ask about ${vehicle.name}`}
-      >
-        <ChatPanel vehicleId={vehicle.id} vehicleName={vehicle.name} compact />
       </Dialog>
       <Dialog
         open={editingRig}

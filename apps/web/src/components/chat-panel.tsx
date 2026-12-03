@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useState,
@@ -42,6 +43,11 @@ export interface ChatPanelProps {
   vehicleName?: string;
   /** A shorter panel, for use inside a dialog. */
   compact?: boolean;
+  /**
+   * A message typed before the panel opened, such as in the dock on a rig's
+   * page. It is sent once the panel has found the conversation to carry on.
+   */
+  initialMessage?: string;
 }
 
 type View = { kind: "list" } | { kind: "thread"; threadId: string | null };
@@ -186,13 +192,19 @@ const theirs = cn(bubble, "self-start rounded-bl-sm bg-surface-raised");
  * Conversations with the assistant: a list of earlier ones and the one that
  * is open. The same panel serves the Chat page and the Ask dialog on a rig.
  */
-export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
+export function ChatPanel({
+  vehicleId,
+  vehicleName,
+  compact,
+  initialMessage,
+}: ChatPanelProps) {
   const garage = useGarage();
   const [threads, setThreads] = useState<ChatThread[] | null>(null);
   const [view, setView] = useState<View>({ kind: "thread", threadId: null });
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
-  const [sending, setSending] = useState<string | null>(null);
+  // A message typed before opening shows at once, while the panel loads.
+  const [sending, setSending] = useState<string | null>(initialMessage ?? null);
   const [problem, setProblem] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
   /** Shown under a problem that a trip to Settings can sort out. */
@@ -223,6 +235,14 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
     }
   }
 
+  // Sends the message the panel was opened with, into the conversation the
+  // first load settled on. Says whether there was one to send.
+  const sendFirst = useEffectEvent((threadId: string | null): boolean => {
+    if (!initialMessage) return false;
+    void handleSend(initialMessage, threadId);
+    return true;
+  });
+
   // First load: carry on the latest conversation about this rig, or show
   // the list on the Chat page. With no earlier chats, start a new one.
   useEffect(() => {
@@ -232,17 +252,20 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
         if (cancelled) return;
         setThreads(loaded);
         const latest = loaded[0];
-        if (!latest) return;
-        if (vehicleId) {
+        if (latest && vehicleId) {
           setView({ kind: "thread", threadId: latest.id });
-          void showThread(latest.id);
-        } else {
+          void showThread(latest.id).then(() => {
+            if (!cancelled) sendFirst(latest.id);
+          });
+        } else if (!sendFirst(null) && latest) {
+          // Nothing to send and earlier chats exist: show the list.
           setView({ kind: "list" });
         }
       })
       .catch(() => {
         if (cancelled) return;
         setThreads([]);
+        setSending(null);
         setProblem("Your chats could not be loaded. Try again.");
       });
     return () => {
@@ -288,8 +311,10 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
     }
   }
 
-  async function handleSend(text: string) {
-    const threadId = view.kind === "thread" ? view.threadId : null;
+  async function handleSend(
+    text: string,
+    threadId = view.kind === "thread" ? view.threadId : null,
+  ) {
     setSending(text);
     setDraft("");
     setProblem(null);
@@ -341,15 +366,18 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
     }
   }
 
-  const height = compact ? "h-[46dvh]" : "h-[min(56dvh,34rem)]";
+  const height = compact ? "h-[50dvh]" : "h-[min(56dvh,34rem)]";
 
-  if (threads === null) {
+  // With a message already on its way, skip the loading line and show it.
+  if (threads === null && !sending) {
     return (
       <p role="status" className="py-10 text-center text-fg-muted">
         Loading your chats…
       </p>
     );
   }
+
+  const known = threads ?? [];
 
   if (view.kind === "list") {
     return (
@@ -362,7 +390,7 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
           {problem}
         </p>
         <ul className="flex flex-col gap-2">
-          {threads.map((thread) => {
+          {known.map((thread) => {
             const rig = thread.vehicleId
               ? rigNames.get(thread.vehicleId)
               : undefined;
@@ -445,7 +473,7 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      {threads.length > 0 ? (
+      {known.length > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Button
             variant="ghost"
@@ -563,6 +591,11 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
             setDraft(event.target.value);
           }}
           onKeyDown={handleKeyDown}
+          // Opened empty from a rig's page, the next thing to do is type.
+          // Opened with a message, the reply is what matters, so the phone
+          // keyboard stays out of its way.
+          // eslint-disable-next-line jsx-a11y/no-autofocus
+          autoFocus={compact && !initialMessage}
           placeholder={vehicleName ? `Message about ${vehicleName}` : "Message"}
           className="min-h-11 w-full min-w-0 resize-none rounded-control border border-border-strong bg-surface px-3 py-2.5 text-base text-fg placeholder:text-fg-muted"
         />
