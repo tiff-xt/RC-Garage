@@ -33,7 +33,7 @@ on. Charge for new things, and for use beyond a generous free amount.
 
 ## Planned free plan
 
-- Up to **5 rigs**
+- Up to **5 active rigs**. Sold rigs do not count
 - Full history, parts and specs on those rigs
 - A daily allowance of chat messages
 - A set number of photos per rig
@@ -112,10 +112,20 @@ This is a public promise. Do not weaken it for accounts it already covers.
 The 5-rig number is not stated publicly yet, only that a limit is planned,
 which leaves room to choose a more generous number.
 
+### Decided: sold rigs do not count toward the limit
+
+Decided 2 December 2026. A rig with a sell date is a record, not a rig in
+the garage, so it does not count toward the 5. Keeping the history of
+something you sold is never penalised. Sold rigs stay fully editable, and
+the garage shows them apart from active rigs, in their own Sold section
+with a quieter card.
+
+When the limit is built, count rigs where the sell date is empty. Clearing
+a sell date brings a rig back to active, so that step has to be checked
+against the limit too, or it becomes a way around it.
+
 **Decisions still open**
 
-- Whether sold rigs count toward the limit. Suggested: they do not, so
-  that keeping a record of a rig you sold is never penalised.
 - The date the beta ends.
 
 ## Before any money is taken

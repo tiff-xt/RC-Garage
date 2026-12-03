@@ -172,8 +172,16 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
       </Link>
 
       {/* The rig's nameplate */}
-      <div className="relative overflow-hidden rounded-card border border-border bg-surface shadow-card">
-        <div aria-hidden className="hazard h-1.5" />
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-card border bg-surface",
+          // A sold rig trades the hazard stripe for a plain, quiet frame.
+          vehicle.soldOn
+            ? "border-dashed border-border-strong"
+            : "border-border shadow-card",
+        )}
+      >
+        {vehicle.soldOn ? null : <div aria-hidden className="hazard h-1.5" />}
         <TypeIcon
           aria-hidden
           stroke={1}
@@ -184,8 +192,10 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
             <div className="flex min-w-0 flex-col gap-2">
               <p className="flex items-center gap-2 text-sm font-semibold text-fg-muted">
                 <TypeIcon aria-hidden className="size-5" />
-                {vehicleTypeLabels[vehicle.type]}
-                {makeModel ? <span>, {makeModel}</span> : null}
+                <span>
+                  {vehicleTypeLabels[vehicle.type]}
+                  {makeModel ? `, ${makeModel}` : ""}
+                </span>
                 {vehicle.soldOn ? <Badge>Sold</Badge> : null}
               </p>
               <DisplayHeading className="text-5xl break-words sm:text-7xl">
@@ -231,6 +241,19 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
               </Button>
             </div>
           </div>
+          {vehicle.soldOn ? (
+            <p className="rounded-control bg-surface-raised/60 px-4 py-3">
+              <span className="font-semibold">
+                Sold on{" "}
+                <time dateTime={vehicle.soldOn}>
+                  {formatDay(vehicle.soldOn)}
+                </time>
+                .
+              </span>{" "}
+              Its history is kept as a record, and you can still edit it. To
+              bring it back into your garage, clear the sell date in Edit.
+            </p>
+          ) : null}
           {vehicle.notes ? (
             <p className="max-w-prose whitespace-pre-wrap text-fg-muted">
               {vehicle.notes}
@@ -251,16 +274,6 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
                 <dd className="text-lg font-semibold">
                   <time dateTime={vehicle.purchasedOn}>
                     {formatDay(vehicle.purchasedOn)}
-                  </time>
-                </dd>
-              </div>
-            ) : null}
-            {vehicle.soldOn ? (
-              <div>
-                <dt className="text-sm text-fg-muted">Sold</dt>
-                <dd className="text-lg font-semibold">
-                  <time dateTime={vehicle.soldOn}>
-                    {formatDay(vehicle.soldOn)}
                   </time>
                 </dd>
               </div>

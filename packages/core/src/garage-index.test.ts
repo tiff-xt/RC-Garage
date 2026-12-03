@@ -1,0 +1,171 @@
+import { describe, expect, it } from "vitest";
+import {
+  filterGarageRows,
+  isFiltering,
+  selectGarageRows,
+} from "./garage-index";
+import type { GarageData, Vehicle, VehicleEvent } from "./schemas";
+
+const at = (day: number) => new Date(Date.UTC(2026, 0, day, 12)).toISOString();
+
+function rig(id: string, extra: Partial<Vehicle> = {}): Vehicle {
+  return {
+    id,
+    ownerId: "owner",
+    name: id,
+    type: "car",
+    make: null,
+    model: null,
+    notes: null,
+    specs: {},
+    purchasedOn: null,
+    soldOn: null,
+    createdAt: at(1),
+    updatedAt: at(1),
+    ...extra,
+  };
+}
+
+function entry(id: string, vehicleId: string, day: number): VehicleEvent {
+  return {
+    id,
+    vehicleId,
+    type: "note",
+    summary: id,
+    detail: null,
+    before: null,
+    after: null,
+    source: "manual",
+    occurredAt: at(day),
+    recordedAt: at(day),
+    editedAt: null,
+  };
+}
+
+const data: GarageData = {
+  vehicles: [
+    rig("Zephyr", { type: "plane" }),
+    rig("Old Basher", { type: "truck", soldOn: "2026-01-20" }),
+    rig("Kraton", {
+      type: "truck",
+      make: "Arrma",
+      model: "8S",
+      specs: { Battery: "8S LiPo" },
+    }),
+    rig("Someone else's", { ownerId: "other" }),
+  ],
+  components: [
+    {
+      id: "c1",
+      vehicleId: "Kraton",
+      slot: "esc",
+      name: "Max4",
+      installedAt: at(2),
+      removedAt: null,
+    },
+    {
+      id: "c2",
+      vehicleId: "Kraton",
+      slot: "motor",
+      name: "Old",
+      installedAt: at(2),
+      removedAt: at(3),
+    },
+    {
+      id: "c3",
+      vehicleId: "Kraton",
+      slot: "motor",
+      name: "New",
+      installedAt: at(3),
+      removedAt: null,
+    },
+  ],
+  events: [
+    entry("first", "Kraton", 2),
+    entry("latest", "Kraton", 9),
+    entry("middle", "Kraton", 5),
+    entry("plane note", "Zephyr", 4),
+  ],
+};
+
+const labels = { truck: "Truck", plane: "Plane", car: "Car" };
+const names = (rows: { vehicle: Vehicle }[]) => rows.map((r) => r.vehicle.name);
+
+describe("garage rows", () => {
+  const rows = selectGarageRows(data, "owner", labels);
+
+  it("lists an owner's rigs, active first and sold last, each by name", () => {
+    expect(names(rows)).toEqual(["Kraton", "Zephyr", "Old Basher"]);
+    expect(rows.map((row) => row.sold)).toEqual([false, false, true]);
+  });
+
+  it("counts fitted parts and finds the latest entry for each rig", () => {
+    const kraton = rows[0];
+    expect(kraton?.partCount).toBe(2);
+    expect(kraton?.latestEvent?.summary).toBe("latest");
+    expect(rows[2]).toMatchObject({ partCount: 0, latestEvent: undefined });
+  });
+
+  it("searches name, make, model, type and specs, needing every word", () => {
+    const search = (query: string) => names(filterGarageRows(rows, { query }));
+    expect(search("arrma")).toEqual(["Kraton"]);
+    expect(search("TRUCK")).toEqual(["Kraton", "Old Basher"]);
+    expect(search("lipo")).toEqual(["Kraton"]);
+    expect(search("truck 8s")).toEqual(["Kraton"]);
+    expect(search("  ")).toEqual(["Kraton", "Zephyr", "Old Basher"]);
+    expect(search("nothing like this")).toEqual([]);
+  });
+
+  it("filters by type and by active or sold, together with search", () => {
+    expect(names(filterGarageRows(rows, { type: "truck" }))).toEqual([
+      "Kraton",
+      "Old Basher",
+    ]);
+    expect(names(filterGarageRows(rows, { status: "sold" }))).toEqual([
+      "Old Basher",
+    ]);
+    expect(names(filterGarageRows(rows, { status: "active" }))).toEqual([
+      "Kraton",
+      "Zephyr",
+    ]);
+    expect(
+      names(
+        filterGarageRows(rows, { type: "truck", status: "active", query: "k" }),
+      ),
+    ).toEqual(["Kraton"]);
+  });
+
+  it("knows when a filter is hiding nothing", () => {
+    expect(isFiltering({})).toBe(false);
+    expect(isFiltering({ query: " ", type: "all", status: "all" })).toBe(false);
+    expect(isFiltering({ status: "sold" })).toBe(true);
+  });
+
+  it("stays quick with a very large garage", () => {
+    const many: GarageData = { vehicles: [], components: [], events: [] };
+    for (let i = 0; i < 2000; i += 1) {
+      const id = `rig-${String(i)}`;
+      many.vehicles.push(rig(id, { name: `Rig ${String(i)}`, make: "Arrma" }));
+      for (let e = 0; e < 25; e += 1) {
+        many.events.push(entry(`${id}-${String(e)}`, id, (e % 27) + 1));
+      }
+    }
+    const started = performance.now();
+    const built = selectGarageRows(many, "owner", labels);
+    const buildMs = performance.now() - started;
+    const filterStarted = performance.now();
+    for (let i = 0; i < 20; i += 1)
+      filterGarageRows(built, { query: "rig 19" });
+    const filterMs = (performance.now() - filterStarted) / 20;
+
+    expect(built).toHaveLength(2000);
+    // 2,000 rigs with 50,000 entries. Generous limits, so a slow test
+    // machine does not fail this, while a return to rescanning the whole
+    // history for every rig (seconds, not milliseconds) would.
+    expect(buildMs).toBeLessThan(1500);
+    expect(filterMs).toBeLessThan(50);
+    console.info(
+      `garage index: built in ${buildMs.toFixed(1)} ms, filtered in ${filterMs.toFixed(2)} ms`,
+    );
+  });
+});

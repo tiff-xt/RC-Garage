@@ -26,6 +26,7 @@ export interface AnalyticsEvents {
   "Signed Up": Record<string, never>;
   "Logged In": Record<string, never>;
   "Add Rig Opened": { from: "garage" | "empty garage" };
+  "Garage Filtered": { by: "search" | "type" | "status" };
   "Sample Rig Added": Record<string, never>;
   "Rig Created": { type: string; hasDates?: boolean };
   "Rig Updated": Record<string, never>;

@@ -1,26 +1,29 @@
 "use client";
 
 import {
-  selectHistory,
-  selectLatestEvent,
-  selectProfile,
-  selectVehicles,
+  filterGarageRows,
+  isFiltering,
+  selectGarageRows,
+  type RigStatusFilter,
+  type VehicleType,
 } from "@rc-garage/core";
 import {
   Button,
   Dialog,
   DisplayHeading,
   LogoMark,
+  SectionHeading,
+  SelectField,
   TextField,
 } from "@rc-garage/ui";
 import { IconPlus } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
 import { addSampleRig } from "@/lib/sample";
 import { useCovers } from "@/lib/use-covers";
 import { garageService, useGarage } from "@/lib/use-garage";
-import { vehicleTypeLabels } from "@/lib/vehicle-types";
+import { vehicleTypeLabels, vehicleTypeOptions } from "@/lib/vehicle-types";
 import { FeedbackPrompt } from "./feedback-prompt";
 import { GarageLoading } from "./garage-states";
 import { RigFormFields } from "./rig-form";
@@ -81,10 +84,30 @@ function EmptyGarage({
   );
 }
 
+const statusOptions = [
+  { value: "all", label: "Active and sold" },
+  { value: "active", label: "Active only" },
+  { value: "sold", label: "Sold only" },
+] as const;
+
+/**
+ * Cards drawn at a time. A garage this size is rare, but drawing only a
+ * screenful or two keeps the page quick however many rigs there are.
+ */
+const PAGE_SIZE = 60;
+
+const gridClass = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+
 export function GarageScreen() {
   const garage = useGarage();
   const covers = useCovers(garage?.mode === "account");
   const [query, setQuery] = useState("");
+  const [type, setType] = useState<VehicleType | "all">("all");
+  const [status, setStatus] = useState<RigStatusFilter>("all");
+  const [shown, setShown] = useState(PAGE_SIZE);
+  // Typing stays instant: the box updates at once and the list catches up
+  // a moment later if the browser is busy.
+  const deferredQuery = useDeferredValue(query);
   // Adding a rig happens in a dialog over the garage, so the list stays in
   // view. The /garage/new page still exists for direct links.
   const [adding, setAdding] = useState(false);
@@ -93,30 +116,57 @@ export function GarageScreen() {
     setAdding(true);
   };
 
+  const data = garage?.data;
+  const ownerId = garage?.ownerId;
+  // Worked out once each time the garage changes, not on every keystroke.
+  const rows = useMemo(
+    () =>
+      data && ownerId ? selectGarageRows(data, ownerId, vehicleTypeLabels) : [],
+    [data, ownerId],
+  );
+  const filter = useMemo(
+    () => ({ query: deferredQuery, type, status }),
+    [deferredQuery, type, status],
+  );
+  const visible = useMemo(() => filterGarageRows(rows, filter), [rows, filter]);
+
   if (!garage) return <GarageLoading />;
 
-  const vehicles = selectVehicles(garage.data, garage.ownerId);
-  const entryCount = selectHistory(garage.data, garage.ownerId).length;
-  const needle = query.trim().toLowerCase();
-  const visible = needle
-    ? vehicles.filter((vehicle) =>
-        [
-          vehicle.name,
-          vehicle.make,
-          vehicle.model,
-          vehicleTypeLabels[vehicle.type],
-        ].some((value) => value?.toLowerCase().includes(needle)),
-      )
-    : vehicles;
+  const entryCount = garage.data.events.length;
+  const soldCount = rows.filter((row) => row.sold).length;
+  const activeCount = rows.length - soldCount;
+  const filtering = isFiltering(filter);
+  // Active rigs come first in the list, so a long garage fills with those
+  // before any sold ones.
+  const drawn = visible.slice(0, shown);
+  const hidden = visible.length - drawn.length;
+  const active = drawn.filter((row) => !row.sold);
+  const sold = drawn.filter((row) => row.sold);
+  // Only offer the types this garage has, in the usual order.
+  const typesHere = new Set(rows.map((row) => row.vehicle.type));
+  const typeOptions = [
+    { value: "all", label: "All types" },
+    ...vehicleTypeOptions.filter((option) => typesHere.has(option.value)),
+  ];
+  // Filters earn their place once there is something to sort through.
+  const showFilters = rows.length > 3 || soldCount > 0;
+
+  function clearFilters() {
+    setShown(PAGE_SIZE);
+    setQuery("");
+    setType("all");
+    setStatus("all");
+  }
 
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <DisplayHeading>Garage</DisplayHeading>
-          {vehicles.length > 0 ? (
+          {rows.length > 0 ? (
             <p className="text-fg-muted">
-              {vehicles.length === 1 ? "1 rig" : `${vehicles.length} rigs`}
+              {activeCount === 1 ? "1 rig" : `${activeCount} rigs`}
+              {soldCount > 0 ? `, ${soldCount} sold` : ""}
               {", "}
               {entryCount === 1
                 ? "1 entry in the log"
@@ -124,7 +174,7 @@ export function GarageScreen() {
             </p>
           ) : null}
         </div>
-        {vehicles.length > 0 ? (
+        {rows.length > 0 ? (
           <Button
             onClick={() => {
               openAdd();
@@ -138,7 +188,7 @@ export function GarageScreen() {
 
       <FeedbackPrompt entryCount={entryCount} />
 
-      {vehicles.length === 0 ? (
+      {rows.length === 0 ? (
         <EmptyGarage
           ownerId={garage.ownerId}
           onAdd={() => {
@@ -147,42 +197,72 @@ export function GarageScreen() {
         />
       ) : (
         <>
-          {vehicles.length > 3 ? (
-            <TextField
-              label="Search rigs"
-              type="search"
-              name="q"
-              autoComplete="off"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-              }}
-              className="max-w-md"
-            />
+          {showFilters ? (
+            <search className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+              <TextField
+                label="Search rigs"
+                type="search"
+                name="q"
+                autoComplete="off"
+                placeholder="Name, make, model or spec"
+                className="col-span-2 sm:col-span-1"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setShown(PAGE_SIZE);
+                }}
+                onBlur={() => {
+                  if (query.trim()) track("Garage Filtered", { by: "search" });
+                }}
+              />
+              <SelectField
+                label="Type"
+                name="type"
+                options={typeOptions}
+                value={type}
+                onChange={(event) => {
+                  setType(event.target.value as VehicleType | "all");
+                  setShown(PAGE_SIZE);
+                  track("Garage Filtered", { by: "type" });
+                }}
+              />
+              <SelectField
+                label="Show"
+                name="status"
+                options={statusOptions}
+                value={status}
+                onChange={(event) => {
+                  setStatus(event.target.value as RigStatusFilter);
+                  setShown(PAGE_SIZE);
+                  track("Garage Filtered", { by: "status" });
+                }}
+              />
+            </search>
           ) : null}
           <p role="status" className="sr-only">
-            {needle ? `${visible.length} of ${vehicles.length} rigs shown` : ""}
+            {filtering ? `${visible.length} of ${rows.length} rigs shown` : ""}
           </p>
+
           {visible.length === 0 ? (
-            <p className="text-fg-muted">
-              No rigs match &ldquo;{query.trim()}&rdquo;.
-            </p>
-          ) : (
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {visible.map((vehicle) => (
-                <li key={vehicle.id}>
+            <div className="flex flex-col items-start gap-3">
+              <p className="text-fg-muted">No rigs match these filters.</p>
+              <Button variant="secondary" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            </div>
+          ) : null}
+
+          {active.length > 0 || (!filtering && sold.length > 0) ? (
+            <ul className={gridClass}>
+              {active.map((row) => (
+                <li key={row.vehicle.id}>
                   <VehicleCard
-                    vehicle={vehicle}
-                    coverUrl={covers.get(vehicle.id)}
-                    latestEvent={selectLatestEvent(garage.data, vehicle.id)}
-                    partCount={
-                      selectProfile(garage.data, vehicle.id)?.components
-                        .length ?? 0
-                    }
+                    row={row}
+                    coverUrl={covers.get(row.vehicle.id)}
                   />
                 </li>
               ))}
-              {needle ? null : (
+              {filtering ? null : (
                 <li>
                   <button
                     type="button"
@@ -197,7 +277,43 @@ export function GarageScreen() {
                 </li>
               )}
             </ul>
-          )}
+          ) : null}
+
+          {sold.length > 0 ? (
+            <section
+              aria-labelledby="sold-rigs"
+              className="flex flex-col gap-4"
+            >
+              <div className="flex flex-col gap-1">
+                <SectionHeading id="sold-rigs">Sold</SectionHeading>
+                <p className="text-fg-muted">
+                  Kept as a record. You can still open and edit them.
+                </p>
+              </div>
+              <ul className={gridClass}>
+                {sold.map((row) => (
+                  <li key={row.vehicle.id}>
+                    <VehicleCard
+                      row={row}
+                      coverUrl={covers.get(row.vehicle.id)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {hidden > 0 ? (
+            <Button
+              variant="secondary"
+              className="self-center"
+              onClick={() => {
+                setShown((count) => count + PAGE_SIZE);
+              }}
+            >
+              Show more rigs ({hidden} more)
+            </Button>
+          ) : null}
         </>
       )}
 
