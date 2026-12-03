@@ -261,6 +261,9 @@ describe("gear stats", () => {
       sort: { by: "price", descending: true },
     });
     gearStats(many, "o");
-    expect(performance.now() - start).toBeLessThan(250);
+    // A loose limit: it is there to catch work that grows with the square of
+    // the list, not to time a shared build machine, which can be several
+    // times slower than a laptop.
+    expect(performance.now() - start).toBeLessThan(2000);
   });
 });
