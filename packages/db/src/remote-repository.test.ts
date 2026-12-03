@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import { createGarageService } from "@rc-garage/core";
+import { createGarageService } from "@rc-fleets/core";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   RemoteGarageRepository,

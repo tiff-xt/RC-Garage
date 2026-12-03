@@ -87,13 +87,13 @@ testers are surprised. Two things prevent that:
 ### Decided: beta accounts keep unlimited rigs
 
 Decided 2 December 2026. Accounts created during the beta keep unlimited
-rigs for as long as RC Garage runs, as a thank-you for testing early. This
+rigs for as long as RC Fleets runs, as a thank-you for testing early. This
 also removes the awkward case of someone holding more rigs than a later
 limit allows.
 
 The sign-up page says so, in these words, while `stage` is `"beta"`:
 
-> RC Garage is free during the beta. A free plan with a rig limit is
+> RC Fleets is free during the beta. A free plan with a rig limit is
 > planned for later. Accounts created during the beta keep unlimited rigs.
 
 What this does and does not cover:
@@ -130,7 +130,7 @@ against the limit too, or it becomes a way around it.
 
 ## Before any money is taken
 
-- Register a business name. `RC Garage` is a plain brand name today.
+- Register a business name. `RC Fleets` is a plain brand name today.
 - Choose and set up a payment provider.
 - Store each account's plan in the database, and enforce limits there, in
   the access rules, not only in the screens.

@@ -1,5 +1,5 @@
-import { brand } from "@rc-garage/core";
-import { Badge, Logo } from "@rc-garage/ui";
+import { brand } from "@rc-fleets/core";
+import { Badge, Logo } from "@rc-fleets/ui";
 import Link from "next/link";
 import { HeaderActions } from "./header-actions";
 import { MoreMenu } from "./more-menu";

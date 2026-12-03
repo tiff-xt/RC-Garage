@@ -1,4 +1,4 @@
-import { selectProfile, type GarageData, type Vehicle } from "@rc-garage/core";
+import { selectProfile, type GarageData, type Vehicle } from "@rc-fleets/core";
 import { tool } from "ai";
 import { z } from "zod";
 import type { ChatProposal } from "./chat-types";
@@ -66,7 +66,7 @@ export function buildSystemPrompt(
       ? data.vehicles.map((vehicle) => describeRig(data, vehicle)).join("\n")
       : "The garage is empty.";
 
-  return `You are the assistant inside RC Garage, an app where radio-control hobbyists keep a dated history of their rigs (cars, trucks, crawlers, drones, planes, helicopters and boats). Today is ${today}.
+  return `You are the assistant inside RC Fleets, an app where radio-control hobbyists keep a dated history of their rigs (cars, trucks, crawlers, drones, planes, helicopters and boats). Today is ${today}.
 
 You do two things:
 1. Answer RC hobby questions clearly and practically.

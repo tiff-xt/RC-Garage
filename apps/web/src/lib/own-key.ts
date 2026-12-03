@@ -9,6 +9,8 @@ import { ownKeySchema, type OwnKey } from "./ai-providers";
  * route, which uses it for that one reply and forgets it.
  */
 
+// The "rc-garage" prefix is the app's earlier name. It is kept so that
+// what people already have saved in their browser keeps working.
 const STORAGE_KEY = "rc-garage:ai-key:v1";
 const listeners = new Set<() => void>();
 let cached: { raw: string | null; value: OwnKey | null } | undefined;

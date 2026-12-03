@@ -1,4 +1,4 @@
--- RC Garage: chat assistant.
+-- RC Fleets: chat assistant.
 --
 -- Run this once in the Supabase dashboard, after 0001_init.sql:
 -- SQL Editor > New query > paste > Run.

@@ -1,7 +1,7 @@
 "use client";
 
-import { brand } from "@rc-garage/core";
-import { Button, buttonStyles, cn } from "@rc-garage/ui";
+import { brand } from "@rc-fleets/core";
+import { Button, buttonStyles, cn } from "@rc-fleets/ui";
 import {
   IconArrowLeft,
   IconCircleCheck,

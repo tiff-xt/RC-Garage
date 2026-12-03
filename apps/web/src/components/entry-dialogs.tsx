@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Dialog, TextAreaField, TextField } from "@rc-garage/ui";
+import { Button, Dialog, TextAreaField, TextField } from "@rc-fleets/ui";
 import { useState, type SyntheticEvent } from "react";
 import {
   fromDateInputValue,

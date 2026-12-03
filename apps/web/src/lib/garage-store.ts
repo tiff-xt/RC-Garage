@@ -6,9 +6,9 @@ import {
   MemoryGarageRepository,
   type GarageData,
   type GarageService,
-} from "@rc-garage/core";
-import { RemoteGarageRepository } from "@rc-garage/db";
-import { createSupabaseBackend } from "@rc-garage/db/supabase";
+} from "@rc-fleets/core";
+import { RemoteGarageRepository } from "@rc-fleets/db";
+import { createSupabaseBackend } from "@rc-fleets/db/supabase";
 import { ZodError } from "zod";
 import { deletePhotoFilesForVehicle } from "./photos";
 import type { Session } from "./session";
@@ -64,6 +64,8 @@ abstract class BaseStore {
 
 // Guest mode
 
+// The "rc-garage" prefix is the app's earlier name. It is kept so that
+// what people already have saved in their browser keeps working.
 const STORAGE_KEY = "rc-garage:guest:v1";
 const UNREADABLE_KEY = `${STORAGE_KEY}:unreadable`;
 

@@ -1,4 +1,4 @@
--- RC Garage: photo galleries for rigs.
+-- RC Fleets: photo galleries for rigs.
 --
 -- Run this once in the Supabase dashboard, after 0001_init.sql:
 -- SQL Editor > New query > paste > Run.

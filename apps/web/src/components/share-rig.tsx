@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Dialog } from "@rc-garage/ui";
+import { Button, Dialog } from "@rc-fleets/ui";
 import { IconCopy, IconLinkOff, IconShare2 } from "@tabler/icons-react";
 import { useId, useState } from "react";
 import { track } from "@/lib/analytics";

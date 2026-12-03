@@ -1,5 +1,5 @@
-import { brand } from "@rc-garage/core";
-import { Badge, SectionHeading } from "@rc-garage/ui";
+import { brand } from "@rc-fleets/core";
+import { Badge, SectionHeading } from "@rc-fleets/ui";
 import {
   IconCloudUpload,
   IconDevices,

@@ -1,5 +1,5 @@
-import type { GarageRow } from "@rc-garage/core";
-import { Badge, cn } from "@rc-garage/ui";
+import type { GarageRow } from "@rc-fleets/core";
+import { Badge, cn } from "@rc-fleets/ui";
 import Link from "next/link";
 import { memo } from "react";
 import { formatDate, formatDay } from "@/lib/dates";

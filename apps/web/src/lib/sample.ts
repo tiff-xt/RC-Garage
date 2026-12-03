@@ -1,4 +1,4 @@
-import type { GarageService } from "@rc-garage/core";
+import type { GarageService } from "@rc-fleets/core";
 
 /**
  * Adds a small example rig so a first-time visitor can see what a filled-in

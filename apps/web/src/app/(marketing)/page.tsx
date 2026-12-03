@@ -1,5 +1,5 @@
-import { brand, vehicleTypes } from "@rc-garage/core";
-import { Badge, buttonStyles } from "@rc-garage/ui";
+import { brand, vehicleTypes } from "@rc-fleets/core";
+import { Badge, buttonStyles } from "@rc-fleets/ui";
 import {
   IconHistory,
   IconReplace,

@@ -5,7 +5,7 @@ import {
   eventTypes,
   selectHistory,
   selectVehicles,
-} from "@rc-garage/core";
+} from "@rc-fleets/core";
 import {
   Button,
   buttonStyles,
@@ -14,7 +14,7 @@ import {
   Notice,
   SelectField,
   TextField,
-} from "@rc-garage/ui";
+} from "@rc-fleets/ui";
 import { IconCloudUpload, IconDownload } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -66,7 +66,7 @@ export function HistoryScreen() {
             variant="secondary"
             onClick={() => {
               downloadFile(
-                `rc-garage-history-${todayInputValue()}.csv`,
+                `rc-fleets-history-${todayInputValue()}.csv`,
                 historyToCsv(visible),
                 "text/csv",
               );

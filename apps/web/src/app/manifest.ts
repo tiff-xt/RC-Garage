@@ -1,4 +1,4 @@
-import { brand } from "@rc-garage/core";
+import { brand } from "@rc-fleets/core";
 import type { MetadataRoute } from "next";
 
 /** Lets people add the site to their phone's home screen ahead of a native app. */

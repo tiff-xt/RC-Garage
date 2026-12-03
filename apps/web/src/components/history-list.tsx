@@ -1,5 +1,5 @@
-import { isEntryEditable, type VehicleEvent } from "@rc-garage/core";
-import { Badge, Button } from "@rc-garage/ui";
+import { isEntryEditable, type VehicleEvent } from "@rc-fleets/core";
+import { Badge, Button } from "@rc-fleets/ui";
 import { IconPencil, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
 import { formatDate, formatMonth, monthKey } from "@/lib/dates";

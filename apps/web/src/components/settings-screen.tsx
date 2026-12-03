@@ -1,6 +1,6 @@
 "use client";
 
-import { selectHistory, selectVehicles } from "@rc-garage/core";
+import { selectHistory, selectVehicles } from "@rc-fleets/core";
 import {
   Button,
   buttonStyles,
@@ -8,7 +8,7 @@ import {
   Dialog,
   DisplayHeading,
   SectionHeading,
-} from "@rc-garage/ui";
+} from "@rc-fleets/ui";
 import {
   IconDownload,
   IconLogout,
@@ -106,7 +106,7 @@ export function SettingsScreen() {
   async function handleExport() {
     const backup = await garageService().exportGarage(ownerId);
     downloadFile(
-      `rc-garage-backup-${todayInputValue()}.json`,
+      `rc-fleets-backup-${todayInputValue()}.json`,
       JSON.stringify(backup, null, 2),
       "application/json",
     );

@@ -1,6 +1,6 @@
 "use client";
 
-import type { GarageService } from "@rc-garage/core";
+import type { GarageService } from "@rc-fleets/core";
 import { useSyncExternalStore } from "react";
 import { track } from "./analytics";
 import {

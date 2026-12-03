@@ -1,5 +1,5 @@
 {
-  "name": "@rc-garage/db",
+  "name": "@rc-fleets/db",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@rc-garage/core": "workspace:*",
+    "@rc-fleets/core": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "zod": "^4.6.7",
     "@supabase/supabase-js": "^2.120.0"

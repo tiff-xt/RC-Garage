@@ -6,7 +6,7 @@ import {
   selectGarageRows,
   type RigStatusFilter,
   type VehicleType,
-} from "@rc-garage/core";
+} from "@rc-fleets/core";
 import {
   Button,
   Dialog,
@@ -15,7 +15,7 @@ import {
   SectionHeading,
   SelectField,
   TextField,
-} from "@rc-garage/ui";
+} from "@rc-fleets/ui";
 import { IconPlus } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";

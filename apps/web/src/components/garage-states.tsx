@@ -1,4 +1,4 @@
-import { buttonStyles, DisplayHeading } from "@rc-garage/ui";
+import { buttonStyles, DisplayHeading } from "@rc-fleets/ui";
 import Link from "next/link";
 
 /** Shown for the moment before the garage has been read from the browser. */

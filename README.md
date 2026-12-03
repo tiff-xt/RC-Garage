@@ -1,4 +1,4 @@
-# RC Garage
+# RC Fleets
 
 A hub for RC hobbyists to keep track of their rigs: what each one is, what is
 fitted to it, and a full history of every change. Covers cars, trucks,

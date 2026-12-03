@@ -1,6 +1,6 @@
 "use client";
 
-import { buttonStyles } from "@rc-garage/ui";
+import { buttonStyles } from "@rc-fleets/ui";
 import { IconLock, IconTool } from "@tabler/icons-react";
 import Link from "next/link";
 import { useSession } from "@/lib/session";

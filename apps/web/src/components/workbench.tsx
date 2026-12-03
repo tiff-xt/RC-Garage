@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, buttonStyles, cn } from "@rc-garage/ui";
+import { Badge, buttonStyles, cn } from "@rc-fleets/ui";
 import { IconPlus, IconReplace } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState } from "react";

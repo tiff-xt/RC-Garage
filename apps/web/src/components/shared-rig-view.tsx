@@ -1,6 +1,6 @@
 "use client";
 
-import { brand, type VehicleEvent } from "@rc-garage/core";
+import { brand, type VehicleEvent } from "@rc-fleets/core";
 import {
   Button,
   buttonStyles,
@@ -8,7 +8,7 @@ import {
   Dialog,
   DisplayHeading,
   SectionHeading,
-} from "@rc-garage/ui";
+} from "@rc-fleets/ui";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -153,7 +153,7 @@ export function SharedRigView({ token }: { token: string }) {
           <DisplayHeading className="text-5xl break-words sm:text-7xl">
             {rig.name}
           </DisplayHeading>
-          <p className="text-fg-muted">Shared from a {brand.name} garage.</p>
+          <p className="text-fg-muted">Shared from an {brand.name} garage.</p>
         </div>
       </div>
 

@@ -31,7 +31,7 @@ function IconBase({ stroke = 2, children, ...props }: VehicleIconProps) {
 }
 
 /*
- * Drawn for RC Garage in the same 24px, 2px-stroke style as Tabler Icons,
+ * Drawn for RC Fleets in the same 24px, 2px-stroke style as Tabler Icons,
  * because the stock car and truck icons read as a hatchback and a delivery
  * van. These are generic shapes, not any particular model.
  */
