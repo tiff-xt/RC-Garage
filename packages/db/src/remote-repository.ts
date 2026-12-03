@@ -1,11 +1,13 @@
 import {
   componentSchema,
+  gearEventSchema,
   itemSchema,
   vehicleEventSchema,
   vehicleSchema,
   type Component,
   type GarageData,
   type GarageRepository,
+  type GearEvent,
   type Item,
   type Vehicle,
   type VehicleEvent,
@@ -14,7 +16,11 @@ import { z } from "zod";
 
 /** Tables the garage repository reads. */
 export type GarageTable =
-  "vehicles" | "components" | "vehicle_events" | "inventory_items";
+  | "vehicles"
+  | "components"
+  | "vehicle_events"
+  | "inventory_items"
+  | "gear_events";
 
 /** One change in a batch sent to the `apply_garage_ops` database function. */
 export interface GarageOp {
@@ -30,7 +36,9 @@ export interface GarageOp {
     | "delete_event"
     | "insert_item"
     | "update_item"
-    | "delete_item";
+    | "delete_item"
+    | "insert_gear_event"
+    | "delete_gear_events";
   data: Record<string, unknown>;
 }
 
@@ -243,8 +251,31 @@ function itemColumns(item: Item): Record<string, unknown> {
   };
 }
 
+const gearEventRow = z
+  .object({
+    id: z.string(),
+    owner_id: z.string(),
+    summary: z.string(),
+    detail: z.string().nullable(),
+    source: z.string(),
+    occurred_at: timestamp,
+    recorded_at: timestamp,
+  })
+  .transform((row) =>
+    gearEventSchema.parse({
+      id: row.id,
+      ownerId: row.owner_id,
+      summary: row.summary,
+      detail: row.detail,
+      source: row.source,
+      occurredAt: row.occurred_at,
+      recordedAt: row.recorded_at,
+    }),
+  );
+
 const vehicleRows = z.array(vehicleRow);
 const itemRows = z.array(itemRow);
+const gearEventRows = z.array(gearEventRow);
 const componentRows = z.array(componentRow);
 const eventRows = z.array(eventRow);
 
@@ -263,21 +294,23 @@ export class RemoteGarageRepository implements GarageRepository {
     private readonly pending: GarageOp[] | null = null,
   ) {}
 
-  /** Everything the caller is allowed to see, in four queries. */
+  /** Everything the caller is allowed to see, in five queries. */
   async loadAll(): Promise<GarageData> {
-    const [vehicles, components, events, items] = await Promise.all([
+    const [vehicles, components, events, items, gear] = await Promise.all([
       this.backend.select("vehicles"),
       this.backend.select("components"),
       this.backend.select("vehicle_events"),
       // The table is missing until the parts bin migration has been
       // applied. The rest of the garage must still load without it.
       this.backend.select("inventory_items").catch(() => []),
+      this.backend.select("gear_events").catch(() => []),
     ]);
     return {
       vehicles: vehicleRows.parse(vehicles),
       components: componentRows.parse(components),
       events: eventRows.parse(events),
       items: itemRows.parse(items),
+      gearEvents: gearEventRows.parse(gear),
     };
   }
 
@@ -464,6 +497,31 @@ export class RemoteGarageRepository implements GarageRepository {
 
   deleteItem(id: string): Promise<void> {
     return this.write({ op: "delete_item", data: { id } });
+  }
+
+  async listGearEvents(ownerId: string): Promise<GearEvent[]> {
+    return gearEventRows.parse(
+      await this.backend.select("gear_events", { owner_id: ownerId }),
+    );
+  }
+
+  appendGearEvent(event: GearEvent): Promise<void> {
+    return this.write({
+      op: "insert_gear_event",
+      data: {
+        id: event.id,
+        summary: event.summary,
+        detail: event.detail,
+        source: event.source,
+        occurred_at: event.occurredAt,
+        recorded_at: event.recordedAt,
+      },
+    });
+  }
+
+  deleteGearEvents(): Promise<void> {
+    // The database only ever deletes the signed-in person's own.
+    return this.write({ op: "delete_gear_events", data: {} });
   }
 
   async transaction<T>(work: (tx: GarageRepository) => Promise<T>): Promise<T> {

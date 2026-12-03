@@ -1,6 +1,7 @@
 import { tidyBrand } from "./catalog";
 import { partLabel } from "./parts";
 import type { GarageRepository } from "./repository";
+import { batterySpec } from "./batteries";
 import { runSummary } from "./runs";
 import {
   addBatteryInputSchema,
@@ -259,6 +260,29 @@ export function createGarageService(
     };
   }
 
+  /** Writes a line of gear history. */
+  async function logGear(
+    tx: GarageRepository,
+    ownerId: string,
+    summary: string,
+    timestamp: string,
+    detail: string | null = null,
+    source: EventSource = "manual",
+  ): Promise<void> {
+    await tx.appendGearEvent({
+      id: newId(),
+      ownerId,
+      summary,
+      detail,
+      source,
+      occurredAt: timestamp,
+      recordedAt: timestamp,
+    });
+  }
+
+  const slotOf = (item: Pick<Item, "slot">) =>
+    item.slot ? ` (${item.slot})` : "";
+
   /** Puts a part that has come off a rig into the owner's parts bin. */
   async function keepAsSpare(
     tx: GarageRepository,
@@ -283,6 +307,13 @@ export function createGarageService(
       createdAt: timestamp,
       updatedAt: timestamp,
     });
+    await logGear(
+      tx,
+      vehicle.ownerId,
+      `Kept ${partLabel(component)} (${component.slot}) in the parts bin`,
+      timestamp,
+      `It came off ${vehicle.name}.`,
+    );
   }
 
   /**
@@ -625,6 +656,13 @@ export function createGarageService(
           updatedAt: timestamp,
         };
         await tx.insertItem(item);
+        await logGear(
+          tx,
+          item.ownerId,
+          `Added ${partLabel(item)}${slotOf(item)} to the parts bin`,
+          timestamp,
+          item.price === null ? null : `Cost ${item.price.toFixed(2)}.`,
+        );
         return item;
       });
     },
@@ -656,15 +694,42 @@ export function createGarageService(
           recordedAt,
         });
         await tx.deleteItem(item.id);
+        const rig = await requireVehicle(tx, data.vehicleId);
+        await logGear(
+          tx,
+          item.ownerId,
+          `Fitted ${partLabel(item)}${slotOf(item)} to ${rig.name}`,
+          recordedAt,
+          "From the parts bin.",
+          data.source,
+        );
         return event;
       });
     },
 
+    /** Removes all of an owner's gear history, for "delete all my data". */
+    async clearGearHistory(ownerId: string): Promise<void> {
+      await repo.deleteGearEvents(ownerId);
+    },
+
     /** Removes a spare or a battery for good, for one sold or thrown out. */
     async deleteItem(itemId: string): Promise<void> {
+      const timestamp = now().toISOString();
       await repo.transaction(async (tx) => {
-        if (!(await tx.getItem(itemId))) throw new ItemNotFoundError(itemId);
+        const item = await tx.getItem(itemId);
+        if (!item) throw new ItemNotFoundError(itemId);
         await tx.deleteItem(itemId);
+        await logGear(
+          tx,
+          item.ownerId,
+          item.kind === "battery"
+            ? `Deleted the battery ${item.name}`
+            : `Deleted ${partLabel(item)}${slotOf(item)} from the parts bin`,
+          timestamp,
+          item.kind === "battery"
+            ? `It had ${item.cycles === 1 ? "1 cycle" : `${item.cycles} cycles`}.`
+            : null,
+        );
       });
     },
 
@@ -764,6 +829,13 @@ export function createGarageService(
           updatedAt: timestamp,
         };
         await tx.insertItem(battery);
+        await logGear(
+          tx,
+          battery.ownerId,
+          `Added the battery ${battery.name}`,
+          timestamp,
+          batterySpec(battery) || null,
+        );
         return battery;
       });
     },
@@ -793,6 +865,29 @@ export function createGarageService(
           updatedAt: timestamp,
         };
         await tx.updateItem(next);
+        const wasRetired = current.retiredOn !== null;
+        const isNowRetired = next.retiredOn !== null;
+        await logGear(
+          tx,
+          next.ownerId,
+          wasRetired === isNowRetired
+            ? `Edited the battery ${next.name}`
+            : isNowRetired
+              ? `Retired the battery ${next.name}`
+              : `Brought the battery ${next.name} back into use`,
+          timestamp,
+          [
+            current.name === next.name ? "" : `Renamed from ${current.name}.`,
+            current.cycles === next.cycles
+              ? ""
+              : `Cycles set from ${current.cycles} to ${next.cycles}.`,
+            isNowRetired && !wasRetired
+              ? `At ${next.cycles === 1 ? "1 cycle" : `${next.cycles} cycles`}.`
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" ") || null,
+        );
         return next;
       });
     },
@@ -1086,16 +1181,18 @@ export function createGarageService(
     /** Everything an owner has, in the shape used for backup files. */
     async exportGarage(ownerId: string): Promise<GarageData> {
       const vehicles = await listVehicles(ownerId);
-      const [components, events, items] = await Promise.all([
+      const [components, events, items, gearEvents] = await Promise.all([
         Promise.all(vehicles.map((v) => repo.listComponents(v.id))),
         Promise.all(vehicles.map((v) => repo.listEvents(v.id))),
         repo.listItems(ownerId),
+        repo.listGearEvents(ownerId),
       ]);
       return {
         vehicles,
         components: components.flat(),
         events: events.flat().sort(compareEventsNewestFirst),
         items,
+        gearEvents,
       };
     },
 
@@ -1126,6 +1223,14 @@ export function createGarageService(
         for (const item of data.items) {
           if (await tx.getItem(item.id)) continue;
           await tx.insertItem({ ...item, ownerId });
+        }
+        const known = new Set(
+          (await tx.listGearEvents(ownerId)).map((event) => event.id),
+        );
+        for (const event of data.gearEvents) {
+          if (!known.has(event.id)) {
+            await tx.appendGearEvent({ ...event, ownerId });
+          }
         }
         return added;
       });

@@ -1,6 +1,7 @@
 import type {
   Component,
   GarageRepository,
+  GearEvent,
   Item,
   MemoryGarageRepository,
   Vehicle,
@@ -96,6 +97,18 @@ class LocalFirstRepository implements GarageRepository {
   async deleteItem(id: string): Promise<void> {
     await this.local.deleteItem(id);
     await this.recorder.deleteItem(id);
+  }
+
+  listGearEvents(ownerId: string): Promise<GearEvent[]> {
+    return this.local.listGearEvents(ownerId);
+  }
+  async appendGearEvent(event: GearEvent): Promise<void> {
+    await this.local.appendGearEvent(event);
+    await this.recorder.appendGearEvent(event);
+  }
+  async deleteGearEvents(ownerId: string): Promise<void> {
+    await this.local.deleteGearEvents(ownerId);
+    await this.recorder.deleteGearEvents(ownerId);
   }
 
   transaction<T>(work: (tx: GarageRepository) => Promise<T>): Promise<T> {

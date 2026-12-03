@@ -49,6 +49,7 @@ function entry(id: string, vehicleId: string, day: number): VehicleEvent {
 
 const data: GarageData = {
   items: [],
+  gearEvents: [],
   vehicles: [
     rig("Zephyr", { type: "plane" }),
     rig("Old Basher", { type: "truck", soldOn: "2026-01-20" }),
@@ -159,6 +160,7 @@ describe("garage rows", () => {
       components: [],
       events: [],
       items: [],
+      gearEvents: [],
     };
     for (let i = 0; i < 2000; i += 1) {
       const id = `rig-${String(i)}`;

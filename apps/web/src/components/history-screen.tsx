@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  GEAR_HISTORY_ID,
   entryMatches,
   eventTypes,
   selectHistory,
@@ -56,7 +57,7 @@ export function HistoryScreen() {
         <div className="flex flex-col gap-2">
           <DisplayHeading>History</DisplayHeading>
           <p className="text-fg-muted">
-            Every change across your garage, newest first.
+            Every change to your rigs and gear, newest first.
           </p>
         </div>
         {all.length > 0 ? (
@@ -94,8 +95,8 @@ export function HistoryScreen() {
       {all.length === 0 ? (
         <Card className="flex flex-col items-start gap-4 p-8">
           <p className="max-w-prose text-fg-muted">
-            Nothing logged yet. Add a rig and log a change, and it shows up here
-            with its date.
+            Nothing logged yet. Add a rig, a battery or a spare part, and every
+            change shows up here with its date.
           </p>
           <Link href="/garage" className={buttonStyles()}>
             Go to the garage
@@ -129,8 +130,12 @@ export function HistoryScreen() {
                 setVehicleId(event.target.value);
               }}
               options={[
-                { value: "all", label: "All rigs" },
+                { value: "all", label: "All rigs and gear" },
                 ...vehicles.map((v) => ({ value: v.id, label: v.name })),
+                {
+                  value: GEAR_HISTORY_ID,
+                  label: "Gear (batteries and spares)",
+                },
               ]}
             />
             <SelectField

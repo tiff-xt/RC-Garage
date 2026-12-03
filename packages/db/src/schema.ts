@@ -87,6 +87,21 @@ export const inventoryItems = pgTable(
   (table) => [index("inventory_items_owner_idx").on(table.ownerId)],
 );
 
+/** Append-only history of spares and batteries. */
+export const gearEvents = pgTable(
+  "gear_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id").notNull(),
+    summary: text("summary").notNull(),
+    detail: text("detail"),
+    source: eventSourceEnum("source").notNull().default("manual"),
+    occurredAt: timestamptz("occurred_at").notNull().defaultNow(),
+    recordedAt: timestamptz("recorded_at").notNull().defaultNow(),
+  },
+  (table) => [index("gear_events_owner_idx").on(table.ownerId)],
+);
+
 /** Append-only history. Rows are inserted, never updated or deleted. */
 export const vehicleEvents = pgTable(
   "vehicle_events",

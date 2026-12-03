@@ -210,6 +210,7 @@ describe("remote garage repository on the real database setup", () => {
       components: [],
       events: [],
       items: [],
+      gearEvents: [],
     });
   });
 
@@ -946,10 +947,39 @@ describe("remote garage repository on the real database setup", () => {
       components: [...data.components].sort((a, b) => a.id.localeCompare(b.id)),
       events: [...data.events].sort((a, b) => a.id.localeCompare(b.id)),
       items: [...data.items].sort((a, b) => a.id.localeCompare(b.id)),
+      gearEvents: [...data.gearEvents].sort((a, b) => a.id.localeCompare(b.id)),
     });
     const stored = await new RemoteGarageRepository(backend).loadAll();
     expect(sortById(stored)).toEqual(sortById(local.getData()));
     expect(stored.vehicles).toHaveLength(1);
     expect(stored.items).toHaveLength(2);
+  });
+
+  it("keeps each person's gear history private", async () => {
+    const alice = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const bob = createGarageService(
+      new RemoteGarageRepository(backendFor(BOB)),
+    );
+    const before = (await alice.exportGarage(ALICE)).gearEvents.length;
+    await alice.addBattery({ ownerId: ALICE, name: "History pack" });
+    const mine = (await alice.exportGarage(ALICE)).gearEvents;
+    expect(mine).toHaveLength(before + 1);
+    expect(mine.map((e) => e.summary)).toContain(
+      "Added the battery History pack",
+    );
+    expect(
+      (await bob.exportGarage(BOB)).gearEvents.map((e) => e.summary),
+    ).not.toContain("Added the battery History pack");
+    await expect(
+      sqlAs(null, "select count(*)::int as n from gear_events"),
+    ).rejects.toThrow();
+
+    // Clearing removes only the caller's own.
+    await bob.addBattery({ ownerId: BOB, name: "Bob pack" });
+    await alice.clearGearHistory(ALICE);
+    expect((await alice.exportGarage(ALICE)).gearEvents).toEqual([]);
+    expect((await bob.exportGarage(BOB)).gearEvents.length).toBeGreaterThan(0);
   });
 });

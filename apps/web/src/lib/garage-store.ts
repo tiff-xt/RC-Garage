@@ -250,6 +250,7 @@ class AccountGarageStore extends BaseStore implements GarageStore {
     for (const item of this.snapshot?.data.items ?? []) {
       await this.plainService.deleteItem(item.id);
     }
+    await this.plainService.clearGearHistory(this.userId);
     await this.reload();
   }
 }
@@ -407,6 +408,7 @@ class SyncedAccountStore extends BaseStore implements GarageStore {
       await this.service.deleteVehicle(vehicle.id);
     }
     for (const item of items) await this.service.deleteItem(item.id);
+    await this.service.clearGearHistory(this.userId);
   }
 }
 

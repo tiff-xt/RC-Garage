@@ -1,4 +1,8 @@
-import { isEntryEditable, type VehicleEvent } from "@rc-fleets/core";
+import {
+  GEAR_HISTORY_ID,
+  isEntryEditable,
+  type VehicleEvent,
+} from "@rc-fleets/core";
 import { Badge, Button } from "@rc-fleets/ui";
 import { IconPencil, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
@@ -111,7 +115,11 @@ export function HistoryList({
                       </time>
                       {entry.vehicleName ? (
                         <Link
-                          href={`/garage/${entry.vehicleId}`}
+                          href={
+                            entry.vehicleId === GEAR_HISTORY_ID
+                              ? "/gear"
+                              : `/garage/${entry.vehicleId}`
+                          }
                           className="font-medium text-secondary underline-offset-2 hover:underline"
                         >
                           {entry.vehicleName}
