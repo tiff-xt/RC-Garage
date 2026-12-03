@@ -320,6 +320,13 @@ export type AddReminderInput = z.infer<typeof addReminderInputSchema>;
 export const reminderRefSchema = z.object({ vehicleId: id, reminderId: id });
 export type ReminderRef = z.infer<typeof reminderRefSchema>;
 
+export const duplicateVehicleInputSchema = z.object({
+  vehicleId: id,
+  /** Name for the copy. Defaults to the original's name with "(copy)". */
+  name: vehicleSchema.shape.name.optional(),
+});
+export type DuplicateVehicleInput = z.infer<typeof duplicateVehicleInputSchema>;
+
 export const saveSetupInputSchema = z.object({
   vehicleId: id,
   name: setupSchema.shape.name,

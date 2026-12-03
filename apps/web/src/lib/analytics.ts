@@ -34,6 +34,9 @@ export interface AnalyticsEvents {
   "Rig Created": { type: string; hasDates?: boolean };
   "Rig Updated": Record<string, never>;
   "Rig Deleted": Record<string, never>;
+  "Rig Duplicated": Record<string, never>;
+  "Build Card Opened": Record<string, never>;
+  "Build Card Saved": { how: "download" | "share" };
   "Part Installed": { source: string; hasBrand: boolean; hasPrice: boolean };
   "Part Removed": { source: string; kept: boolean };
   "Spare Added": Record<string, never>;

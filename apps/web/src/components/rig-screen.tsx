@@ -21,6 +21,7 @@ import {
 } from "@rc-fleets/ui";
 import {
   IconArrowLeft,
+  IconCopy,
   IconFlag,
   IconPencil,
   IconPlus,
@@ -35,6 +36,7 @@ import type { FormStatusState } from "@/lib/forms";
 import { deletePhotoFilesForVehicle } from "@/lib/photos";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
+import { BuildCardButton } from "./build-card";
 import { ChatDock } from "./chat-dock";
 import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
 import { FormStatus } from "./form-status";
@@ -161,6 +163,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   const [removingPart, setRemovingPart] = useState<Component | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [pickingSpare, setPickingSpare] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
   const [keepReplaced, setKeepReplaced] = useState(false);
   const [editingRig, setEditingRig] = useState(false);
   // Which tab the log dialog opens on, or null while it is closed.
@@ -209,6 +212,12 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
     setPickingSpare(false);
     setKeepReplaced(false);
     setPartsStatus({ tone: "success", message: `Logged: ${event.summary}.` });
+  }
+
+  async function handleDuplicate() {
+    const copy = await garageService().duplicateVehicle({ vehicleId });
+    setDuplicating(false);
+    router.push(`/garage/${copy.id}`);
   }
 
   async function handleDeleteRig() {
@@ -286,6 +295,20 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
               >
                 <IconPencil aria-hidden className="size-5" />
                 Edit
+              </Button>
+              <BuildCardButton
+                profile={profile}
+                withPhoto={garage.mode === "account"}
+              />
+              <Button
+                variant="ghost"
+                className="w-11 rounded-full px-0"
+                aria-label={`Duplicate ${vehicle.name}`}
+                onClick={() => {
+                  setDuplicating(true);
+                }}
+              >
+                <IconCopy aria-hidden className="size-5" />
               </Button>
               <Button
                 variant="ghost"
@@ -620,6 +643,36 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
             />
           ))}
         </ul>
+      </Dialog>
+      <Dialog
+        open={duplicating}
+        onClose={() => {
+          setDuplicating(false);
+        }}
+        title={`Duplicate ${vehicle.name}?`}
+      >
+        <p>
+          This adds a second rig like this one, for when you own more than one
+          of the same build. The copy gets the type, make, model, notes, specs,
+          setups, reminders and the parts fitted now.
+        </p>
+        <p>
+          It starts with a clean history, and without the photos, to-dos, dates
+          and prices, which belong to this rig.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button variant="confirm" onClick={() => void handleDuplicate()}>
+            Duplicate rig
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setDuplicating(false);
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
       </Dialog>
       <Dialog
         open={confirmingDelete}

@@ -58,6 +58,11 @@ function counted(service: GarageService): GarageService {
       track("Rig Updated");
       return vehicle;
     },
+    async duplicateVehicle(input) {
+      const vehicle = await service.duplicateVehicle(input);
+      track("Rig Duplicated");
+      return vehicle;
+    },
     async deleteVehicle(id) {
       await service.deleteVehicle(id);
       track("Rig Deleted");
