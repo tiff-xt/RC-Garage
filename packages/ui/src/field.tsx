@@ -172,3 +172,56 @@ export function TextAreaField({
     </div>
   );
 }
+
+export interface FilterSelectProps extends Omit<
+  ComponentPropsWithRef<"select">,
+  "id" | "children"
+> {
+  /** Names the control for screen readers. Not shown. */
+  label: string;
+  options: readonly { value: string; label: string }[];
+}
+
+/**
+ * A short select for a filter bar. It is filled like a secondary button,
+ * with no outline, and draws its own arrow inside the padding. The label is
+ * read out but not shown, since the selected option says what it is.
+ */
+export function FilterSelect({
+  label,
+  options,
+  className,
+  ...props
+}: FilterSelectProps) {
+  const id = useId();
+  return (
+    <div className={cn("relative", className)}>
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <select
+        id={id}
+        className="min-h-9 w-full min-w-0 cursor-pointer appearance-none truncate rounded-control bg-surface-raised pr-8 pl-3 text-sm font-medium text-fg transition-colors hover:bg-border-strong/25"
+        {...props}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-fg-muted"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </div>
+  );
+}

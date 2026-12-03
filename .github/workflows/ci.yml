@@ -17,3 +17,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      # Scans every page and the main dialogs with axe-core, at phone and
+      # desktop sizes in both themes. Uses the build from the step above.
+      - run: pnpm --filter @rc-fleets/web exec playwright install --with-deps chromium
+      - run: pnpm a11y

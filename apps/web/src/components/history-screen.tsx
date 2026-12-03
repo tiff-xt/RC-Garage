@@ -13,6 +13,7 @@ import {
   Card,
   cn,
   DisplayHeading,
+  FilterSelect,
   toast,
 } from "@rc-fleets/ui";
 import { IconDownload } from "@tabler/icons-react";
@@ -105,45 +106,35 @@ export function HistoryScreen() {
                 setQuery(event.target.value);
               }}
             />
-            <label htmlFor={`${filterId}-rig`} className="sr-only">
-              Rig
-            </label>
-            <select
-              id={`${filterId}-rig`}
+            <FilterSelect
+              label="Rig"
               name="rig"
-              className={cn(compactControl, "max-w-44 px-2")}
+              className="max-w-48"
               value={vehicleId}
               onChange={(event) => {
                 setVehicleId(event.target.value);
               }}
-            >
-              <option value="all">All rigs and gear</option>
-              {vehicles.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                </option>
-              ))}
-              <option value={GEAR_HISTORY_ID}>Gear</option>
-            </select>
-            <label htmlFor={`${filterId}-type`} className="sr-only">
-              Kind of entry
-            </label>
-            <select
-              id={`${filterId}-type`}
+              options={[
+                { value: "all", label: "All rigs and gear" },
+                ...vehicles.map((v) => ({ value: v.id, label: v.name })),
+                { value: GEAR_HISTORY_ID, label: "Gear" },
+              ]}
+            />
+            <FilterSelect
+              label="Kind of entry"
               name="type"
-              className={cn(compactControl, "px-2")}
               value={type}
               onChange={(event) => {
                 setType(event.target.value);
               }}
-            >
-              <option value="all">All kinds</option>
-              {eventTypes.map((value) => (
-                <option key={value} value={value}>
-                  {eventTypeLabels[value]}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "all", label: "All kinds" },
+                ...eventTypes.map((value) => ({
+                  value,
+                  label: eventTypeLabels[value],
+                })),
+              ]}
+            />
           </form>
 
           <p role="status" className="-mb-2 text-xs text-fg-muted">

@@ -138,6 +138,22 @@
     font-family: var(--font-sans);
   }
 
+  /*
+   * Anything that can be pressed shows the hand cursor. Tailwind leaves
+   * buttons and selects on the arrow by default, which reads as "not
+   * clickable" to people using a mouse.
+   */
+  button:not(:disabled, [aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="option"],
+  input:is([type="checkbox"], [type="radio"], [type="file"]):not(:disabled),
+  label:has(input:is([type="checkbox"], [type="radio"])) {
+    cursor: pointer;
+  }
+
   /* One visible focus style everywhere, for keyboard users. */
   :focus-visible {
     outline: 2px solid var(--color-secondary);
