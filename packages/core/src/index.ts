@@ -1,3 +1,4 @@
+export * from "./batteries";
 export * from "./brand";
 export * from "./memory-repository";
 export type * from "./repository";

@@ -99,7 +99,20 @@ function counted(service: GarageService): GarageService {
     },
     async logRun(input) {
       const result = await service.logRun(input);
-      track("Run Logged", { source: input.source ?? "manual" });
+      track("Run Logged", {
+        source: input.source ?? "manual",
+        batteries: input.batteryIds?.length ?? 0,
+      });
+      return result;
+    },
+    async addBattery(input) {
+      const result = await service.addBattery(input);
+      track("Battery Added");
+      return result;
+    },
+    async addBatteryCycle(id) {
+      const result = await service.addBatteryCycle(id);
+      track("Battery Cycle Added");
       return result;
     },
     async addReminder(input) {

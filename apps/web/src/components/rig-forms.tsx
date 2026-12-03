@@ -1,9 +1,11 @@
 "use client";
 
 import {
+  batterySpec,
   brandSuggestions,
   partKindSuggestions,
   searchSuggestions,
+  type Item,
   type VehicleType,
 } from "@rc-fleets/core";
 import {
@@ -269,9 +271,12 @@ export function AddEntryForm({ vehicleId }: { vehicleId: string }) {
 export function LogRunForm({
   vehicleId,
   vehicleType,
+  batteries,
 }: {
   vehicleId: string;
   vehicleType: VehicleType;
+  /** Batteries in use, offered as "which packs did you use". */
+  batteries: Item[];
 }) {
   const flies =
     vehicleType === "drone" ||
@@ -283,6 +288,7 @@ export function LogRunForm({
       const event = await garageService().logRun({
         vehicleId,
         packs: Number(textValue(formData, "packs")),
+        batteryIds: formData.getAll("batteryIds").map(String),
         note: textValue(formData, "note"),
         occurredAt,
       });
@@ -305,6 +311,38 @@ export function LogRunForm({
         hint="Maintenance reminders count these."
         error={errors.packs}
       />
+      {batteries.length > 0 ? (
+        <fieldset className="flex min-w-0 flex-col gap-1">
+          <legend className="mb-1 text-[0.9375rem] font-semibold">
+            Batteries used (optional)
+          </legend>
+          <p className="text-sm text-fg-muted">
+            Each one you tick gains a cycle.
+          </p>
+          {batteries.map((battery) => (
+            <label
+              key={battery.id}
+              className="flex min-h-11 items-center gap-3 text-[0.9375rem]"
+            >
+              <input
+                type="checkbox"
+                name="batteryIds"
+                value={battery.id}
+                className="size-5 shrink-0 accent-(--color-secondary)"
+              />
+              <span className="min-w-0 break-words">
+                {battery.name}
+                {batterySpec(battery) ? (
+                  <span className="text-fg-muted">
+                    {" "}
+                    ({batterySpec(battery)})
+                  </span>
+                ) : null}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
       <TextField
         label="Date"
         name="occurredAt"

@@ -2,7 +2,9 @@
 
 import {
   countPacks,
+  isRetired,
   partLabel,
+  selectBatteries,
   selectProfile,
   type Component,
   type Item,
@@ -64,10 +66,12 @@ function LogTabs({
   vehicleId,
   vehicleType,
   initialTab,
+  batteries,
 }: {
   vehicleId: string;
   vehicleType: VehicleType;
   initialTab: LogTab;
+  batteries: Item[];
 }) {
   const [active, setActive] = useState<LogTab>(initialTab);
   const baseId = useId();
@@ -126,7 +130,11 @@ function LogTabs({
           hidden={active !== tab.id}
         >
           {tab.id === "run" ? (
-            <LogRunForm vehicleId={vehicleId} vehicleType={vehicleType} />
+            <LogRunForm
+              vehicleId={vehicleId}
+              vehicleType={vehicleType}
+              batteries={batteries}
+            />
           ) : tab.id === "install" ? (
             <InstallPartForm vehicleId={vehicleId} vehicleType={vehicleType} />
           ) : (
@@ -517,6 +525,9 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
           vehicleId={vehicle.id}
           vehicleType={vehicle.type}
           initialTab={logging ?? "install"}
+          batteries={selectBatteries(garage.data.items, garage.ownerId).filter(
+            (battery) => !isRetired(battery),
+          )}
         />
       </Dialog>
       <Dialog
