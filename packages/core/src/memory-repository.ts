@@ -2,13 +2,20 @@ import type { GarageRepository } from "./repository";
 import type {
   Component,
   GarageData,
+  GearEvent,
   Item,
   Vehicle,
   VehicleEvent,
 } from "./schemas";
 
 export function emptyGarageData(): GarageData {
-  return { vehicles: [], components: [], events: [], items: [] };
+  return {
+    vehicles: [],
+    components: [],
+    events: [],
+    items: [],
+    gearEvents: [],
+  };
 }
 
 export interface MemoryGarageRepositoryOptions {
@@ -163,6 +170,26 @@ export class MemoryGarageRepository implements GarageRepository {
 
   deleteItem(id: string): Promise<void> {
     this.data.items = this.data.items.filter((i) => i.id !== id);
+    return this.committed();
+  }
+
+  listGearEvents(ownerId: string): Promise<GearEvent[]> {
+    return Promise.resolve(
+      structuredClone(
+        this.data.gearEvents.filter((e) => e.ownerId === ownerId),
+      ),
+    );
+  }
+
+  appendGearEvent(event: GearEvent): Promise<void> {
+    this.data.gearEvents.push(structuredClone(event));
+    return this.committed();
+  }
+
+  deleteGearEvents(ownerId: string): Promise<void> {
+    this.data.gearEvents = this.data.gearEvents.filter(
+      (e) => e.ownerId !== ownerId,
+    );
     return this.committed();
   }
 

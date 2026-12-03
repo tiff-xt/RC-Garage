@@ -1,4 +1,10 @@
-import type { Component, GarageData, Vehicle, VehicleEvent } from "./schemas";
+import {
+  GEAR_HISTORY_ID,
+  type Component,
+  type GarageData,
+  type Vehicle,
+  type VehicleEvent,
+} from "./schemas";
 
 /**
  * Pure read helpers over a whole garage. The guest-mode UI holds the garage
@@ -70,12 +76,28 @@ export function selectHistory(
       .filter((v) => v.ownerId === ownerId)
       .map((v) => [v.id, v.name]),
   );
-  return data.events
-    .flatMap((event) => {
-      const vehicleName = names.get(event.vehicleId);
-      return vehicleName === undefined ? [] : [{ ...event, vehicleName }];
-    })
-    .sort(compareEventsNewestFirst);
+  const rigEntries = data.events.flatMap((event) => {
+    const vehicleName = names.get(event.vehicleId);
+    return vehicleName === undefined ? [] : [{ ...event, vehicleName }];
+  });
+  // Gear history is listed with rig history, under "Gear" in place of a rig.
+  const gearEntries: HistoryEntry[] = data.gearEvents
+    .filter((event) => event.ownerId === ownerId)
+    .map((event) => ({
+      id: event.id,
+      vehicleId: GEAR_HISTORY_ID,
+      vehicleName: "Gear",
+      type: "gear",
+      summary: event.summary,
+      detail: event.detail,
+      before: null,
+      after: null,
+      source: event.source,
+      occurredAt: event.occurredAt,
+      recordedAt: event.recordedAt,
+      editedAt: null,
+    }));
+  return [...rigEntries, ...gearEntries].sort(compareEventsNewestFirst);
 }
 
 /** Latest entry for one rig, if it has any. */

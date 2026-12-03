@@ -10,6 +10,7 @@ import {
   IconFlag,
   IconHistory,
   IconNote,
+  IconPackage,
   IconPlane,
   IconPlus,
   IconRadio,
@@ -59,6 +60,7 @@ export const eventTypeLabels: Record<EventType, string> = {
   maintenance: "Maintenance",
   note: "Note",
   run: "Run",
+  gear: "Gear",
 };
 
 export const eventTypeIcons: Record<EventType, Icon> = {
@@ -69,4 +71,5 @@ export const eventTypeIcons: Record<EventType, Icon> = {
   maintenance: IconTool,
   note: IconNote,
   run: IconFlag,
+  gear: IconPackage,
 };

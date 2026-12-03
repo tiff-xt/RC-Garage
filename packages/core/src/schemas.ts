@@ -176,6 +176,9 @@ export const eventTypes = [
   "maintenance",
   "note",
   "run",
+  // Used only when gear history is shown alongside rig history. Entries of
+  // this kind live in their own list, not on a rig.
+  "gear",
 ] as const;
 export const eventTypeSchema = z.enum(eventTypes);
 export type EventType = z.infer<typeof eventTypeSchema>;
@@ -408,12 +411,33 @@ export const updateEntryInputSchema = z.object({
 export type UpdateEntryInput = z.infer<typeof updateEntryInputSchema>;
 
 /** Everything in a garage, as stored, exported and imported. */
+/**
+ * One line of history for gear that is not on a rig: a spare added to the
+ * parts bin, a battery added, retired or deleted. Like rig history, these
+ * are written by the app and never edited.
+ */
+export const gearEventSchema = z.object({
+  id,
+  ownerId: id,
+  summary: z.string().min(1).max(200),
+  detail: z.string().max(4000).nullable(),
+  source: eventSourceSchema,
+  occurredAt: timestamp,
+  recordedAt: timestamp,
+});
+export type GearEvent = z.infer<typeof gearEventSchema>;
+
+/** Stands in for a rig's id when a gear entry is listed with rig history. */
+export const GEAR_HISTORY_ID = "gear";
+
 export const garageDataSchema = z.object({
   vehicles: z.array(vehicleSchema),
   components: z.array(componentSchema),
   events: z.array(vehicleEventSchema),
   /** Spares and batteries. Garages saved before these existed have none. */
   items: z.array(itemSchema).default([]),
+  /** History of spares and batteries. */
+  gearEvents: z.array(gearEventSchema).default([]),
 });
 export type GarageData = z.infer<typeof garageDataSchema>;
 
