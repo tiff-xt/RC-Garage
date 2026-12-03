@@ -21,7 +21,7 @@ export const brand = {
     // A plain brand name, not a registered company. Change this, and
     // register the name, before the service takes payments.
     operator: "RC Fleets",
-    contactEmail: "rcgarageapp@gmail.com",
+    contactEmail: "rcfleetsapp@gmail.com",
     governingLaw: "Colorado",
     effectiveDate: "December 3, 2026",
     aiProvider: "Groq",
