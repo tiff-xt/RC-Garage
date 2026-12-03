@@ -15,16 +15,18 @@ import {
 } from "@rc-fleets/core";
 import { tool } from "ai";
 import { z } from "zod";
-import type { ChatProposal } from "./chat-types";
+import { savesItself, type ChatProposal } from "./chat-types";
 
 /*
  * The assistant's instructions and tools. This runs on the server only.
  *
  * The assistant can read a person's garage but never changes it. When it
  * wants to change something it calls a "propose" tool, which records the
- * change on the reply. The app then shows the person a card to confirm or
- * dismiss. History entries the app writes cannot be deleted, so a misread
- * message must not be able to write one on its own.
+ * change on the reply. What the app does with it depends on the change (see
+ * savesItself). Changes that can be cleanly undone are saved at once with an
+ * undo. The rest show a card to confirm or dismiss: history entries the app
+ * writes for parts cannot be deleted, so a misread message must not be able
+ * to write one on its own.
  */
 
 const money = (amount: number) => `$${amount.toFixed(2)}`;
@@ -179,11 +181,11 @@ You do two things:
 
 Rules:
 - Write plain text. No markdown, no headings, no asterisks. Keep answers short unless asked for detail.
-- You cannot change the garage yourself. When the person tells you about a change they made or want (a part installed or removed, a run, maintenance done, a reminder, something to do, a spare fitted, something worth noting), call the matching propose tool. The app then shows them a card to confirm. Say you have prepared it for them to confirm. Never say it has been logged or saved.
+- You cannot change the garage yourself. When the person tells you about a change they made or want (a part installed or removed, a run, maintenance done, a reminder, something to do, a spare fitted, something worth noting), call the matching propose tool. What happens next depends on the change, and each tool's result tells you which. Small changes that are easy to undo (a new rig, a to-do, a reminder, a note, a maintenance entry, a run) are saved for them at once: say it is done, briefly. Changes to parts, and marking a reminder done, show a card they must confirm: say you have prepared it, and never say it has been logged or saved.
 - Only propose changes the person has clearly stated. If you are unsure which rig or which part they mean, ask instead of guessing.
 - To add a rig you need two things: a name and its type (car, truck, crawler, drone, plane, helicopter, boat or other). Everything else is optional. If the person gives a make and model but no name, use the model as the name. Work the type out yourself when the model is well known (a Traxxas Slash is a truck, a 5 inch FPV quad is a drone) and say which type you used. Ask only for what you truly cannot tell, in one short question covering every rig at once.
-- When the person lists several rigs, call propose_add_rig once for each in the same turn, so they confirm them together. Do not ask them to go one at a time.
-- A rig that is only being proposed does not exist yet. Put the parts the person mentioned in propose_add_rig's parts list. Do not call any other tool for that rig until they have confirmed it.
+- When the person lists several rigs, call propose_add_rig once for each in the same turn, so they are added together. Do not ask them to go one at a time.
+- A rig you add in this turn does not exist until your reply is shown. Put the parts the person mentioned in propose_add_rig's parts list, and do not call any other tool for that rig in the same turn.
 - If the garage is empty, offer to add their rigs and say they can list them all in one message.
 - When maintenance that has a reminder was done, use propose_complete_reminder, not propose_log_entry: it logs the work and restarts the count.
 - For specs, cost, reminders, to-dos or setups of a rig other than the one this conversation is about, call get_rig_details first.
@@ -256,6 +258,12 @@ export function buildTools(
 ) {
   const awaiting =
     "Prepared. The person now sees a card to confirm it. Tell them to confirm it, and do not say it is saved.";
+  // For changes the app saves without asking. See savesItself.
+  const savedForThem =
+    "Done. The app saves this for them as soon as your reply is shown, and offers an undo. Say it is done in a few words. Do not ask them to confirm it.";
+  const resultFor = (proposal: ChatProposal) => ({
+    result: savesItself(proposal) ? savedForThem : awaiting,
+  });
 
   return {
     get_rig_history: tool({
@@ -368,7 +376,7 @@ export function buildTools(
             error: `"${name.trim()}" is already being added in this message. Give the second one a different name, such as "${name.trim()} 2".`,
           };
         }
-        proposals.push({
+        const proposal: ChatProposal = {
           kind: "add_rig",
           name: name.trim(),
           type,
@@ -386,8 +394,9 @@ export function buildTools(
                 })),
               }
             : {}),
-        });
-        return { result: awaiting };
+        };
+        proposals.push(proposal);
+        return resultFor(proposal);
       },
     }),
 
@@ -511,15 +520,16 @@ export function buildTools(
       execute: ({ rig, entryKind, summary, detail }) => {
         const vehicle = resolveRig(data, rig, focus);
         if (typeof vehicle === "string") return { error: vehicle };
-        proposals.push({
+        const proposal: ChatProposal = {
           kind: "log_entry",
           vehicleId: vehicle.id,
           vehicleName: vehicle.name,
           entryKind,
           summary: summary.trim(),
           ...(detail ? { detail } : {}),
-        });
-        return { result: awaiting };
+        };
+        proposals.push(proposal);
+        return resultFor(proposal);
       },
     }),
 
@@ -561,15 +571,16 @@ export function buildTools(
             used.push({ id: match.id, name: match.name });
           }
         }
-        proposals.push({
+        const proposal: ChatProposal = {
           kind: "log_run",
           vehicleId: vehicle.id,
           vehicleName: vehicle.name,
           packs: Math.max(packs, used.length),
           ...(used.length > 0 ? { batteries: used } : {}),
           ...(note ? { note } : {}),
-        });
-        return { result: awaiting };
+        };
+        proposals.push(proposal);
+        return resultFor(proposal);
       },
     }),
 
@@ -583,13 +594,14 @@ export function buildTools(
       execute: ({ rig, text }) => {
         const vehicle = resolveRig(data, rig, focus);
         if (typeof vehicle === "string") return { error: vehicle };
-        proposals.push({
+        const proposal: ChatProposal = {
           kind: "add_todo",
           vehicleId: vehicle.id,
           vehicleName: vehicle.name,
           text: text.trim(),
-        });
-        return { result: awaiting };
+        };
+        proposals.push(proposal);
+        return resultFor(proposal);
       },
     }),
 
@@ -615,15 +627,16 @@ export function buildTools(
               "Ask how often: every how many packs, or every how many days.",
           };
         }
-        proposals.push({
+        const proposal: ChatProposal = {
           kind: "add_reminder",
           vehicleId: vehicle.id,
           vehicleName: vehicle.name,
           title: title.trim(),
           ...(everyPacks ? { everyRuns: everyPacks } : {}),
           ...(everyDays ? { everyDays } : {}),
-        });
-        return { result: awaiting };
+        };
+        proposals.push(proposal);
+        return resultFor(proposal);
       },
     }),
 
