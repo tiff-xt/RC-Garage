@@ -160,7 +160,7 @@ export function ChatDock({
         title={`Ask about ${vehicleName}`}
         // On a phone the chat rises from the dock as a sheet along the
         // bottom edge. On wider screens it is an ordinary dialog.
-        className="mt-auto mb-0 w-full max-w-none animate-pop-in rounded-b-none sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-xl sm:rounded-b-card"
+        className="mt-auto mb-0 max-h-[calc(100dvh-1rem)] w-full max-w-none animate-pop-in rounded-b-none px-4 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:rounded-b-card sm:p-6"
       >
         <ChatPanel
           vehicleId={vehicleId}

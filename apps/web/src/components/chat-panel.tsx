@@ -185,7 +185,7 @@ function ProposalCard({ message, onSettled }: ProposalCardProps) {
   );
 
   return (
-    <div className="mt-3 flex flex-col gap-3 rounded-control border border-border bg-surface p-3 text-fg">
+    <div className="mt-3 flex flex-col gap-3 rounded-card border border-border-strong bg-surface-raised/60 p-4 text-fg">
       <ul className="flex flex-col gap-1.5">
         {message.proposals.map((proposal) => (
           <li key={describeProposal(proposal)} className="font-semibold">
@@ -229,10 +229,12 @@ function ProposalCard({ message, onSettled }: ProposalCardProps) {
   );
 }
 
-const bubble =
-  "max-w-[88%] rounded-card px-4 py-3 break-words whitespace-pre-wrap";
-const mine = cn(bubble, "self-end rounded-br-sm bg-fg text-bg");
-const theirs = cn(bubble, "self-start rounded-bl-sm bg-surface-raised");
+// The person's words sit in a bubble on the right. The assistant's replies
+// run the full width with no box around them, which keeps long answers and
+// confirm cards from being squeezed into a column.
+const mine =
+  "max-w-[85%] self-end rounded-3xl rounded-br-md bg-secondary px-4 py-2.5 break-words whitespace-pre-wrap text-on-secondary";
+const theirs = "w-full self-start break-words whitespace-pre-wrap";
 
 /**
  * Conversations with the assistant: a list of earlier ones and the one that
@@ -412,7 +414,8 @@ export function ChatPanel({
     }
   }
 
-  const height = compact ? "h-[50dvh]" : "h-[min(56dvh,34rem)]";
+  // In the sheet on a rig's page the conversation takes most of the screen.
+  const height = compact ? "h-[58dvh] sm:h-[52dvh]" : "h-[min(60dvh,38rem)]";
 
   // With a message already on its way, skip the loading line and show it.
   if (threads === null && !sending) {
@@ -520,10 +523,10 @@ export function ChatPanel({
   return (
     <div className="flex flex-col gap-3">
       {known.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="-my-1 flex flex-wrap items-center justify-between gap-2">
           <Button
             variant="ghost"
-            className="-ml-3"
+            className="-ml-3 text-fg-muted"
             onClick={() => {
               openThread.current = null;
               setConfirmingDelete(null);
@@ -534,7 +537,7 @@ export function ChatPanel({
             {vehicleName ? `Chats about ${vehicleName}` : "All chats"}
           </Button>
           {view.threadId ? (
-            <Button variant="secondary" onClick={handleNew}>
+            <Button variant="ghost" className="-mr-3" onClick={handleNew}>
               <IconPlus aria-hidden className="size-5" />
               New chat
             </Button>
@@ -550,7 +553,7 @@ export function ChatPanel({
         role="log"
         aria-label="Conversation"
         className={cn(
-          "flex flex-col gap-3 overflow-y-auto rounded-control border border-border bg-bg/40 p-3 sm:p-4",
+          "-mx-1 flex flex-col gap-5 overflow-y-auto px-1 py-2",
           height,
         )}
       >
@@ -624,13 +627,16 @@ export function ChatPanel({
         </Link>
       ) : null}
 
-      <form onSubmit={handleSubmit} className="flex items-end gap-2">
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-end gap-1 rounded-[1.75rem] border border-border-strong bg-surface-raised/60 p-1.5 has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-secondary"
+      >
         <label htmlFor={inputId} className="sr-only">
           Message
         </label>
         <textarea
           id={inputId}
-          rows={2}
+          rows={1}
           maxLength={2000}
           value={draft}
           onChange={(event) => {
@@ -643,7 +649,9 @@ export function ChatPanel({
           // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus={compact && !initialMessage}
           placeholder={vehicleName ? `Message about ${vehicleName}` : "Message"}
-          className="min-h-11 w-full min-w-0 resize-none rounded-control border border-border-strong bg-surface px-3 py-2.5 text-base text-fg placeholder:text-fg-muted"
+          // Grows with what is typed, up to about five lines.
+          // The pill around it shows the focus ring, so the box inside has none.
+          className="field-sizing-content max-h-36 min-h-11 w-full min-w-0 resize-none rounded-3xl bg-transparent px-3 py-2.5 text-base text-fg outline-none placeholder:text-fg-muted"
         />
         <Button
           type="submit"
@@ -654,7 +662,7 @@ export function ChatPanel({
           <IconSend2 aria-hidden className="size-5" />
         </Button>
       </form>
-      <p className="text-sm text-fg-muted">
+      <p className="text-center text-xs text-fg-muted">
         {remaining !== null && remaining <= 5
           ? `${String(remaining)} ${remaining === 1 ? "message" : "messages"} left today. `
           : ""}
