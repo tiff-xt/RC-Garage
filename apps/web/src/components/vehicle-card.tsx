@@ -1,32 +1,44 @@
-import type { Vehicle, VehicleEvent } from "@rc-garage/core";
-import { Badge } from "@rc-garage/ui";
+import type { GarageRow } from "@rc-garage/core";
+import { Badge, cn } from "@rc-garage/ui";
 import Link from "next/link";
-import { formatDate } from "@/lib/dates";
+import { memo } from "react";
+import { formatDate, formatDay } from "@/lib/dates";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
 
 export interface VehicleCardProps {
-  vehicle: Vehicle;
-  /** Most recent history entry, if any. */
-  latestEvent: VehicleEvent | undefined;
-  /** Number of parts currently fitted. */
-  partCount: number;
+  /** The rig with its part count and latest entry already worked out. */
+  row: GarageRow;
   /** Link to the rig's cover photo, if it has one. */
   coverUrl?: string | undefined;
 }
 
-export function VehicleCard({
-  vehicle,
-  latestEvent,
-  partCount,
+/**
+ * One rig on the garage page. A sold rig is still a full record that can be
+ * opened and edited, but it is drawn flatter and quieter so the rigs still
+ * in the garage stand out.
+ *
+ * Memoised: typing in the search box re-filters the list, and cards whose
+ * rig has not changed are not drawn again.
+ */
+export const VehicleCard = memo(function VehicleCard({
+  row,
   coverUrl,
 }: VehicleCardProps) {
+  const { vehicle, latestEvent, partCount, sold } = row;
   const TypeIcon = vehicleTypeIcons[vehicle.type];
   const makeModel = [vehicle.make, vehicle.model].filter(Boolean).join(" ");
 
   return (
     // The whole card is clickable through the stretched link in the heading,
     // while screen readers still get a single, clearly named link.
-    <article className="group relative flex h-full min-h-52 flex-col gap-2 overflow-hidden rounded-card border border-border bg-surface p-6 shadow-card transition-[transform,border-color] duration-200 focus-within:border-line hover:-translate-y-1 hover:border-line">
+    <article
+      className={cn(
+        "group relative flex h-full min-h-52 flex-col gap-2 overflow-hidden rounded-card border p-6 transition-[transform,border-color] duration-200 focus-within:border-line hover:border-line",
+        sold
+          ? "border-dashed border-border-strong bg-transparent"
+          : "border-border bg-surface shadow-card hover:-translate-y-1",
+      )}
+    >
       {coverUrl ? (
         // The rig's own photo across the top of the card. It is decoration
         // here: the heading below already names the rig. A plain <img>
@@ -38,7 +50,10 @@ export function VehicleCard({
           alt=""
           loading="lazy"
           decoding="async"
-          className="-mx-6 -mt-6 mb-2 h-40 w-[calc(100%+3rem)] max-w-none bg-surface-raised object-cover"
+          className={cn(
+            "-mx-6 -mt-6 mb-2 h-40 w-[calc(100%+3rem)] max-w-none bg-surface-raised object-cover",
+            sold && "opacity-60 grayscale",
+          )}
         />
       ) : (
         // Large type icon as a quiet watermark; it slides in a little on hover.
@@ -51,9 +66,14 @@ export function VehicleCard({
       <p className="flex items-center gap-2 text-sm font-semibold text-fg-muted">
         <TypeIcon aria-hidden className="size-5" />
         {vehicleTypeLabels[vehicle.type]}
-        {vehicle.soldOn ? <Badge>Sold</Badge> : null}
+        {sold ? <Badge>Sold</Badge> : null}
       </p>
-      <h2 className="font-display text-4xl leading-none font-bold tracking-wide break-words uppercase italic">
+      <h2
+        className={cn(
+          "font-display text-4xl leading-none font-bold tracking-wide break-words uppercase italic",
+          sold && "text-fg-muted",
+        )}
+      >
         <Link
           href={`/garage/${vehicle.id}`}
           className="rounded-control after:absolute after:inset-0 after:rounded-card"
@@ -67,19 +87,28 @@ export function VehicleCard({
           <dt className="text-sm text-fg-muted">Parts fitted</dt>
           <dd className="font-semibold">{partCount}</dd>
         </div>
-        <div>
-          <dt className="text-sm text-fg-muted">Last change</dt>
-          <dd className="font-semibold">
-            {latestEvent ? (
-              <time dateTime={latestEvent.occurredAt}>
-                {formatDate(latestEvent.occurredAt)}
-              </time>
-            ) : (
-              "None yet"
-            )}
-          </dd>
-        </div>
+        {vehicle.soldOn ? (
+          <div>
+            <dt className="text-sm text-fg-muted">Sold</dt>
+            <dd className="font-semibold">
+              <time dateTime={vehicle.soldOn}>{formatDay(vehicle.soldOn)}</time>
+            </dd>
+          </div>
+        ) : (
+          <div>
+            <dt className="text-sm text-fg-muted">Last change</dt>
+            <dd className="font-semibold">
+              {latestEvent ? (
+                <time dateTime={latestEvent.occurredAt}>
+                  {formatDate(latestEvent.occurredAt)}
+                </time>
+              ) : (
+                "None yet"
+              )}
+            </dd>
+          </div>
+        )}
       </dl>
     </article>
   );
-}
+});
