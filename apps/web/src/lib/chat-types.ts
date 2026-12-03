@@ -17,6 +17,8 @@ export const chatProposalSchema = z.discriminatedUnion("kind", [
     slot: z.string(),
     name: z.string(),
     brand: z.string().optional(),
+    price: z.number().min(0).max(1_000_000).optional(),
+    keepReplaced: z.boolean().optional(),
     note: z.string().optional(),
   }),
   z.object({
@@ -26,6 +28,7 @@ export const chatProposalSchema = z.discriminatedUnion("kind", [
     componentId: id,
     name: z.string(),
     slot: z.string(),
+    keep: z.boolean().optional(),
   }),
   z.object({
     kind: z.literal("log_entry"),
@@ -41,6 +44,36 @@ export const chatProposalSchema = z.discriminatedUnion("kind", [
     vehicleName: z.string(),
     packs: z.number().int().min(1).max(99),
     note: z.string().optional(),
+    batteries: z.array(z.object({ id, name: z.string() })).optional(),
+  }),
+  z.object({
+    kind: z.literal("add_todo"),
+    vehicleId: id,
+    vehicleName: z.string(),
+    text: z.string(),
+  }),
+  z.object({
+    kind: z.literal("add_reminder"),
+    vehicleId: id,
+    vehicleName: z.string(),
+    title: z.string(),
+    everyRuns: z.number().int().min(1).max(999).optional(),
+    everyDays: z.number().int().min(1).max(3650).optional(),
+  }),
+  z.object({
+    kind: z.literal("complete_reminder"),
+    vehicleId: id,
+    vehicleName: z.string(),
+    reminderId: id,
+    title: z.string(),
+  }),
+  z.object({
+    kind: z.literal("fit_spare"),
+    vehicleId: id,
+    vehicleName: z.string(),
+    itemId: id,
+    name: z.string(),
+    slot: z.string(),
   }),
 ]);
 export type ChatProposal = z.infer<typeof chatProposalSchema>;
@@ -83,17 +116,47 @@ export type ChatResponse =
     }
   | { ok: false; error: ChatErrorCode; limit?: number };
 
+const plural = (count: number, one: string, many: string) =>
+  `${count} ${count === 1 ? one : many}`;
+
 /** One line describing a proposal, for the confirm card. */
 export function describeProposal(proposal: ChatProposal): string {
   switch (proposal.kind) {
-    case "install_part":
-      return `Install ${partLabel({ name: proposal.name, brand: proposal.brand ?? null })} (${proposal.slot}) on ${proposal.vehicleName}`;
+    case "install_part": {
+      const part = partLabel({
+        name: proposal.name,
+        brand: proposal.brand ?? null,
+      });
+      const price =
+        proposal.price === undefined ? "" : `, $${proposal.price.toFixed(2)}`;
+      const keep = proposal.keepReplaced
+        ? ", keeping the old one in the parts bin"
+        : "";
+      return `Install ${part} (${proposal.slot}) on ${proposal.vehicleName}${price}${keep}`;
+    }
     case "remove_part":
-      return `Remove ${proposal.name} (${proposal.slot}) from ${proposal.vehicleName}`;
+      return `Remove ${proposal.name} (${proposal.slot}) from ${proposal.vehicleName}${proposal.keep ? " and keep it in the parts bin" : ""}`;
     case "log_entry":
       return `${proposal.entryKind === "maintenance" ? "Maintenance" : "Note"} on ${proposal.vehicleName}: ${proposal.summary}`;
-    case "log_run":
-      return `Log a run on ${proposal.vehicleName}: ${proposal.packs} ${proposal.packs === 1 ? "pack" : "packs"}`;
+    case "log_run": {
+      const used = proposal.batteries?.map((battery) => battery.name) ?? [];
+      return `Log a run on ${proposal.vehicleName}: ${plural(proposal.packs, "pack", "packs")}${used.length > 0 ? `, using ${used.join(", ")}` : ""}`;
+    }
+    case "add_todo":
+      return `Add to ${proposal.vehicleName}'s to-do list: ${proposal.text}`;
+    case "add_reminder": {
+      const every = [
+        proposal.everyRuns ? plural(proposal.everyRuns, "pack", "packs") : "",
+        proposal.everyDays ? plural(proposal.everyDays, "day", "days") : "",
+      ]
+        .filter(Boolean)
+        .join(" or ");
+      return `Remind on ${proposal.vehicleName}: ${proposal.title}, every ${every}`;
+    }
+    case "complete_reminder":
+      return `Mark done on ${proposal.vehicleName}: ${proposal.title}`;
+    case "fit_spare":
+      return `Fit ${proposal.name} (${proposal.slot}) from the parts bin to ${proposal.vehicleName}`;
   }
 }
 

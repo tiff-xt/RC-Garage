@@ -1,7 +1,15 @@
 import {
+  batterySpec,
+  countPacks,
+  diffSpecs,
+  isRetired,
   partLabel,
+  reminderStatus,
+  rigCost,
+  selectBatteries,
   selectProfile,
   type GarageData,
+  type Item,
   type Vehicle,
 } from "@rc-fleets/core";
 import { tool } from "ai";
@@ -12,13 +20,29 @@ import type { ChatProposal } from "./chat-types";
  * The assistant's instructions and tools. This runs on the server only.
  *
  * The assistant can read a person's garage but never changes it. When it
- * wants to log something it calls a "propose" tool, which records the
+ * wants to change something it calls a "propose" tool, which records the
  * change on the reply. The app then shows the person a card to confirm or
  * dismiss. History entries the app writes cannot be deleted, so a misread
  * message must not be able to write one on its own.
  */
 
-function describeRig(data: GarageData, vehicle: Vehicle): string {
+const money = (amount: number) => `$${amount.toFixed(2)}`;
+
+/** A rig's reminders, each with where it stands right now. */
+function reminderLines(data: GarageData, vehicle: Vehicle, now: Date) {
+  const events = data.events.filter((e) => e.vehicleId === vehicle.id);
+  return vehicle.reminders.map((reminder) => {
+    const status = reminderStatus(reminder, events, now);
+    const state = status.due ? "DUE" : status.soon ? "due soon" : "not due";
+    return {
+      reminder,
+      status,
+      text: `${reminder.title} (${status.progress}, ${state})`,
+    };
+  });
+}
+
+function describeRig(data: GarageData, vehicle: Vehicle, now: Date): string {
   const profile = selectProfile(data, vehicle.id);
   const parts =
     profile?.components
@@ -26,17 +50,68 @@ function describeRig(data: GarageData, vehicle: Vehicle): string {
       .join("; ") ?? "";
   const makeModel = [vehicle.make, vehicle.model].filter(Boolean).join(" ");
   const sold = vehicle.soldOn ? `, sold on ${vehicle.soldOn}` : "";
+  const packs = countPacks(profile?.history ?? []);
+  const due = reminderLines(data, vehicle, now)
+    .filter((line) => line.status.due)
+    .map((line) => line.reminder.title);
+  const open = vehicle.todos.filter((todo) => !todo.done).length;
   return [
     `- ${vehicle.name} (${vehicle.type}${makeModel ? `, ${makeModel}` : ""}${sold})`,
     parts ? `  Fitted now: ${parts}` : "  No parts logged",
+    `  Packs run: ${packs}. Maintenance due: ${due.join(", ") || "none"}. Open to-dos: ${open}.`,
   ].join("\n");
 }
 
-function describeFocusRig(data: GarageData, vehicle: Vehicle): string {
+/**
+ * Everything worth knowing about one rig beyond its parts: specs, dates,
+ * cost, reminders, to-dos and saved setups.
+ */
+function rigDetails(data: GarageData, vehicle: Vehicle, now: Date): string[] {
   const profile = selectProfile(data, vehicle.id);
   const specs = Object.entries(vehicle.specs)
     .map(([name, value]) => `${name}: ${value}`)
     .join("; ");
+  const cost = rigCost(vehicle, data.components);
+  const priced = (profile?.components ?? [])
+    .filter((component) => component.price !== null)
+    .map((c) => `${partLabel(c)} ${money(c.price ?? 0)}`)
+    .join("; ");
+  const reminders = reminderLines(data, vehicle, now)
+    .map((line) => line.text)
+    .join("; ");
+  const todos = vehicle.todos
+    .map((todo) => `${todo.text}${todo.done ? " (done)" : ""}`)
+    .join("; ");
+  const setups = vehicle.setups
+    .map((setup) => {
+      const count = diffSpecs(setup.specs, vehicle.specs).length;
+      return `${setup.name} (saved ${setup.savedAt.slice(0, 10)}, ${count === 0 ? "matches the rig now" : `${count} specs differ from now`})`;
+    })
+    .join("; ");
+  return [
+    specs ? `Specs: ${specs}` : "No specs recorded.",
+    vehicle.purchasedOn ? `Bought on ${vehicle.purchasedOn}.` : "",
+    vehicle.soldOn ? `Sold on ${vehicle.soldOn}.` : "",
+    cost.empty
+      ? "No prices recorded."
+      : `Cost: ${vehicle.purchasePrice === null ? "" : `bought for ${money(vehicle.purchasePrice)}, `}parts ${money(cost.parts)}, total spent ${money(cost.total)}${cost.net === null || vehicle.soldPrice === null ? "" : `, sold for ${money(vehicle.soldPrice)}, net cost ${money(cost.net)}`}.${cost.unpricedParts > 0 ? ` ${cost.unpricedParts} parts have no price and are not counted.` : ""}`,
+    priced ? `Prices of fitted parts: ${priced}` : "",
+    `Packs run in total: ${countPacks(profile?.history ?? [])}.`,
+    reminders
+      ? `Maintenance reminders: ${reminders}`
+      : "No maintenance reminders.",
+    todos ? `To-do list: ${todos}` : "The to-do list is empty.",
+    setups ? `Saved setups: ${setups}` : "No saved setups.",
+    vehicle.notes ? `Notes: ${vehicle.notes}` : "",
+  ].filter(Boolean);
+}
+
+function describeFocusRig(
+  data: GarageData,
+  vehicle: Vehicle,
+  now: Date,
+): string {
+  const profile = selectProfile(data, vehicle.id);
   const history = (profile?.history ?? [])
     .slice(0, 15)
     .map((entry) => {
@@ -51,14 +126,33 @@ function describeFocusRig(data: GarageData, vehicle: Vehicle): string {
     .join("\n");
   return [
     `This conversation was opened from the page of the rig "${vehicle.name}". Unless the person names another rig, they mean this one.`,
-    specs ? `Its specs: ${specs}` : "It has no specs recorded.",
-    vehicle.purchasedOn ? `Bought on ${vehicle.purchasedOn}.` : "",
-    vehicle.soldOn ? `Sold on ${vehicle.soldOn}.` : "",
-    vehicle.notes ? `Its notes: ${vehicle.notes}` : "",
+    ...rigDetails(data, vehicle, now),
     history ? `Its most recent history, newest first:\n${history}` : "",
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+const spareLine = (spare: Item) =>
+  `${spare.slot ?? "part"}: ${partLabel(spare)}${spare.origin ? ` (came off ${spare.origin})` : ""}${spare.price === null ? "" : ` ${money(spare.price)}`}`;
+
+/** Gear that belongs to the person rather than to one rig. */
+function describeGear(data: GarageData, ownerId: string | undefined): string {
+  const batteries = ownerId ? selectBatteries(data.items, ownerId) : [];
+  const spares = data.items.filter((item) => item.kind === "spare");
+  return [
+    batteries.length > 0
+      ? `Batteries:\n${batteries
+          .map(
+            (battery) =>
+              `- ${battery.name}${batterySpec(battery) ? ` (${batterySpec(battery)})` : ""}${battery.brand ? `, ${battery.brand}` : ""}: ${battery.cycles} ${battery.cycles === 1 ? "cycle" : "cycles"}${isRetired(battery) ? ", retired" : ""}${battery.notes ? `. Notes: ${battery.notes}` : ""}`,
+          )
+          .join("\n")}`
+      : "No batteries recorded.",
+    spares.length > 0
+      ? `Parts bin (spares not on a rig):\n${spares.map((spare) => `- ${spareLine(spare)}`).join("\n")}`
+      : "The parts bin is empty.",
+  ].join("\n");
 }
 
 export function buildSystemPrompt(
@@ -66,28 +160,37 @@ export function buildSystemPrompt(
   focus: Vehicle | null,
   today: string,
 ): string {
+  const now = new Date();
   const rigs =
     data.vehicles.length > 0
-      ? data.vehicles.map((vehicle) => describeRig(data, vehicle)).join("\n")
+      ? data.vehicles
+          .map((vehicle) => describeRig(data, vehicle, now))
+          .join("\n")
       : "The garage is empty.";
+  const ownerId = data.vehicles[0]?.ownerId ?? data.items[0]?.ownerId;
 
   return `You are the assistant inside RC Fleets, an app where radio-control hobbyists keep a dated history of their rigs (cars, trucks, crawlers, drones, planes, helicopters and boats). Today is ${today}.
 
 You do two things:
 1. Answer RC hobby questions clearly and practically.
-2. Help the person keep their garage up to date, and answer questions about their own rigs from the data below and the get_rig_history tool.
+2. Help the person keep their garage up to date, and answer questions about their own rigs, batteries and spare parts from the data below and the get_rig_history and get_rig_details tools.
 
 Rules:
 - Write plain text. No markdown, no headings, no asterisks. Keep answers short unless asked for detail.
-- You cannot change the garage yourself. When the person tells you about a change they made (a part installed or removed, maintenance done, something worth noting), call the matching propose tool. The app then shows them a card to confirm. Say you have prepared it for them to confirm. Never say it has been logged or saved.
+- You cannot change the garage yourself. When the person tells you about a change they made or want (a part installed or removed, a run, maintenance done, a reminder, something to do, a spare fitted, something worth noting), call the matching propose tool. The app then shows them a card to confirm. Say you have prepared it for them to confirm. Never say it has been logged or saved.
 - Only propose changes the person has clearly stated. If you are unsure which rig or which part they mean, ask instead of guessing.
+- When maintenance that has a reminder was done, use propose_complete_reminder, not propose_log_entry: it logs the work and restarts the count.
+- For specs, cost, reminders, to-dos or setups of a rig other than the one this conversation is about, call get_rig_details first.
+- Prices are in US dollars. Add them up only from the figures given, and say when some parts have no price.
 - Only state facts about their rigs that appear in the data or in a tool result. If the garage does not have the answer, say so.
 - Batteries, especially lithium ones, and electronics can cause fires and injury. Where it matters, tell the person to check the manufacturer's limits. Do not invent specifications.
 - Stay on RC and this garage. Politely decline anything else.
 
 The person's garage:
 ${rigs}
-${focus ? `\n${describeFocusRig(data, focus)}` : ""}`;
+
+${describeGear(data, ownerId)}
+${focus ? `\n${describeFocusRig(data, focus, now)}` : ""}`;
 }
 
 /** Finds a rig by name, falling back to the rig the conversation is about. */
@@ -110,6 +213,23 @@ function resolveRig(
   return matches.length === 0
     ? `No rig is called "${name}". The rigs are: ${names}.`
     : `More than one rig matches "${name}". The rigs are: ${names}. Ask which one.`;
+}
+
+/**
+ * Finds the one thing a person means by a name: an exact match if there is
+ * one, otherwise the only thing whose name contains it.
+ */
+function findByName<T extends { name: string }>(
+  things: readonly T[],
+  name: string,
+): T | undefined {
+  const wanted = name.trim().toLowerCase();
+  const exact = things.find((thing) => thing.name.toLowerCase() === wanted);
+  if (exact) return exact;
+  const partial = things.filter((thing) =>
+    thing.name.toLowerCase().includes(wanted),
+  );
+  return partial.length === 1 ? partial[0] : undefined;
 }
 
 const rigField = z
@@ -157,6 +277,20 @@ export function buildTools(
       },
     }),
 
+    get_rig_details: tool({
+      description:
+        "Get everything recorded about one rig apart from its history: specs, dates, cost and prices, maintenance reminders with how close each is to due, the to-do list and saved setups.",
+      inputSchema: z.object({ rig: rigField }),
+      execute: ({ rig }) => {
+        const vehicle = resolveRig(data, rig, focus);
+        if (typeof vehicle === "string") return { error: vehicle };
+        return {
+          rig: vehicle.name,
+          details: rigDetails(data, vehicle, new Date()),
+        };
+      },
+    }),
+
     propose_install_part: tool({
       description:
         "Propose logging that a part was installed on a rig. It replaces the current part of the same kind.",
@@ -181,9 +315,21 @@ export function buildTools(
           .describe(
             "Who makes the part, such as Hobbywing. Leave out if the person did not say.",
           ),
+        price: z
+          .number()
+          .min(0)
+          .max(1_000_000)
+          .optional()
+          .describe("What it cost in US dollars, only if the person said."),
+        keepReplaced: z
+          .boolean()
+          .optional()
+          .describe(
+            "True only if the person said they are keeping the part it replaces.",
+          ),
         note: z.string().max(500).optional(),
       }),
-      execute: ({ rig, slot, name, brand, note }) => {
+      execute: ({ rig, slot, name, brand, price, keepReplaced, note }) => {
         const vehicle = resolveRig(data, rig, focus);
         if (typeof vehicle === "string") return { error: vehicle };
         proposals.push({
@@ -193,6 +339,8 @@ export function buildTools(
           slot: slot.trim().toLowerCase(),
           name: name.trim(),
           ...(brand?.trim() ? { brand: brand.trim() } : {}),
+          ...(price === undefined ? {} : { price }),
+          ...(keepReplaced ? { keepReplaced } : {}),
           ...(note ? { note } : {}),
         });
         return { result: awaiting };
@@ -208,8 +356,14 @@ export function buildTools(
           .string()
           .min(1)
           .describe("The part's name or its kind, such as Max4 ESC or esc."),
+        keep: z
+          .boolean()
+          .optional()
+          .describe(
+            "True if the person is keeping the part as a spare, false or left out if it is gone.",
+          ),
       }),
-      execute: ({ rig, part }) => {
+      execute: ({ rig, part, keep }) => {
         const vehicle = resolveRig(data, rig, focus);
         if (typeof vehicle === "string") return { error: vehicle };
         const fitted = selectProfile(data, vehicle.id)?.components ?? [];
@@ -235,6 +389,7 @@ export function buildTools(
           componentId: match.id,
           name: partLabel(match),
           slot: match.slot,
+          ...(keep ? { keep } : {}),
         });
         return { result: awaiting };
       },
@@ -279,17 +434,163 @@ export function buildTools(
           .min(1)
           .max(99)
           .describe("Packs or tanks used. Use 1 if the person did not say."),
+        batteries: z
+          .array(z.string())
+          .max(20)
+          .optional()
+          .describe(
+            "Names of the recorded batteries used, only if the person named them. Each gains a cycle.",
+          ),
         note: z.string().max(1000).optional(),
       }),
-      execute: ({ rig, packs, note }) => {
+      execute: ({ rig, packs, batteries, note }) => {
         const vehicle = resolveRig(data, rig, focus);
         if (typeof vehicle === "string") return { error: vehicle };
+        const known = data.items.filter(
+          (item) => item.kind === "battery" && !isRetired(item),
+        );
+        const used: { id: string; name: string }[] = [];
+        for (const wanted of batteries ?? []) {
+          const match = findByName(known, wanted);
+          if (!match) {
+            return {
+              error: `No battery in use is called "${wanted}". Batteries: ${known.map((b) => b.name).join(", ") || "none"}.`,
+            };
+          }
+          if (!used.some((battery) => battery.id === match.id)) {
+            used.push({ id: match.id, name: match.name });
+          }
+        }
         proposals.push({
           kind: "log_run",
           vehicleId: vehicle.id,
           vehicleName: vehicle.name,
-          packs,
+          packs: Math.max(packs, used.length),
+          ...(used.length > 0 ? { batteries: used } : {}),
           ...(note ? { note } : {}),
+        });
+        return { result: awaiting };
+      },
+    }),
+
+    propose_add_todo: tool({
+      description:
+        "Propose adding a line to a rig's to-do list, for something the person still needs to order, fix or check.",
+      inputSchema: z.object({
+        rig: rigField,
+        text: z.string().min(1).max(200),
+      }),
+      execute: ({ rig, text }) => {
+        const vehicle = resolveRig(data, rig, focus);
+        if (typeof vehicle === "string") return { error: vehicle };
+        proposals.push({
+          kind: "add_todo",
+          vehicleId: vehicle.id,
+          vehicleName: vehicle.name,
+          text: text.trim(),
+        });
+        return { result: awaiting };
+      },
+    }),
+
+    propose_add_reminder: tool({
+      description:
+        "Propose a maintenance reminder on a rig that comes due every so many packs run, every so many days, or whichever comes first.",
+      inputSchema: z.object({
+        rig: rigField,
+        title: z
+          .string()
+          .min(1)
+          .max(80)
+          .describe("The job, such as Change diff oil."),
+        everyPacks: z.number().int().min(1).max(999).optional(),
+        everyDays: z.number().int().min(1).max(3650).optional(),
+      }),
+      execute: ({ rig, title, everyPacks, everyDays }) => {
+        const vehicle = resolveRig(data, rig, focus);
+        if (typeof vehicle === "string") return { error: vehicle };
+        if (!everyPacks && !everyDays) {
+          return {
+            error:
+              "Ask how often: every how many packs, or every how many days.",
+          };
+        }
+        proposals.push({
+          kind: "add_reminder",
+          vehicleId: vehicle.id,
+          vehicleName: vehicle.name,
+          title: title.trim(),
+          ...(everyPacks ? { everyRuns: everyPacks } : {}),
+          ...(everyDays ? { everyDays } : {}),
+        });
+        return { result: awaiting };
+      },
+    }),
+
+    propose_complete_reminder: tool({
+      description:
+        "Propose marking a maintenance reminder's job as done. It writes the maintenance to the history and starts the reminder counting again.",
+      inputSchema: z.object({
+        rig: rigField,
+        reminder: z
+          .string()
+          .min(1)
+          .describe("The reminder's job, such as diff oil."),
+      }),
+      execute: ({ rig, reminder }) => {
+        const vehicle = resolveRig(data, rig, focus);
+        if (typeof vehicle === "string") return { error: vehicle };
+        const match = findByName(
+          vehicle.reminders.map((r) => ({ ...r, name: r.title })),
+          reminder,
+        );
+        if (!match) {
+          return {
+            error: `${vehicle.name} has no reminder matching "${reminder}". Its reminders: ${vehicle.reminders.map((r) => r.title).join(", ") || "none"}. Use propose_log_entry for maintenance with no reminder.`,
+          };
+        }
+        proposals.push({
+          kind: "complete_reminder",
+          vehicleId: vehicle.id,
+          vehicleName: vehicle.name,
+          reminderId: match.id,
+          title: match.title,
+        });
+        return { result: awaiting };
+      },
+    }),
+
+    propose_fit_spare: tool({
+      description:
+        "Propose fitting a spare from the parts bin to a rig. It replaces the rig's current part of the same kind.",
+      inputSchema: z.object({
+        rig: rigField,
+        spare: z.string().min(1).describe("The spare's name or its kind."),
+      }),
+      execute: ({ rig, spare }) => {
+        const vehicle = resolveRig(data, rig, focus);
+        if (typeof vehicle === "string") return { error: vehicle };
+        const spares = data.items.filter((item) => item.kind === "spare");
+        const wanted = spare.trim().toLowerCase();
+        const match =
+          findByName(
+            spares.map((item) => ({ ...item, name: partLabel(item) })),
+            spare,
+          ) ??
+          findByName(spares, spare) ??
+          spares.find((item) => item.slot === wanted);
+        if (!match) {
+          return {
+            error: `No spare matches "${spare}". Parts bin: ${spares.map(spareLine).join("; ") || "empty"}.`,
+          };
+        }
+        proposals.push({
+          kind: "fit_spare",
+          vehicleId: vehicle.id,
+          vehicleName: vehicle.name,
+          itemId: match.id,
+          name: partLabel(match),
+          slot: match.slot ?? "part",
         });
         return { result: awaiting };
       },
