@@ -1,4 +1,4 @@
-import type { Component, Vehicle, VehicleEvent } from "./schemas";
+import type { Component, Item, Vehicle, VehicleEvent } from "./schemas";
 
 /**
  * Storage contract for garage data. The app only ever talks to this
@@ -27,6 +27,14 @@ export interface GarageRepository {
   /** Replaces the stored event with the same id. Used for corrections only. */
   updateEvent(event: VehicleEvent): Promise<void>;
   deleteEvent(id: string): Promise<void>;
+
+  /** Spares and batteries belonging to an owner. */
+  listItems(ownerId: string): Promise<Item[]>;
+  getItem(id: string): Promise<Item | null>;
+  insertItem(item: Item): Promise<void>;
+  /** Replaces the stored item with the same id. */
+  updateItem(item: Item): Promise<void>;
+  deleteItem(id: string): Promise<void>;
 
   /**
    * Runs `work` so that either every write inside it is kept or none is.

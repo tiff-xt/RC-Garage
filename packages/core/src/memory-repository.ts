@@ -1,8 +1,14 @@
 import type { GarageRepository } from "./repository";
-import type { Component, GarageData, Vehicle, VehicleEvent } from "./schemas";
+import type {
+  Component,
+  GarageData,
+  Item,
+  Vehicle,
+  VehicleEvent,
+} from "./schemas";
 
 export function emptyGarageData(): GarageData {
-  return { vehicles: [], components: [], events: [] };
+  return { vehicles: [], components: [], events: [], items: [] };
 }
 
 export interface MemoryGarageRepositoryOptions {
@@ -130,6 +136,33 @@ export class MemoryGarageRepository implements GarageRepository {
 
   deleteEvent(id: string): Promise<void> {
     this.data.events = this.data.events.filter((e) => e.id !== id);
+    return this.committed();
+  }
+
+  listItems(ownerId: string): Promise<Item[]> {
+    return Promise.resolve(
+      structuredClone(this.data.items.filter((i) => i.ownerId === ownerId)),
+    );
+  }
+
+  getItem(id: string): Promise<Item | null> {
+    const item = this.data.items.find((i) => i.id === id);
+    return Promise.resolve(item ? structuredClone(item) : null);
+  }
+
+  insertItem(item: Item): Promise<void> {
+    this.data.items.push(structuredClone(item));
+    return this.committed();
+  }
+
+  updateItem(item: Item): Promise<void> {
+    const index = this.data.items.findIndex((i) => i.id === item.id);
+    if (index !== -1) this.data.items[index] = structuredClone(item);
+    return this.committed();
+  }
+
+  deleteItem(id: string): Promise<void> {
+    this.data.items = this.data.items.filter((i) => i.id !== id);
     return this.committed();
   }
 

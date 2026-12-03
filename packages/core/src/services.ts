@@ -5,11 +5,14 @@ import { runSummary } from "./runs";
 import {
   addNoteInputSchema,
   addReminderInputSchema,
+  addSpareInputSchema,
   addTodoInputSchema,
   createVehicleInputSchema,
+  fitSpareInputSchema,
   garageDataSchema,
   installPartInputSchema,
   logRunInputSchema,
+  maxItems,
   maxReminders,
   maxTodos,
   reminderRefSchema,
@@ -20,12 +23,16 @@ import {
   updateVehicleInputSchema,
   type AddNoteInput,
   type AddReminderInput,
+  type AddSpareInput,
   type AddTodoInput,
+  type Component,
   type CreateVehicleInput,
   type EventSource,
   type EventType,
+  type FitSpareInput,
   type GarageData,
   type InstallPartInput,
+  type Item,
   type LogRunInput,
   type Reminder,
   type ReminderRef,
@@ -78,6 +85,13 @@ export class TodoNotFoundError extends Error {
   constructor(readonly todoId: string) {
     super(`To-do not found: ${todoId}`);
     this.name = "TodoNotFoundError";
+  }
+}
+
+export class ItemNotFoundError extends Error {
+  constructor(readonly itemId: string) {
+    super(`Item not found: ${itemId}`);
+    this.name = "ItemNotFoundError";
   }
 }
 
@@ -226,6 +240,90 @@ export function createGarageService(
     };
   }
 
+  /** Puts a part that has come off a rig into the owner's parts bin. */
+  async function keepAsSpare(
+    tx: GarageRepository,
+    vehicle: Vehicle,
+    component: Component,
+    timestamp: string,
+  ): Promise<void> {
+    await tx.insertItem({
+      id: newId(),
+      ownerId: vehicle.ownerId,
+      kind: "spare",
+      name: component.name,
+      brand: component.brand,
+      price: component.price,
+      notes: null,
+      slot: component.slot,
+      origin: vehicle.name,
+      cells: null,
+      capacityMah: null,
+      cycles: 0,
+      retiredOn: null,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    });
+  }
+
+  /**
+   * Fits a part to a slot and writes the history entry. Whatever was in the
+   * slot is marked removed, and kept in the parts bin if asked.
+   */
+  async function fitPart(
+    tx: GarageRepository,
+    fields: {
+      vehicleId: string;
+      slot: string;
+      name: string;
+      brand: string | null;
+      price: number | null;
+      keepReplaced: boolean;
+      detail?: string | undefined;
+      source: EventSource;
+      occurredAt: string;
+      recordedAt: string;
+    },
+  ): Promise<VehicleEvent> {
+    const vehicle = await requireVehicle(tx, fields.vehicleId);
+    const components = await tx.listComponents(fields.vehicleId);
+    const previous = components.find(
+      (c) => c.slot === fields.slot && c.removedAt === null,
+    );
+    if (previous) {
+      await tx.markComponentRemoved(previous.id, fields.occurredAt);
+      if (fields.keepReplaced) {
+        await keepAsSpare(tx, vehicle, previous, fields.recordedAt);
+      }
+    }
+
+    const part = { name: fields.name, brand: fields.brand };
+    await tx.insertComponent({
+      id: newId(),
+      vehicleId: fields.vehicleId,
+      slot: fields.slot,
+      ...part,
+      price: fields.price,
+      installedAt: fields.occurredAt,
+      removedAt: null,
+    });
+
+    const event = buildEvent({
+      vehicleId: fields.vehicleId,
+      type: "part_installed",
+      summary: `Installed ${partLabel(part)} (${fields.slot})`,
+      detail: fields.detail,
+      before: previous ? partLabel(previous) : undefined,
+      after: partLabel(part),
+      source: fields.source,
+      occurredAt: fields.occurredAt,
+      recordedAt: fields.recordedAt,
+    });
+    await tx.appendEvent(event);
+    await tx.touchVehicle(fields.vehicleId, fields.recordedAt);
+    return event;
+  }
+
   async function getHistory(vehicleId: string): Promise<VehicleEvent[]> {
     const events = await repo.listEvents(vehicleId);
     return events.sort(compareEventsNewestFirst);
@@ -371,35 +469,47 @@ export function createGarageService(
       const recordedAt = now().toISOString();
       const occurredAt = data.occurredAt ?? recordedAt;
 
-      return repo.transaction(async (tx) => {
-        await requireVehicle(tx, data.vehicleId);
-        const components = await tx.listComponents(data.vehicleId);
-        const previous = components.find(
-          (c) => c.slot === data.slot && c.removedAt === null,
-        );
-        if (previous) await tx.markComponentRemoved(previous.id, occurredAt);
-
-        const part = {
-          name: data.name,
-          brand: data.brand ? tidyBrand(data.brand) : null,
-        };
-        await tx.insertComponent({
-          id: newId(),
+      return repo.transaction((tx) =>
+        fitPart(tx, {
           vehicleId: data.vehicleId,
           slot: data.slot,
-          ...part,
+          name: data.name,
+          brand: data.brand ? tidyBrand(data.brand) : null,
           price: toPrice(data.price),
-          installedAt: occurredAt,
-          removedAt: null,
-        });
+          keepReplaced: data.keepReplaced,
+          detail: data.note,
+          source: data.source,
+          occurredAt,
+          recordedAt,
+        }),
+      );
+    },
 
+    /** Takes a part off a rig without fitting a replacement, and logs it. */
+    async removePart(input: RemovePartInput): Promise<VehicleEvent> {
+      const data = removePartInputSchema.parse(input);
+      const recordedAt = now().toISOString();
+      const occurredAt = data.occurredAt ?? recordedAt;
+
+      return repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, data.vehicleId);
+        const components = await tx.listComponents(data.vehicleId);
+        const component = components.find(
+          (c) => c.id === data.componentId && c.removedAt === null,
+        );
+        if (!component) throw new PartNotFoundError(data.componentId);
+
+        await tx.markComponentRemoved(component.id, occurredAt);
+        if (data.keep) await keepAsSpare(tx, vehicle, component, recordedAt);
         const event = buildEvent({
           vehicleId: data.vehicleId,
-          type: "part_installed",
-          summary: `Installed ${partLabel(part)} (${data.slot})`,
-          detail: data.note,
-          before: previous ? partLabel(previous) : undefined,
-          after: partLabel(part),
+          type: "part_removed",
+          summary: `Removed ${partLabel(component)} (${component.slot})`,
+          detail:
+            [data.note, data.keep ? "Kept in the parts bin." : ""]
+              .filter(Boolean)
+              .join(" ") || undefined,
+          before: partLabel(component),
           source: data.source,
           occurredAt,
           recordedAt,
@@ -410,34 +520,74 @@ export function createGarageService(
       });
     },
 
-    /** Takes a part off a rig without fitting a replacement, and logs it. */
-    async removePart(input: RemovePartInput): Promise<VehicleEvent> {
-      const data = removePartInputSchema.parse(input);
-      const recordedAt = now().toISOString();
-      const occurredAt = data.occurredAt ?? recordedAt;
+    /** Adds a spare straight to the parts bin, such as one bought ahead. */
+    async addSpare(input: AddSpareInput): Promise<Item> {
+      const data = addSpareInputSchema.parse(input);
+      const timestamp = now().toISOString();
 
       return repo.transaction(async (tx) => {
-        await requireVehicle(tx, data.vehicleId);
-        const components = await tx.listComponents(data.vehicleId);
-        const component = components.find(
-          (c) => c.id === data.componentId && c.removedAt === null,
-        );
-        if (!component) throw new PartNotFoundError(data.componentId);
+        const existing = await tx.listItems(data.ownerId);
+        if (existing.length >= maxItems) {
+          throw new ListFullError("spares and batteries", maxItems);
+        }
+        const item: Item = {
+          id: newId(),
+          ownerId: data.ownerId,
+          kind: "spare",
+          name: data.name,
+          brand: data.brand ? tidyBrand(data.brand) : null,
+          price: toPrice(data.price),
+          notes: data.notes || null,
+          slot: data.slot,
+          origin: null,
+          cells: null,
+          capacityMah: null,
+          cycles: 0,
+          retiredOn: null,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        };
+        await tx.insertItem(item);
+        return item;
+      });
+    },
 
-        await tx.markComponentRemoved(component.id, occurredAt);
-        const event = buildEvent({
+    /**
+     * Takes a spare out of the parts bin and fits it to a rig. A spare that
+     * came off another rig keeps its history there: its price was counted
+     * on that rig, so it is not counted again on this one.
+     */
+    async fitSpare(input: FitSpareInput): Promise<VehicleEvent> {
+      const data = fitSpareInputSchema.parse(input);
+      const recordedAt = now().toISOString();
+
+      return repo.transaction(async (tx) => {
+        const item = await tx.getItem(data.itemId);
+        if (item?.kind !== "spare") throw new ItemNotFoundError(data.itemId);
+        const event = await fitPart(tx, {
           vehicleId: data.vehicleId,
-          type: "part_removed",
-          summary: `Removed ${partLabel(component)} (${component.slot})`,
-          detail: data.note,
-          before: partLabel(component),
+          slot: item.slot || "part",
+          name: item.name,
+          brand: item.brand,
+          price: item.origin === null ? item.price : null,
+          keepReplaced: data.keepReplaced,
+          detail: item.origin
+            ? `From the parts bin. It came off ${item.origin}.`
+            : "From the parts bin.",
           source: data.source,
-          occurredAt,
+          occurredAt: data.occurredAt ?? recordedAt,
           recordedAt,
         });
-        await tx.appendEvent(event);
-        await tx.touchVehicle(data.vehicleId, recordedAt);
+        await tx.deleteItem(item.id);
         return event;
+      });
+    },
+
+    /** Removes a spare or a battery for good, for one sold or thrown out. */
+    async deleteItem(itemId: string): Promise<void> {
+      await repo.transaction(async (tx) => {
+        if (!(await tx.getItem(itemId))) throw new ItemNotFoundError(itemId);
+        await tx.deleteItem(itemId);
       });
     },
 
@@ -680,21 +830,24 @@ export function createGarageService(
     /** Everything an owner has, in the shape used for backup files. */
     async exportGarage(ownerId: string): Promise<GarageData> {
       const vehicles = await listVehicles(ownerId);
-      const [components, events] = await Promise.all([
+      const [components, events, items] = await Promise.all([
         Promise.all(vehicles.map((v) => repo.listComponents(v.id))),
         Promise.all(vehicles.map((v) => repo.listEvents(v.id))),
+        repo.listItems(ownerId),
       ]);
       return {
         vehicles,
         components: components.flat(),
         events: events.flat().sort(compareEventsNewestFirst),
+        items,
       };
     },
 
     /**
      * Adds the rigs from a backup file to an owner's garage. Rigs whose id
      * is already present are skipped, so importing the same file twice is
-     * harmless. Returns how many rigs were added.
+     * harmless. Spares and batteries in the file are added the same way.
+     * Returns how many rigs were added.
      */
     async importGarage(ownerId: string, input: unknown): Promise<number> {
       const data = garageDataSchema.parse(input);
@@ -712,6 +865,11 @@ export function createGarageService(
             if (event.vehicleId === vehicle.id) await tx.appendEvent(event);
           }
           added += 1;
+        }
+        // Spares and batteries come along too. Ones already here are skipped.
+        for (const item of data.items) {
+          if (await tx.getItem(item.id)) continue;
+          await tx.insertItem({ ...item, ownerId });
         }
         return added;
       });

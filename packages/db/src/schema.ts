@@ -2,6 +2,7 @@ import { eventTypes, vehicleTypes } from "@rc-fleets/core";
 import {
   date,
   index,
+  integer,
   jsonb,
   numeric,
   pgEnum,
@@ -60,6 +61,29 @@ export const components = pgTable(
     removedAt: timestamptz("removed_at"),
   },
   (table) => [index("components_vehicle_idx").on(table.vehicleId)],
+);
+
+/** Spare parts and battery packs, which belong to a person, not to a rig. */
+export const inventoryItems = pgTable(
+  "inventory_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id").notNull(),
+    kind: text("kind").notNull(),
+    name: text("name").notNull(),
+    brand: text("brand"),
+    price: numeric("price", { precision: 10, scale: 2 }),
+    notes: text("notes"),
+    slot: text("slot"),
+    origin: text("origin"),
+    cells: integer("cells"),
+    capacityMah: integer("capacity_mah"),
+    cycles: integer("cycles").notNull().default(0),
+    retiredOn: date("retired_on"),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (table) => [index("inventory_items_owner_idx").on(table.ownerId)],
 );
 
 /** Append-only history. Rows are inserted, never updated or deleted. */

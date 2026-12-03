@@ -123,6 +123,35 @@ export const componentSchema = z.object({
 });
 export type Component = z.infer<typeof componentSchema>;
 
+/**
+ * Gear that belongs to the owner rather than to one rig: spare parts in the
+ * parts bin, and battery packs, which move between rigs.
+ */
+export const itemKinds = ["spare", "battery"] as const;
+export const itemSchema = z.object({
+  id,
+  ownerId: id,
+  kind: z.enum(itemKinds),
+  name: z.string().trim().min(1).max(120),
+  brand: z.string().trim().max(80).nullable(),
+  price: price.nullable(),
+  notes: z.string().max(4000).nullable(),
+  /** Spares: the kind of part, such as "esc". */
+  slot: z.string().trim().toLowerCase().max(40).nullable(),
+  /** Spares: the rig it came off, by name, if it came off one. */
+  origin: z.string().max(120).nullable(),
+  /** Batteries: cell count, capacity and how many times it has been used. */
+  cells: z.number().int().min(1).max(14).nullable(),
+  capacityMah: z.number().int().min(1).max(100_000).nullable(),
+  cycles: z.number().int().min(0).max(100_000).default(0),
+  /** Batteries: the day it was taken out of use. */
+  retiredOn: day.nullable(),
+  createdAt: timestamp,
+  updatedAt: timestamp,
+});
+export type Item = z.infer<typeof itemSchema>;
+export const maxItems = 500;
+
 export const eventTypes = [
   "created",
   "part_installed",
@@ -204,6 +233,8 @@ export const installPartInputSchema = z.object({
   brand: z.string().trim().max(80).optional(),
   /** What the part cost. Optional. */
   price: optionalPrice,
+  /** Put whatever it replaces into the parts bin. */
+  keepReplaced: z.boolean().default(false),
   note: z.string().max(4000).optional(),
   /** When the work happened. Defaults to now. */
   occurredAt: timestamp.optional(),
@@ -278,9 +309,31 @@ export const updateVehicleInputSchema = z
   .refine(soldAfterBought, soldAfterBoughtIssue);
 export type UpdateVehicleInput = z.infer<typeof updateVehicleInputSchema>;
 
+export const addSpareInputSchema = z.object({
+  ownerId: id,
+  slot: componentSchema.shape.slot,
+  name: componentSchema.shape.name,
+  brand: z.string().trim().max(80).optional(),
+  price: optionalPrice,
+  notes: z.string().max(4000).optional(),
+});
+export type AddSpareInput = z.input<typeof addSpareInputSchema>;
+
+export const fitSpareInputSchema = z.object({
+  itemId: id,
+  vehicleId: id,
+  /** Put whatever it replaces into the parts bin. */
+  keepReplaced: z.boolean().default(false),
+  occurredAt: timestamp.optional(),
+  source: eventSourceSchema.default("manual"),
+});
+export type FitSpareInput = z.input<typeof fitSpareInputSchema>;
+
 export const removePartInputSchema = z.object({
   vehicleId: id,
   componentId: id,
+  /** Put the part in the parts bin instead of letting it go. */
+  keep: z.boolean().default(false),
   note: z.string().max(4000).optional(),
   occurredAt: timestamp.optional(),
   source: eventSourceSchema.default("manual"),
@@ -300,6 +353,8 @@ export const garageDataSchema = z.object({
   vehicles: z.array(vehicleSchema),
   components: z.array(componentSchema),
   events: z.array(vehicleEventSchema),
+  /** Spares and batteries. Garages saved before these existed have none. */
+  items: z.array(itemSchema).default([]),
 });
 export type GarageData = z.infer<typeof garageDataSchema>;
 

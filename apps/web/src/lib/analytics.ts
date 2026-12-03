@@ -35,7 +35,9 @@ export interface AnalyticsEvents {
   "Rig Updated": Record<string, never>;
   "Rig Deleted": Record<string, never>;
   "Part Installed": { source: string; hasBrand: boolean; hasPrice: boolean };
-  "Part Removed": { source: string };
+  "Part Removed": { source: string; kept: boolean };
+  "Spare Added": Record<string, never>;
+  "Spare Fitted": Record<string, never>;
   "Entry Added": { kind: string; source: string };
   "Run Logged": { source: string };
   "Reminder Added": { by: "runs" | "days" | "both" };

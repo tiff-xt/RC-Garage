@@ -204,6 +204,7 @@ describe("remote garage repository on the real database setup", () => {
       vehicles: [],
       components: [],
       events: [],
+      items: [],
     });
   });
 
@@ -730,5 +731,70 @@ describe("remote garage repository on the real database setup", () => {
     expect(
       (await service.getVehicleProfile(rig.id))?.vehicle.purchasePrice,
     ).toBe(null);
+  });
+
+  it("keeps each person's parts bin private", async () => {
+    const alice = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const bob = createGarageService(
+      new RemoteGarageRepository(backendFor(BOB)),
+    );
+    const rig = await alice.createVehicle({
+      ownerId: ALICE,
+      name: "Bin rig",
+      type: "crawler",
+    });
+    await alice.installPart({
+      vehicleId: rig.id,
+      slot: "servo",
+      name: "DS3225",
+      price: 29.99,
+    });
+    const part = (await alice.getVehicleProfile(rig.id))?.components[0];
+    if (!part) throw new Error("part missing");
+    await alice.removePart({
+      vehicleId: rig.id,
+      componentId: part.id,
+      keep: true,
+    });
+    // The client cannot choose the owner: this one claims to be Bob's.
+    const spare = await alice.addSpare({
+      ownerId: BOB,
+      slot: "esc",
+      name: "Spare ESC",
+    });
+
+    const mine = (await alice.exportGarage(ALICE)).items;
+    expect(mine.map((i) => i.name).sort()).toEqual(["DS3225", "Spare ESC"]);
+    expect(mine.find((i) => i.name === "DS3225")).toMatchObject({
+      origin: "Bin rig",
+      price: 29.99,
+      cycles: 0,
+    });
+    expect((await bob.exportGarage(BOB)).items).toEqual([]);
+    await expect(bob.deleteItem(spare.id)).rejects.toThrow();
+    // A visitor who is not signed in cannot read the table at all.
+    await expect(
+      sqlAs(null, "select count(*)::int as n from inventory_items"),
+    ).rejects.toThrow();
+
+    await alice.fitSpare({ itemId: spare.id, vehicleId: rig.id });
+    const whole = await new RemoteGarageRepository(backendFor(ALICE)).loadAll();
+    expect(whole.items.map((i) => i.name)).toEqual(["DS3225"]);
+  });
+
+  it("still loads a garage when the gear table cannot be read", async () => {
+    const backend = backendFor(ALICE);
+    const repo = new RemoteGarageRepository({
+      ...backend,
+      select: (table, where) =>
+        table === "inventory_items"
+          ? Promise.reject(new Error("relation does not exist"))
+          : backend.select(table, where),
+    });
+    const data = await repo.loadAll();
+    expect(data.items).toEqual([]);
+    expect(data.vehicles.length).toBeGreaterThan(0);
   });
 });

@@ -5,6 +5,7 @@ import {
   partLabel,
   selectProfile,
   type Component,
+  type Item,
   type VehicleType,
 } from "@rc-fleets/core";
 import {
@@ -41,6 +42,8 @@ import { RigCostCard } from "./rig-cost";
 import { RigFormFields } from "./rig-form";
 import { RigGallery } from "./rig-gallery";
 import { ShareRig } from "./share-rig";
+import { KeepReplacedCheckbox } from "./keep-checkbox";
+import { SpareRow } from "./spares";
 import { AddEntryForm, InstallPartForm, LogRunForm } from "./rig-forms";
 import { RigReminders } from "./rig-reminders";
 import { RigTodos } from "./rig-todos";
@@ -148,6 +151,8 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   const [deleting, setDeleting] = useState<ListedEntry | null>(null);
   const [removingPart, setRemovingPart] = useState<Component | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [pickingSpare, setPickingSpare] = useState(false);
+  const [keepReplaced, setKeepReplaced] = useState(false);
   const [editingRig, setEditingRig] = useState(false);
   // Which tab the log dialog opens on, or null while it is closed.
   const [logging, setLogging] = useState<LogTab | null>(null);
@@ -169,12 +174,31 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   // It needs an account, because a guest's garage never leaves the browser.
   const hasDock = Boolean(assistantEnabled) && garage.mode === "account";
 
-  async function handleRemovePart(component: Component) {
+  const spares = garage.data.items.filter((item) => item.kind === "spare");
+
+  async function handleRemovePart(component: Component, keep: boolean) {
     const event = await garageService().removePart({
       vehicleId,
       componentId: component.id,
+      keep,
     });
     setRemovingPart(null);
+    setPartsStatus({
+      tone: "success",
+      message: keep
+        ? `Logged: ${event.summary}. It is in the parts bin.`
+        : `Logged: ${event.summary}.`,
+    });
+  }
+
+  async function handleFitSpare(spare: Item) {
+    const event = await garageService().fitSpare({
+      itemId: spare.id,
+      vehicleId,
+      keepReplaced,
+    });
+    setPickingSpare(false);
+    setKeepReplaced(false);
     setPartsStatus({ tone: "success", message: `Logged: ${event.summary}.` });
   }
 
@@ -327,7 +351,19 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
         <div className="flex flex-col gap-6">
           <RigGallery vehicleId={vehicle.id} vehicleName={vehicle.name} />
           <Card className="flex flex-col gap-4">
-            <SectionHeading>Current parts</SectionHeading>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <SectionHeading>Current parts</SectionHeading>
+              {spares.length > 0 && !vehicle.soldOn ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setPickingSpare(true);
+                  }}
+                >
+                  From parts bin
+                </Button>
+              ) : null}
+            </div>
             {components.length === 0 ? (
               <p className="text-fg-muted">
                 {hasDock
@@ -516,11 +552,23 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
           to the history with today&rsquo;s date. That history entry cannot be
           deleted.
         </p>
+        <p>
+          Keep it in the parts bin if it still works, and you can fit it to
+          another rig later.
+        </p>
         <div className="flex flex-wrap gap-3">
+          <Button
+            variant="confirm"
+            onClick={() => {
+              if (removingPart) void handleRemovePart(removingPart, true);
+            }}
+          >
+            Remove and keep it
+          </Button>
           <Button
             variant="danger"
             onClick={() => {
-              if (removingPart) void handleRemovePart(removingPart);
+              if (removingPart) void handleRemovePart(removingPart, false);
             }}
           >
             Remove part
@@ -531,9 +579,34 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
               setRemovingPart(null);
             }}
           >
-            Keep part
+            Cancel
           </Button>
         </div>
+      </Dialog>
+      <Dialog
+        open={pickingSpare}
+        onClose={() => {
+          setPickingSpare(false);
+        }}
+        title={`Fit a spare to ${vehicle.name}`}
+      >
+        <p className="text-fg-muted">
+          A spare replaces this rig&rsquo;s current part of the same kind, if it
+          has one.
+        </p>
+        <KeepReplacedCheckbox
+          checked={keepReplaced}
+          onChange={setKeepReplaced}
+        />
+        <ul className="flex flex-col gap-2">
+          {spares.map((spare) => (
+            <SpareRow
+              key={spare.id}
+              spare={spare}
+              onFit={() => void handleFitSpare(spare)}
+            />
+          ))}
+        </ul>
       </Dialog>
       <Dialog
         open={confirmingDelete}
