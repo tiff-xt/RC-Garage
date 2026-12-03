@@ -21,6 +21,7 @@ function rig(id: string, extra: Partial<Vehicle> = {}): Vehicle {
     purchasedOn: null,
     soldOn: null,
     reminders: [],
+    todos: [],
     createdAt: at(1),
     updatedAt: at(1),
     ...extra,

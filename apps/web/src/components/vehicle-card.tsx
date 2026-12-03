@@ -92,6 +92,12 @@ export const VehicleCard = memo(function VehicleCard({
           <dt className="text-sm text-fg-muted">Parts fitted</dt>
           <dd className="font-semibold">{partCount}</dd>
         </div>
+        {row.openTodoCount > 0 ? (
+          <div>
+            <dt className="text-sm text-fg-muted">To do</dt>
+            <dd className="font-semibold">{row.openTodoCount}</dd>
+          </div>
+        ) : null}
         {vehicle.soldOn ? (
           <div>
             <dt className="text-sm text-fg-muted">Sold</dt>
