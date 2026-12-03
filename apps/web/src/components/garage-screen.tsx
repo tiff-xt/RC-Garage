@@ -21,11 +21,13 @@ import { useDeferredValue, useId, useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
 import { compactControl } from "@/lib/compact-control";
 import { addSampleRig } from "@/lib/sample";
+import { useAttention } from "@/lib/use-attention";
 import { useCovers } from "@/lib/use-covers";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeLabels, vehicleTypeOptions } from "@/lib/vehicle-types";
 import { FeedbackPrompt } from "./feedback-prompt";
 import { GarageLoading } from "./garage-states";
+import { NeedsAttention } from "./needs-attention";
 import { RigFormFields } from "./rig-form";
 import { ChatDock, ChatDockTeaser } from "./chat-dock";
 import { VehicleCard } from "./vehicle-card";
@@ -116,6 +118,7 @@ export function GarageScreen({
   assistantEnabled?: boolean;
 }) {
   const garage = useGarage();
+  const attention = useAttention();
   const filterId = useId();
   const covers = useCovers(garage?.mode === "account");
   const [query, setQuery] = useState("");
@@ -213,6 +216,8 @@ export function GarageScreen({
           </Button>
         ) : null}
       </div>
+
+      {attention ? <NeedsAttention attention={attention} /> : null}
 
       <FeedbackPrompt entryCount={entryCount} />
 
