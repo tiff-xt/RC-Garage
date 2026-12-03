@@ -37,7 +37,7 @@ import { deletePhotoFilesForVehicle } from "@/lib/photos";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
 import { BuildCardButton } from "./build-card";
-import { ChatDock } from "./chat-dock";
+import { ChatDock, ChatDockTeaser } from "./chat-dock";
 import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
 import { FormStatus } from "./form-status";
 import { GarageLoading, RigNotFound } from "./garage-states";
@@ -400,7 +400,9 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
               <p className="text-fg-muted">
                 {hasDock
                   ? "Nothing fitted yet. Tell the assistant below what you installed, or tap the plus to add it by hand."
-                  : "Nothing fitted yet. Use Log something to add a part."}
+                  : assistantEnabled
+                    ? "Nothing fitted yet. Tap the plus below to add a part."
+                    : "Nothing fitted yet. Use Log something to add a part."}
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
@@ -521,6 +523,12 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
         <ChatDock
           vehicleId={vehicle.id}
           vehicleName={vehicle.name}
+          onLogByHand={() => {
+            setLogging("install");
+          }}
+        />
+      ) : assistantEnabled && garage.mode === "guest" ? (
+        <ChatDockTeaser
           onLogByHand={() => {
             setLogging("install");
           }}

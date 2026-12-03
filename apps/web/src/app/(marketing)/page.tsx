@@ -6,13 +6,23 @@ import {
   IconTool,
   type Icon,
 } from "@tabler/icons-react";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import chatDark from "@/assets/screens/chat-dark.png";
+import chatLight from "@/assets/screens/chat-light.png";
+import gearDark from "@/assets/screens/gear-dark.png";
+import gearLight from "@/assets/screens/gear-light.png";
+import upkeepDark from "@/assets/screens/upkeep-dark.png";
+import upkeepLight from "@/assets/screens/upkeep-light.png";
+import { ChatDemo } from "@/components/chat-demo";
 import { Workbench } from "@/components/workbench";
+import { DEFAULT_DAILY_LIMIT } from "@/lib/chat-types";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
 
 /*
- * The page is a walk through a garage: the bay door rolls up on a rig you
- * can work on, then the pegboard wall, the logbook, the lane and the lot.
+ * The page is a walk through a garage: the bay door rolls up on the chat,
+ * which is the main way to use the app, then a bench to tinker at, the
+ * pegboard wall, the logbook, real screenshots, the lane and the lot.
  * Sections are divided by painted floor lines instead of boxes.
  */
 
@@ -72,18 +82,66 @@ const logbook: { month: string; lines: LogLine[] }[] = [
   },
 ];
 
+interface Screen {
+  light: StaticImageData;
+  dark: StaticImageData;
+  title: string;
+  body: string;
+  alt: string;
+}
+
+// Real screenshots of the app, taken on a phone-sized screen.
+const screens: Screen[] = [
+  {
+    light: chatLight,
+    dark: chatDark,
+    title: "Say it, then confirm it",
+    body: "The assistant prepares the change. Nothing is saved until you tap.",
+    alt: "The chat on a rig's page. The message says: I ran 3 packs today with 6S #1. The assistant has prepared a card reading: Log a run on Kraton 6S, 3 packs, using 6S #1, with a Save to history button.",
+  },
+  {
+    light: upkeepLight,
+    dark: upkeepDark,
+    title: "It tells you what is due",
+    body: "Reminders count the packs you run and flag the job when it comes round.",
+    alt: "A rig's page showing its current parts with prices, and reminders. Change diff oil is marked Due at 3 of 3 packs. The chat box sits along the bottom.",
+  },
+  {
+    light: gearLight,
+    dark: gearDark,
+    title: "Packs and spares, too",
+    body: "Battery cycles count themselves, and parts you pull wait in the bin.",
+    alt: "The Gear page listing batteries with their cells, capacity and cycle counts, and a parts bin with spare parts.",
+  },
+];
+
+const chatPoints = [
+  {
+    title: "Tell it what you did",
+    body: "New ESC, three packs at the track, diff oil done. Say it the way you would text a friend and it prepares the log entry for you to confirm.",
+  },
+  {
+    title: "Ask it anything about your fleet",
+    body: "It can see every rig, part, battery, spare, reminder and to-do you have recorded, so the answer comes from your garage, not a guess.",
+  },
+  {
+    title: "Or ask about the hobby",
+    body: "Gearing, KV, shock oil, what to check after a crash. Same box.",
+  },
+];
+
 const notes = [
   {
     title: "The log writes itself",
-    body: "Swap a part or change a spec and the entry appears with the date and what it replaced. You only type the things an app cannot know, like maintenance.",
+    body: "Swap a part or change a spec and the entry appears with the date and what it replaced. Tell the assistant, or use the quick form. Both write the same log.",
   },
   {
     title: "One profile for each rig",
     body: "What is fitted right now, the specs you care about, and your notes, for every vehicle you own.",
   },
   {
-    title: "Ask it later",
-    body: "With an account, tell the assistant what you changed and it logs it for you. Ask what you ran last season and it answers from your own history.",
+    title: "It nudges you",
+    body: "Log your runs and maintenance reminders come due on their own: diff oil every 15 packs, bearings every 3 months.",
   },
 ];
 
@@ -93,12 +151,12 @@ const steps = [
     body: "Give it a name and a type. That is enough to start.",
   },
   {
-    title: "Log what you change",
-    body: "New ESC, fresh diff oil, a bent hinge pin. One line each, dated.",
+    title: "Say what you change",
+    body: "New ESC, fresh diff oil, a bent hinge pin. Tell the assistant or tap it in. Each one is dated.",
   },
   {
-    title: "Look it up later",
-    body: "Search by rig, by kind of change or by keyword, months or years on.",
+    title: "Ask it later",
+    body: "What was I running last season? What is due? Ask, or search the log yourself, months or years on.",
   },
 ];
 
@@ -133,11 +191,11 @@ export default function LandingPage() {
             </h1>
             <p className="max-w-xl text-lg text-fg-muted sm:text-xl">
               {brand.name} keeps a dated history of everything you change on
-              every RC you own. There is a rig on the bench below. Go ahead,
-              change something.
+              every RC you own. Tell the assistant what you did and it writes
+              the log. Ask it later and it answers from your own garage.
             </p>
           </div>
-          <Workbench />
+          <ChatDemo />
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href="/garage" className={buttonStyles({ size: "lg" })}>
               Start your garage
@@ -148,6 +206,39 @@ export default function LandingPage() {
           </div>
         </div>
         <div aria-hidden className="hazard h-3" />
+      </section>
+
+      {/* The radio: chat is the main way in, so it gets the first full stop. */}
+      <section aria-labelledby="chat-heading" className="bg-surface">
+        <div
+          className={`${container} grid gap-12 py-20 sm:py-28 lg:grid-cols-2 lg:gap-16`}
+        >
+          <div className="flex flex-col gap-10">
+            <h2 id="chat-heading" className={sectionTitle}>
+              Just tell it
+            </h2>
+            <dl className="flex flex-col gap-8">
+              {chatPoints.map((point) => (
+                <div key={point.title} className="flex flex-col gap-2">
+                  <dt className="text-xl font-semibold">{point.title}</dt>
+                  <dd className="max-w-md text-fg-muted">{point.body}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="max-w-md text-[0.9375rem] text-fg-muted">
+              Chat comes with a free account, with {DEFAULT_DAILY_LIMIT}{" "}
+              messages a day included. Want more? Connect your own AI key in
+              Settings. Everything else works without an account, by hand.
+            </p>
+          </div>
+          <div className="flex flex-col gap-4">
+            <Workbench />
+            <p className="text-[0.9375rem] text-fg-muted">
+              Prefer to tap? This bench is a simplified taste of logging by
+              hand. The real screens are further down.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* The wall */}
@@ -249,11 +340,53 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* The window: the app as it really looks. */}
+      <section
+        aria-labelledby="screens-heading"
+        className="border-t-2 border-line bg-surface"
+      >
+        <div className={`${container} flex flex-col gap-12 py-20 sm:py-28`}>
+          <div className="flex flex-col gap-4">
+            <h2 id="screens-heading" className={sectionTitle}>
+              The real thing
+            </h2>
+            <p className="max-w-xl text-lg text-fg-muted">
+              Screenshots of the app itself, on a phone. It works the same on a
+              laptop at the bench.
+            </p>
+          </div>
+          <ul className="grid gap-10 sm:grid-cols-3 sm:gap-6 lg:gap-10">
+            {screens.map((screen) => (
+              <li key={screen.title} className="flex flex-col gap-5">
+                <div className="mx-auto w-full max-w-xs overflow-hidden rounded-[2rem] border-4 border-border-strong bg-bg shadow-card">
+                  <Image
+                    src={screen.light}
+                    alt={screen.alt}
+                    sizes="(min-width: 640px) 30vw, 20rem"
+                    className="h-auto w-full dark:hidden"
+                  />
+                  <Image
+                    src={screen.dark}
+                    alt={screen.alt}
+                    sizes="(min-width: 640px) 30vw, 20rem"
+                    className="hidden h-auto w-full dark:block"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="text-xl font-semibold">{screen.title}</h3>
+                  <p className="text-fg-muted">{screen.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* The lane */}
       <section
         id="how-it-works"
         aria-labelledby="lane-heading"
-        className="scroll-mt-16 border-t-2 border-line bg-surface"
+        className="scroll-mt-16 border-t-2 border-line"
       >
         <div className={`${container} flex flex-col gap-12 py-20 sm:py-28`}>
           <h2 id="lane-heading" className={sectionTitle}>
@@ -269,7 +402,7 @@ export default function LandingPage() {
                 <li key={step.title} className="relative flex flex-col gap-3">
                   <span
                     aria-hidden
-                    className="w-fit bg-surface pr-5 font-display text-8xl leading-none font-bold italic"
+                    className="w-fit bg-bg pr-5 font-display text-8xl leading-none font-bold italic"
                   >
                     {index + 1}
                   </span>
@@ -283,7 +416,10 @@ export default function LandingPage() {
       </section>
 
       {/* The lot */}
-      <section aria-labelledby="lot-heading" className="border-t-2 border-line">
+      <section
+        aria-labelledby="lot-heading"
+        className="border-t-2 border-line bg-surface"
+      >
         <div className={`${container} flex flex-col gap-10 py-20 sm:py-28`}>
           <div className="flex flex-col gap-4">
             <h2 id="lot-heading" className={sectionTitle}>
@@ -317,7 +453,7 @@ export default function LandingPage() {
       </section>
 
       {/* The way in */}
-      <section aria-labelledby="start-heading" className="bg-surface">
+      <section aria-labelledby="start-heading">
         <div aria-hidden className="hazard h-3" />
         <div
           className={`${container} flex flex-col items-start gap-6 py-20 sm:py-28`}
