@@ -90,6 +90,7 @@ const vehicleRow = z
     // Missing until the runs and reminders migration has been applied.
     reminders: z.unknown().nullish(),
     todos: z.unknown().nullish(),
+    setups: z.unknown().nullish(),
     created_at: timestamp,
     updated_at: timestamp,
   })
@@ -109,6 +110,7 @@ const vehicleRow = z
       soldPrice: row.sold_price,
       reminders: row.reminders ?? [],
       todos: row.todos ?? [],
+      setups: row.setups ?? [],
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     }),
@@ -298,6 +300,7 @@ export class RemoteGarageRepository implements GarageRepository {
         sold_price: vehicle.soldPrice,
         reminders: vehicle.reminders,
         todos: vehicle.todos,
+        setups: vehicle.setups,
         created_at: vehicle.createdAt,
         updated_at: vehicle.updatedAt,
       },
@@ -321,6 +324,7 @@ export class RemoteGarageRepository implements GarageRepository {
         sold_price: vehicle.soldPrice,
         reminders: vehicle.reminders,
         todos: vehicle.todos,
+        setups: vehicle.setups,
         updated_at: vehicle.updatedAt,
       },
     });

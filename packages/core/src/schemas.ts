@@ -76,6 +76,20 @@ export const todoSchema = z.object({
 export type Todo = z.infer<typeof todoSchema>;
 export const maxTodos = 100;
 
+/**
+ * A named copy of a rig's specs at one moment, such as "Clay track, cold
+ * day", so a setup that worked can be compared against or gone back to.
+ */
+export const setupSchema = z.object({
+  id,
+  name: z.string().trim().min(1).max(60),
+  notes: z.string().max(1000).nullable(),
+  specs: z.record(z.string(), z.string()),
+  savedAt: timestamp,
+});
+export type Setup = z.infer<typeof setupSchema>;
+export const maxSetups = 20;
+
 export const vehicleSchema = z.object({
   id,
   ownerId: id,
@@ -99,6 +113,8 @@ export const vehicleSchema = z.object({
   reminders: z.array(reminderSchema).max(maxReminders).default([]),
   /** Things still to do on this rig. */
   todos: z.array(todoSchema).max(maxTodos).default([]),
+  /** Saved setups. */
+  setups: z.array(setupSchema).max(maxSetups).default([]),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -303,6 +319,16 @@ export type AddReminderInput = z.infer<typeof addReminderInputSchema>;
 
 export const reminderRefSchema = z.object({ vehicleId: id, reminderId: id });
 export type ReminderRef = z.infer<typeof reminderRefSchema>;
+
+export const saveSetupInputSchema = z.object({
+  vehicleId: id,
+  name: setupSchema.shape.name,
+  notes: z.string().max(1000).optional(),
+});
+export type SaveSetupInput = z.infer<typeof saveSetupInputSchema>;
+
+export const setupRefSchema = z.object({ vehicleId: id, setupId: id });
+export type SetupRef = z.infer<typeof setupRefSchema>;
 
 export const addTodoInputSchema = z.object({
   vehicleId: id,

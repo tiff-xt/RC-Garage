@@ -15,9 +15,12 @@ import {
   logRunInputSchema,
   maxItems,
   maxReminders,
+  maxSetups,
   maxTodos,
   reminderRefSchema,
   removePartInputSchema,
+  saveSetupInputSchema,
+  setupRefSchema,
   todoRefSchema,
   toPrice,
   updateBatteryInputSchema,
@@ -40,6 +43,9 @@ import {
   type Reminder,
   type ReminderRef,
   type RemovePartInput,
+  type SaveSetupInput,
+  type Setup,
+  type SetupRef,
   type Todo,
   type TodoRef,
   type UpdateBatteryInput,
@@ -96,6 +102,13 @@ export class ItemNotFoundError extends Error {
   constructor(readonly itemId: string) {
     super(`Item not found: ${itemId}`);
     this.name = "ItemNotFoundError";
+  }
+}
+
+export class SetupNotFoundError extends Error {
+  constructor(readonly setupId: string) {
+    super(`Setup not found: ${setupId}`);
+    this.name = "SetupNotFoundError";
   }
 }
 
@@ -394,6 +407,7 @@ export function createGarageService(
         soldPrice: toPrice(data.soldPrice),
         reminders: [],
         todos: [],
+        setups: [],
         createdAt: timestamp,
         updatedAt: timestamp,
       };
@@ -813,6 +827,87 @@ export function createGarageService(
         await tx.updateVehicle({
           ...vehicle,
           reminders: vehicle.reminders.filter((r) => r.id !== data.reminderId),
+          updatedAt: timestamp,
+        });
+      });
+    },
+
+    /** Saves the rig's specs as they are now under a name. */
+    async saveSetup(input: SaveSetupInput): Promise<Setup> {
+      const data = saveSetupInputSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      return repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, data.vehicleId);
+        if (vehicle.setups.length >= maxSetups) {
+          throw new ListFullError("setups", maxSetups);
+        }
+        const setup: Setup = {
+          id: newId(),
+          name: data.name,
+          notes: data.notes?.trim() || null,
+          specs: { ...vehicle.specs },
+          savedAt: timestamp,
+        };
+        await tx.updateVehicle({
+          ...vehicle,
+          setups: [...vehicle.setups, setup],
+          updatedAt: timestamp,
+        });
+        return setup;
+      });
+    },
+
+    /**
+     * Puts a saved setup's specs back on the rig. Each spec that changes is
+     * logged, with a note saying which setup they came from. Returns how
+     * many specs changed.
+     */
+    async applySetup(input: SetupRef): Promise<number> {
+      const data = setupRefSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      return repo.transaction(async (tx) => {
+        const current = await requireVehicle(tx, data.vehicleId);
+        const setup = current.setups.find((s) => s.id === data.setupId);
+        if (!setup) throw new SetupNotFoundError(data.setupId);
+        const next: Vehicle = {
+          ...current,
+          specs: { ...setup.specs },
+          updatedAt: timestamp,
+        };
+        const changes = describeChanges(current, next);
+        if (changes.length === 0) return 0;
+
+        await tx.updateVehicle(next);
+        for (const change of changes) {
+          await tx.appendEvent(
+            buildEvent({
+              vehicleId: next.id,
+              type: "spec_changed",
+              ...change,
+              detail: `Went back to the setup “${setup.name}”.`,
+              occurredAt: timestamp,
+              recordedAt: timestamp,
+            }),
+          );
+        }
+        return changes.length;
+      });
+    },
+
+    async deleteSetup(input: SetupRef): Promise<void> {
+      const data = setupRefSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      await repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, data.vehicleId);
+        if (!vehicle.setups.some((s) => s.id === data.setupId)) {
+          throw new SetupNotFoundError(data.setupId);
+        }
+        await tx.updateVehicle({
+          ...vehicle,
+          setups: vehicle.setups.filter((s) => s.id !== data.setupId),
           updatedAt: timestamp,
         });
       });
