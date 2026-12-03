@@ -30,7 +30,9 @@ const itemClass =
   "flex min-h-9 w-full items-center gap-2.5 rounded-control px-2.5 text-left text-[0.9375rem] font-semibold text-fg-muted transition-colors hover:bg-surface-raised hover:text-fg";
 /** As a rail: a centred icon, with the label kept for screen readers. */
 const railClass = "justify-center px-0";
-const currentClass = "bg-surface-raised text-fg";
+// The current item: a filled, outlined row with its icon in the brand red.
+const currentClass =
+  "bg-surface-raised text-fg ring-1 ring-border-strong ring-inset [&_svg]:text-brand-text";
 
 /** The rigs still in the garage, favourites first, each one click away. */
 function RigLinks({ pathname }: { pathname: string }) {
