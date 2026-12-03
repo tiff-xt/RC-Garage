@@ -3,11 +3,13 @@
 import { Button, cn } from "@rc-fleets/ui";
 import {
   IconDotsVertical,
+  IconFileText,
   IconLogin2,
   IconLogout,
   IconMessageReport,
   IconMoon,
   IconSettings,
+  IconShieldLock,
   IconSun,
   IconUserPlus,
   type Icon,
@@ -163,6 +165,22 @@ export function MoreMenu() {
                 Send feedback
               </button>
             </li>
+            {tabBarShowing ? (
+              // The working screens have no footer, so the legal pages are
+              // linked from here.
+              <>
+                <MenuLink
+                  href="/privacy"
+                  icon={IconShieldLock}
+                  onNavigate={close}
+                >
+                  Privacy
+                </MenuLink>
+                <MenuLink href="/terms" icon={IconFileText} onNavigate={close}>
+                  Terms
+                </MenuLink>
+              </>
+            ) : null}
             <li aria-hidden className="my-2 border-t border-border" />
             {session.status === "user" ? (
               <li>
