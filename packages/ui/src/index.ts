@@ -9,3 +9,4 @@ export * from "./notice";
 export * from "./combobox";
 export * from "./toast";
 export * from "./tabs";
+export * from "./chips";
