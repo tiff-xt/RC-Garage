@@ -9,6 +9,7 @@ import {
   addSpareInputSchema,
   addTodoInputSchema,
   createVehicleInputSchema,
+  duplicateVehicleInputSchema,
   fitSpareInputSchema,
   garageDataSchema,
   installPartInputSchema,
@@ -33,6 +34,7 @@ import {
   type AddTodoInput,
   type Component,
   type CreateVehicleInput,
+  type DuplicateVehicleInput,
   type EventSource,
   type EventType,
   type FitSpareInput,
@@ -424,6 +426,63 @@ export function createGarageService(
         );
       });
       return vehicle;
+    },
+
+    /**
+     * Makes a second rig like an existing one, for people with several of
+     * the same chassis. The copy gets the type, make, model, notes, specs,
+     * setups, reminders (counting from now) and the parts fitted right now.
+     * It does not get the history, photos, to-dos, dates or prices: those
+     * are facts about the original, not the copy.
+     */
+    async duplicateVehicle(input: DuplicateVehicleInput): Promise<Vehicle> {
+      const data = duplicateVehicleInputSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      return repo.transaction(async (tx) => {
+        const original = await requireVehicle(tx, data.vehicleId);
+        const copy: Vehicle = {
+          ...original,
+          id: newId(),
+          name: data.name ?? `${original.name.slice(0, 73)} (copy)`,
+          purchasedOn: null,
+          soldOn: null,
+          purchasePrice: null,
+          soldPrice: null,
+          todos: [],
+          reminders: original.reminders.map((reminder) => ({
+            ...reminder,
+            id: newId(),
+            lastDoneAt: timestamp,
+            createdAt: timestamp,
+          })),
+          setups: original.setups.map((setup) => ({ ...setup, id: newId() })),
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        };
+        await tx.insertVehicle(copy);
+        const parts = activeComponents(await tx.listComponents(original.id));
+        for (const part of parts) {
+          await tx.insertComponent({
+            ...part,
+            id: newId(),
+            vehicleId: copy.id,
+            price: null,
+            installedAt: timestamp,
+          });
+        }
+        await tx.appendEvent(
+          buildEvent({
+            vehicleId: copy.id,
+            type: "created",
+            summary: `Added ${copy.name} to the garage`,
+            detail: `Copied from ${original.name}${parts.length > 0 ? `, with its ${parts.length === 1 ? "part" : `${parts.length} parts`}` : ""}.`,
+            occurredAt: timestamp,
+            recordedAt: timestamp,
+          }),
+        );
+        return copy;
+      });
     },
 
     /**
