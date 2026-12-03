@@ -277,6 +277,57 @@ describe("garage service", () => {
     });
   });
 
+  it("records a part's brand, tidied, and shows it in the history", async () => {
+    const { service } = setup();
+    const vehicle = await service.createVehicle({
+      ownerId: "owner",
+      name: "Kraton",
+      type: "truck",
+      make: "arrma",
+    });
+    // A known make is tidied to the way the brand writes it.
+    expect(vehicle.make).toBe("Arrma");
+
+    const first = await service.installPart({
+      vehicleId: vehicle.id,
+      slot: "ESC",
+      name: "Max6",
+      brand: "hobbywing",
+    });
+    expect(first.summary).toBe("Installed Hobbywing Max6 (esc)");
+
+    // A brand already in the name is not doubled, and one that is not in
+    // the catalog is kept as typed.
+    const second = await service.installPart({
+      vehicleId: vehicle.id,
+      slot: "esc",
+      name: "Castle Mamba X",
+      brand: "Castle",
+    });
+    expect(second).toMatchObject({
+      summary: "Installed Castle Mamba X (esc)",
+      before: "Hobbywing Max6",
+      after: "Castle Mamba X",
+    });
+
+    const profile = await service.getVehicleProfile(vehicle.id);
+    expect(profile?.components).toMatchObject([
+      { slot: "esc", name: "Castle Mamba X", brand: "Castle" },
+    ]);
+
+    // No brand is fine, and so is an empty one from a form.
+    await service.installPart({
+      vehicleId: vehicle.id,
+      slot: "motor",
+      name: "Stock motor",
+      brand: "",
+    });
+    const motor = (
+      await service.getVehicleProfile(vehicle.id)
+    )?.components.find((component) => component.slot === "motor");
+    expect(motor?.brand).toBeNull();
+  });
+
   it("deletes a rig with its parts and history", async () => {
     const { repo, service } = setup();
     const vehicle = await service.createVehicle({

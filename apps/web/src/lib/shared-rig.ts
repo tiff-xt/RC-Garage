@@ -21,7 +21,13 @@ const sharedRigSchema = z.object({
   model: z.string().nullable(),
   specs: z.record(z.string(), z.string()),
   parts: z.array(
-    z.object({ slot: z.string(), name: z.string(), installed_at: moment }),
+    z.object({
+      slot: z.string(),
+      name: z.string(),
+      // Missing until the part brands migration has been applied.
+      brand: z.string().nullish(),
+      installed_at: moment,
+    }),
   ),
   photos: z.array(
     z.object({ path: z.string(), width: z.number(), height: z.number() }),

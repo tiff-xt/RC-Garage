@@ -64,7 +64,10 @@ function counted(service: GarageService): GarageService {
     },
     async installPart(input) {
       const result = await service.installPart(input);
-      track("Part Installed", { source: input.source ?? "manual" });
+      track("Part Installed", {
+        source: input.source ?? "manual",
+        hasBrand: Boolean(input.brand?.trim()),
+      });
       return result;
     },
     async removePart(input) {

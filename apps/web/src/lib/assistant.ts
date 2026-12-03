@@ -1,4 +1,9 @@
-import { selectProfile, type GarageData, type Vehicle } from "@rc-fleets/core";
+import {
+  partLabel,
+  selectProfile,
+  type GarageData,
+  type Vehicle,
+} from "@rc-fleets/core";
 import { tool } from "ai";
 import { z } from "zod";
 import type { ChatProposal } from "./chat-types";
@@ -17,7 +22,7 @@ function describeRig(data: GarageData, vehicle: Vehicle): string {
   const profile = selectProfile(data, vehicle.id);
   const parts =
     profile?.components
-      .map((component) => `${component.slot}: ${component.name}`)
+      .map((component) => `${component.slot}: ${partLabel(component)}`)
       .join("; ") ?? "";
   const makeModel = [vehicle.make, vehicle.model].filter(Boolean).join(" ");
   const sold = vehicle.soldOn ? `, sold on ${vehicle.soldOn}` : "";
@@ -166,10 +171,19 @@ export function buildTools(
           .string()
           .min(1)
           .max(120)
-          .describe("The part's name, such as Max4 ESC."),
+          .describe(
+            "The part's model name without the brand, such as Max6 or Badlands MX.",
+          ),
+        brand: z
+          .string()
+          .max(80)
+          .optional()
+          .describe(
+            "Who makes the part, such as Hobbywing. Leave out if the person did not say.",
+          ),
         note: z.string().max(500).optional(),
       }),
-      execute: ({ rig, slot, name, note }) => {
+      execute: ({ rig, slot, name, brand, note }) => {
         const vehicle = resolveRig(data, rig, focus);
         if (typeof vehicle === "string") return { error: vehicle };
         proposals.push({
@@ -178,6 +192,7 @@ export function buildTools(
           vehicleName: vehicle.name,
           slot: slot.trim().toLowerCase(),
           name: name.trim(),
+          ...(brand?.trim() ? { brand: brand.trim() } : {}),
           ...(note ? { note } : {}),
         });
         return { result: awaiting };
@@ -200,11 +215,15 @@ export function buildTools(
         const fitted = selectProfile(data, vehicle.id)?.components ?? [];
         const wanted = part.trim().toLowerCase();
         const match = fitted.find(
-          (c) => c.name.toLowerCase() === wanted || c.slot === wanted,
+          (c) =>
+            c.name.toLowerCase() === wanted ||
+            partLabel(c).toLowerCase() === wanted ||
+            c.slot === wanted,
         );
         if (!match) {
           const list =
-            fitted.map((c) => `${c.slot}: ${c.name}`).join("; ") || "none";
+            fitted.map((c) => `${c.slot}: ${partLabel(c)}`).join("; ") ||
+            "none";
           return {
             error: `No fitted part matches "${part}" on ${vehicle.name}. Fitted parts: ${list}.`,
           };
@@ -214,7 +233,7 @@ export function buildTools(
           vehicleId: vehicle.id,
           vehicleName: vehicle.name,
           componentId: match.id,
-          name: match.name,
+          name: partLabel(match),
           slot: match.slot,
         });
         return { result: awaiting };

@@ -6,3 +6,4 @@ export * from "./dialog";
 export * from "./field";
 export * from "./logo";
 export * from "./notice";
+export * from "./combobox";

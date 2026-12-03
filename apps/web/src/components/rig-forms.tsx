@@ -1,7 +1,19 @@
 "use client";
 
-import { Button, SelectField, TextAreaField, TextField } from "@rc-fleets/ui";
-import { useState, type SyntheticEvent } from "react";
+import {
+  brandSuggestions,
+  partKindSuggestions,
+  searchSuggestions,
+  type VehicleType,
+} from "@rc-fleets/core";
+import {
+  Button,
+  ComboboxField,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "@rc-fleets/ui";
+import { useMemo, useState, type SyntheticEvent } from "react";
 import { fromDateInputValue, todayInputValue } from "@/lib/dates";
 import {
   fieldErrorsFrom,
@@ -17,6 +29,7 @@ const dateError = "Enter a valid date.";
 const installMessages = {
   slot: "Enter the kind of part, such as ESC or motor.",
   name: "Enter the part name.",
+  brand: "Keep the brand under 80 characters.",
   note: "Keep the note under 4,000 characters.",
   occurredAt: dateError,
 };
@@ -82,7 +95,22 @@ function useLogForm(
 }
 
 /** Logs a part going onto the rig. Replaces whatever was in that slot. */
-export function InstallPartForm({ vehicleId }: { vehicleId: string }) {
+export function InstallPartForm({
+  vehicleId,
+  vehicleType,
+}: {
+  vehicleId: string;
+  /** Decides which kinds of part and which brands are suggested first. */
+  vehicleType: VehicleType;
+}) {
+  // The kind of part typed so far, so the brand list can lead with the
+  // brands that make that kind of part.
+  const [kind, setKind] = useState("");
+  const kinds = useMemo(() => partKindSuggestions(vehicleType), [vehicleType]);
+  const brands = useMemo(
+    () => brandSuggestions(vehicleType, kind),
+    [vehicleType, kind],
+  );
   const { errors, status, onSubmit } = useLogForm(
     installMessages,
     async (formData, occurredAt) => {
@@ -91,6 +119,7 @@ export function InstallPartForm({ vehicleId }: { vehicleId: string }) {
         vehicleId,
         slot: textValue(formData, "slot"),
         name: textValue(formData, "name"),
+        brand: textValue(formData, "brand"),
         ...(note ? { note } : {}),
         occurredAt,
       });
@@ -100,19 +129,30 @@ export function InstallPartForm({ vehicleId }: { vehicleId: string }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <TextField
+      <ComboboxField
         label="Kind of part"
         name="slot"
-        hint="Such as ESC, motor or servo. A new part replaces the current one of the same kind."
-        autoComplete="off"
+        hint="Pick one or type your own. A new part replaces the current one of the same kind."
         required
         maxLength={40}
+        suggestions={kinds}
+        search={searchSuggestions}
+        onValueChange={setKind}
         error={errors.slot}
+      />
+      <ComboboxField
+        label="Brand (optional)"
+        name="brand"
+        hint="Pick one or type your own."
+        maxLength={80}
+        suggestions={brands}
+        search={searchSuggestions}
+        error={errors.brand}
       />
       <TextField
         label="Part name"
         name="name"
-        hint="Such as Max4 ESC."
+        hint="The model, such as Max6 or Badlands MX."
         autoComplete="off"
         required
         maxLength={120}

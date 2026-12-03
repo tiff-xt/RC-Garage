@@ -98,6 +98,8 @@ const componentRow = z
     vehicle_id: z.string(),
     slot: z.string(),
     name: z.string(),
+    // Missing until the part brands migration has been applied.
+    brand: z.string().nullish(),
     installed_at: timestamp,
     removed_at: timestamp.nullable(),
   })
@@ -107,6 +109,7 @@ const componentRow = z
       vehicleId: row.vehicle_id,
       slot: row.slot,
       name: row.name,
+      brand: row.brand ?? null,
       installedAt: row.installed_at,
       removedAt: row.removed_at,
     }),
@@ -255,6 +258,7 @@ export class RemoteGarageRepository implements GarageRepository {
         vehicle_id: component.vehicleId,
         slot: component.slot,
         name: component.name,
+        brand: component.brand,
         installed_at: component.installedAt,
         removed_at: component.removedAt,
       },

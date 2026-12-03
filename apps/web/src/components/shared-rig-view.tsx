@@ -1,6 +1,6 @@
 "use client";
 
-import { brand, type VehicleEvent } from "@rc-fleets/core";
+import { brand, partLabel, type VehicleEvent } from "@rc-fleets/core";
 import {
   Button,
   buttonStyles,
@@ -203,7 +203,10 @@ export function SharedRigView({ token }: { token: string }) {
                       {part.slot}
                     </span>
                     <span className="font-semibold break-words">
-                      {part.name}
+                      {partLabel({
+                        name: part.name,
+                        brand: part.brand ?? null,
+                      })}
                     </span>
                     <span className="text-sm text-fg-muted">
                       Since{" "}

@@ -469,6 +469,7 @@ describe("remote garage repository on the real database setup", () => {
       vehicleId: rig.id,
       slot: "esc",
       name: "Max4 ESC",
+      brand: "Hobbywing",
     });
     const path = `${ALICE}/${rig.id}/shared.webp`;
     const privatePath = `${ALICE}/${other.id}/private.webp`;
@@ -518,7 +519,7 @@ describe("remote garage repository on the real database setup", () => {
       name: "Show rig",
       type: "truck",
       specs: { Battery: "8S" },
-      parts: [{ slot: "esc", name: "Max4 ESC" }],
+      parts: [{ slot: "esc", name: "Max4 ESC", brand: "Hobbywing" }],
       photos: [{ path }],
     });
     expect((shared?.history as unknown[]).length).toBe(2);
@@ -577,6 +578,37 @@ describe("remote garage repository on the real database setup", () => {
     expect(rows.rows).toEqual([
       { message: "From a guest", user_id: null },
       { message: "From Alice", user_id: ALICE },
+    ]);
+  });
+
+  it("saves a part's brand, and loads parts that have none", async () => {
+    const service = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const rig = await service.createVehicle({
+      ownerId: ALICE,
+      name: "Branded rig",
+      type: "truck",
+    });
+    await service.installPart({
+      vehicleId: rig.id,
+      slot: "esc",
+      name: "Max6",
+      brand: "Hobbywing",
+    });
+    await service.installPart({
+      vehicleId: rig.id,
+      slot: "motor",
+      name: "Stock motor",
+    });
+    const parts = (await service.getVehicleProfile(rig.id))?.components ?? [];
+    expect(
+      parts
+        .map((part) => ({ slot: part.slot, brand: part.brand }))
+        .sort((a, b) => a.slot.localeCompare(b.slot)),
+    ).toEqual([
+      { slot: "esc", brand: "Hobbywing" },
+      { slot: "motor", brand: null },
     ]);
   });
 });

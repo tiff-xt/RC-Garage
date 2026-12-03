@@ -2,7 +2,9 @@ export * from "./brand";
 export * from "./memory-repository";
 export type * from "./repository";
 export * from "./schemas";
+export * from "./catalog";
 export * from "./garage-index";
+export * from "./parts";
 export * from "./selectors";
 export * from "./services";
 
