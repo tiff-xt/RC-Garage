@@ -3,3 +3,11 @@
 
 /* Let Tailwind see the classes used inside the shared UI package. */
 @source "../../../../packages/ui/src";
+
+/* Room left for the desktop sidebar: full width, or a rail of icons. */
+:root {
+  --sidebar-w: 15rem;
+}
+:root[data-sidebar="rail"] {
+  --sidebar-w: 3.5rem;
+}
