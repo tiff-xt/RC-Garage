@@ -48,6 +48,7 @@ import { KeepReplacedCheckbox } from "./keep-checkbox";
 import { SpareRow } from "./spares";
 import { AddEntryForm, InstallPartForm, LogRunForm } from "./rig-forms";
 import { RigReminders } from "./rig-reminders";
+import { RigSetups } from "./rig-setups";
 import { RigTodos } from "./rig-todos";
 
 const logTabs = [
@@ -447,6 +448,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
               </dl>
             )}
           </Card>
+          <RigSetups vehicle={vehicle} />
         </div>
 
         <Card className="flex flex-col gap-6">

@@ -4,6 +4,7 @@ import {
   makeSuggestions,
   searchSuggestions,
   selectProfile,
+  suggestedSpecs,
   type Vehicle,
   type VehicleType,
 } from "@rc-fleets/core";
@@ -61,11 +62,10 @@ function readSpecs(
   for (const row of rows) {
     const name = row.name.trim();
     const value = row.value.trim();
-    if (!name && !value) continue;
-    if (!name || !value) {
-      return {
-        error: "Give every spec both a name and a value, or remove it.",
-      };
+    // A name with no value is a suggestion that was added and not filled in.
+    if (!value) continue;
+    if (!name) {
+      return { error: "Give every spec a name, or remove it." };
     }
     if (name in specs) {
       return { error: `Use each spec name once. "${name}" appears twice.` };
@@ -109,6 +109,10 @@ export function RigFormFields({
   // The chosen type decides which makers are suggested first.
   const [type, setType] = useState<VehicleType>(vehicle?.type ?? "car");
   const makes = useMemo(() => makeSuggestions(type), [type]);
+  const suggestions = suggestedSpecs(
+    type,
+    rows.map((row) => row.name),
+  );
   const cancelHref = vehicle ? `/garage/${vehicle.id}` : "/garage";
 
   function updateRow(key: string, patch: Partial<SpecRow>) {
@@ -306,6 +310,33 @@ export function RigFormFields({
             </Button>
           </div>
         ))}
+        {suggestions.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-fg-muted">
+              Common for this kind of rig. Tap to add, then fill in the value:
+            </p>
+            <ul className="flex flex-wrap gap-2">
+              {suggestions.map((name) => (
+                <li key={name}>
+                  <Button
+                    variant="secondary"
+                    className="rounded-full"
+                    aria-label={`Add spec: ${name}`}
+                    onClick={() => {
+                      setRows((current) => [
+                        ...current,
+                        { key: crypto.randomUUID(), name, value: "" },
+                      ]);
+                    }}
+                  >
+                    <IconPlus aria-hidden className="size-4" />
+                    {name}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {errors.specs ? (
           <p className="text-sm font-medium text-danger-text">
             <span className="font-semibold">Error: </span>

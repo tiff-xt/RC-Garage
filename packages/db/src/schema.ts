@@ -40,6 +40,7 @@ export const vehicles = pgTable(
     soldPrice: numeric("sold_price", { precision: 10, scale: 2 }),
     reminders: jsonb("reminders").$type<unknown[]>().notNull().default([]),
     todos: jsonb("todos").$type<unknown[]>().notNull().default([]),
+    setups: jsonb("setups").$type<unknown[]>().notNull().default([]),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
     updatedAt: timestamptz("updated_at").notNull().defaultNow(),
   },

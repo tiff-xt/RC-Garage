@@ -840,4 +840,29 @@ describe("remote garage repository on the real database setup", () => {
     });
     expect(stored?.retiredOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
+
+  it("stores saved setups", async () => {
+    const service = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const rig = await service.createVehicle({
+      ownerId: ALICE,
+      name: "Setup rig",
+      type: "car",
+      specs: { Pinion: "21T" },
+    });
+    const saved = await service.saveSetup({ vehicleId: rig.id, name: "Base" });
+    await service.updateVehicle({
+      vehicleId: rig.id,
+      name: "Setup rig",
+      type: "car",
+      specs: { Pinion: "25T" },
+    });
+    expect(
+      await service.applySetup({ vehicleId: rig.id, setupId: saved.id }),
+    ).toBe(1);
+    const stored = (await service.getVehicleProfile(rig.id))?.vehicle;
+    expect(stored?.specs).toEqual({ Pinion: "21T" });
+    expect(stored?.setups).toMatchObject([{ name: "Base" }]);
+  });
 });

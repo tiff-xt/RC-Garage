@@ -10,6 +10,7 @@ export * from "./parts";
 export * from "./runs";
 export * from "./selectors";
 export * from "./services";
+export * from "./setups";
 export * from "./social-login";
 
 /** Owner id for a garage kept in the browser, before the person has an account. */
