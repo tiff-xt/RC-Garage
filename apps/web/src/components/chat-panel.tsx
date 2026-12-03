@@ -62,6 +62,8 @@ async function applyProposal(proposal: ChatProposal): Promise<void> {
         slot: proposal.slot,
         name: proposal.name,
         ...(proposal.brand ? { brand: proposal.brand } : {}),
+        ...(proposal.price === undefined ? {} : { price: proposal.price }),
+        keepReplaced: proposal.keepReplaced ?? false,
         ...(proposal.note ? { note: proposal.note } : {}),
         source: "chat",
       });
@@ -70,6 +72,7 @@ async function applyProposal(proposal: ChatProposal): Promise<void> {
       await service.removePart({
         vehicleId: proposal.vehicleId,
         componentId: proposal.componentId,
+        keep: proposal.keep ?? false,
         source: "chat",
       });
       return;
@@ -86,7 +89,35 @@ async function applyProposal(proposal: ChatProposal): Promise<void> {
       await service.logRun({
         vehicleId: proposal.vehicleId,
         packs: proposal.packs,
+        batteryIds: proposal.batteries?.map((battery) => battery.id) ?? [],
         ...(proposal.note ? { note: proposal.note } : {}),
+        source: "chat",
+      });
+      return;
+    case "add_todo":
+      await service.addTodo({
+        vehicleId: proposal.vehicleId,
+        text: proposal.text,
+      });
+      return;
+    case "add_reminder":
+      await service.addReminder({
+        vehicleId: proposal.vehicleId,
+        title: proposal.title,
+        ...(proposal.everyRuns ? { everyRuns: proposal.everyRuns } : {}),
+        ...(proposal.everyDays ? { everyDays: proposal.everyDays } : {}),
+      });
+      return;
+    case "complete_reminder":
+      await service.completeReminder({
+        vehicleId: proposal.vehicleId,
+        reminderId: proposal.reminderId,
+      });
+      return;
+    case "fit_spare":
+      await service.fitSpare({
+        itemId: proposal.itemId,
+        vehicleId: proposal.vehicleId,
         source: "chat",
       });
   }
@@ -147,6 +178,12 @@ function ProposalCard({ message, onSettled }: ProposalCardProps) {
     }
   }
 
+  // To-dos and reminders are saved to the rig, not written to its history.
+  const toHistory = message.proposals.some(
+    (proposal) =>
+      proposal.kind !== "add_todo" && proposal.kind !== "add_reminder",
+  );
+
   return (
     <div className="mt-3 flex flex-col gap-3 rounded-control border border-border bg-surface p-3 text-fg">
       <ul className="flex flex-col gap-1.5">
@@ -163,7 +200,7 @@ function ProposalCard({ message, onSettled }: ProposalCardProps) {
             disabled={working}
             onClick={() => void handleConfirm()}
           >
-            Save to history
+            {toHistory ? "Save to history" : "Save"}
           </Button>
           <Button
             variant="ghost"
@@ -178,7 +215,7 @@ function ProposalCard({ message, onSettled }: ProposalCardProps) {
           {message.proposalStatus === "confirmed" ? (
             <>
               <IconCircleCheck aria-hidden className="size-5" />
-              Saved to history
+              {toHistory ? "Saved to history" : "Saved"}
             </>
           ) : (
             "Dismissed, nothing was saved"
