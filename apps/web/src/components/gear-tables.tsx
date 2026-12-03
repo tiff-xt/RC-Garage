@@ -16,10 +16,9 @@ import {
   IconPencil,
   IconPlus,
   IconTool,
-  IconTrash,
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
-import { formatDate } from "@/lib/dates";
+import { formatDate, formatDay } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { garageService } from "@/lib/use-garage";
 
@@ -81,6 +80,11 @@ function SortableTh<Key extends string>({
 const cyclesLabel = (cycles: number) =>
   cycles === 1 ? "1 cycle" : `${cycles} cycles`;
 
+/** A day as a short date, or nothing. */
+function Day({ day }: { day: string | null }) {
+  return day ? <time dateTime={day}>{formatDay(day)}</time> : null;
+}
+
 export function BatteryTable({
   batteries,
   order,
@@ -106,21 +110,40 @@ export function BatteryTable({
           <SortableTh column="size" className="max-md:hidden" {...sortProps}>
             Size
           </SortableTh>
-          <SortableTh column="brand" className="max-lg:hidden" {...sortProps}>
-            Brand
+          <SortableTh
+            column="connector"
+            className="max-lg:hidden"
+            {...sortProps}
+          >
+            Plug
+          </SortableTh>
+          <SortableTh column="resistance" className={numeric} {...sortProps}>
+            <abbr
+              title="Internal resistance, milliohms per cell"
+              className="no-underline"
+            >
+              IR mΩ
+            </abbr>
           </SortableTh>
           <SortableTh column="cycles" className={numeric} {...sortProps}>
             Cycles
           </SortableTh>
           <SortableTh
+            column="lastUsed"
+            className="max-md:hidden"
+            {...sortProps}
+          >
+            Last used
+          </SortableTh>
+          <SortableTh column="bought" className="max-lg:hidden" {...sortProps}>
+            Bought
+          </SortableTh>
+          <SortableTh
             column="price"
-            className={cn(numeric, "max-lg:hidden")}
+            className={cn(numeric, "max-xl:hidden")}
             {...sortProps}
           >
             Price
-          </SortableTh>
-          <SortableTh column="added" className="max-lg:hidden" {...sortProps}>
-            Added
           </SortableTh>
           <th scope="col" className={thClass}>
             <span className="sr-only">Actions</span>
@@ -131,6 +154,8 @@ export function BatteryTable({
         {batteries.map((battery) => {
           const retired = isRetired(battery);
           const spec = batterySpec(battery);
+          // What the hidden columns hold, for the line under the name.
+          const small = [spec, battery.connector].filter(Boolean).join(", ");
           return (
             <tr key={battery.id} className={retired ? "text-fg-muted" : ""}>
               <th scope="row" className={cn(tdClass, "text-left font-normal")}>
@@ -140,36 +165,49 @@ export function BatteryTable({
                   </span>
                   {retired ? <Badge>Retired</Badge> : null}
                 </span>
-                {/* On small screens the hidden columns are shown here. */}
-                {spec || battery.brand ? (
-                  <span className="block text-xs text-fg-muted lg:hidden">
-                    <span className="md:hidden">
-                      {spec}
-                      {spec && battery.brand ? ", " : ""}
-                    </span>
-                    {battery.brand}
+                {small ? (
+                  <span className="block text-xs text-fg-muted md:hidden">
+                    {small}
                   </span>
                 ) : null}
-                {battery.notes ? (
+                {battery.brand || battery.notes ? (
                   <span className="line-clamp-1 text-xs break-words text-fg-muted">
-                    {battery.notes}
+                    {[battery.brand, battery.notes].filter(Boolean).join(". ")}
                   </span>
                 ) : null}
               </th>
               <td className={cn(tdClass, "whitespace-nowrap max-md:hidden")}>
                 {spec}
               </td>
-              <td className={cn(tdClass, "max-lg:hidden")}>{battery.brand}</td>
+              <td className={cn(tdClass, "whitespace-nowrap max-lg:hidden")}>
+                {battery.connector}
+              </td>
+              <td className={cn(tdClass, numeric)}>
+                {battery.internalResistance === null ? (
+                  ""
+                ) : (
+                  <span
+                    title={
+                      battery.irMeasuredOn
+                        ? `Measured ${formatDay(battery.irMeasuredOn)}`
+                        : undefined
+                    }
+                  >
+                    {Number(battery.internalResistance.toFixed(2))}
+                  </span>
+                )}
+              </td>
               <td className={cn(tdClass, numeric, "font-semibold")}>
                 {battery.cycles}
               </td>
-              <td className={cn(tdClass, numeric, "max-lg:hidden")}>
-                {battery.price === null ? "" : formatMoney(battery.price)}
+              <td className={cn(tdClass, "whitespace-nowrap max-md:hidden")}>
+                <Day day={battery.lastUsedOn} />
               </td>
               <td className={cn(tdClass, "whitespace-nowrap max-lg:hidden")}>
-                <time dateTime={battery.createdAt}>
-                  {formatDate(battery.createdAt)}
-                </time>
+                <Day day={battery.purchasedOn} />
+              </td>
+              <td className={cn(tdClass, numeric, "max-xl:hidden")}>
+                {battery.price === null ? "" : formatMoney(battery.price)}
               </td>
               <td className={cn(tdClass, "w-0 whitespace-nowrap")}>
                 <span className="flex justify-end gap-1">
@@ -217,13 +255,13 @@ export function SpareTable({
   order,
   onSort,
   onFit,
-  onDelete,
+  onEdit,
 }: {
   spares: Item[];
   order: SortOrder<SpareSortKey>;
   onSort: (order: SortOrder<SpareSortKey>) => void;
   onFit: (spare: Item) => void;
-  onDelete: (spare: Item) => void;
+  onEdit: (spare: Item) => void;
 }) {
   const sortProps = { order, onSort };
   return (
@@ -239,11 +277,14 @@ export function SpareTable({
           <SortableTh column="part" {...sortProps}>
             Part
           </SortableTh>
+          <SortableTh column="quantity" className={numeric} {...sortProps}>
+            Qty
+          </SortableTh>
           <SortableTh column="origin" className="max-md:hidden" {...sortProps}>
             Came off
           </SortableTh>
           <SortableTh column="price" className={numeric} {...sortProps}>
-            Price
+            Each
           </SortableTh>
           <SortableTh column="added" className="max-lg:hidden" {...sortProps}>
             Added
@@ -264,17 +305,26 @@ export function SpareTable({
               </td>
               <th scope="row" className={cn(tdClass, "text-left font-normal")}>
                 <span className="font-semibold break-words">{label}</span>
+                {spare.partNumber ? (
+                  <span className="block text-xs break-all text-fg-muted">
+                    <span className="sr-only">Part number </span>
+                    {spare.partNumber}
+                  </span>
+                ) : null}
                 <span className="block text-xs text-fg-muted md:hidden">
                   {kind}
                   {spare.origin ? `, off ${spare.origin}` : ""}
                 </span>
               </th>
+              <td className={cn(tdClass, numeric, "font-semibold")}>
+                {spare.quantity}
+              </td>
               <td className={cn(tdClass, "max-md:hidden")}>
                 {spare.origin ?? (
                   <span className="text-fg-muted">Bought spare</span>
                 )}
               </td>
-              <td className={cn(tdClass, numeric, "font-semibold")}>
+              <td className={cn(tdClass, numeric)}>
                 {spare.price === null ? "" : formatMoney(spare.price)}
               </td>
               <td className={cn(tdClass, "whitespace-nowrap max-lg:hidden")}>
@@ -298,13 +348,13 @@ export function SpareTable({
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="w-8 px-0 text-danger-text hover:bg-danger-text/10"
-                    aria-label={`Delete ${label} from the parts bin`}
+                    className="w-8 px-0"
+                    aria-label={`Edit ${label}`}
                     onClick={() => {
-                      onDelete(spare);
+                      onEdit(spare);
                     }}
                   >
-                    <IconTrash aria-hidden className="size-4" />
+                    <IconPencil aria-hidden className="size-4" />
                   </Button>
                 </span>
               </td>

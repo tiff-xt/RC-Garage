@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  batteryConnectors,
   brandSuggestions,
   isRetired,
   searchSuggestions,
@@ -14,6 +15,7 @@ import {
   textValue,
   type FieldErrors,
 } from "@/lib/forms";
+import { formatDay, todayInputValue } from "@/lib/dates";
 import { garageService } from "@/lib/use-garage";
 
 const messages = {
@@ -22,6 +24,11 @@ const messages = {
   cells: "Enter the cell count as a whole number from 1 to 14.",
   capacityMah: "Enter the capacity in mAh as a whole number.",
   cycles: "Enter the cycles so far as a whole number.",
+  connector: "Keep the connector under 30 characters.",
+  cRating: "Enter the C rating as a whole number, such as 100.",
+  internalResistance:
+    "Enter the resistance in milliohms as a number, such as 3.2, or leave it empty.",
+  purchasedOn: "Enter the purchase date as a date, not in the future.",
   price: "Enter a price as a number, such as 64.99, or leave it empty.",
   notes: "Keep the notes under 4,000 characters.",
 };
@@ -41,6 +48,10 @@ export function BatteryForm({
 }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const brands = useMemo(() => brandSuggestions("other", "battery"), []);
+  const connectors = useMemo(
+    () => batteryConnectors.map((value) => ({ value, aliases: [] })),
+    [],
+  );
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,6 +62,10 @@ export function BatteryForm({
       cells: textValue(formData, "cells"),
       capacityMah: textValue(formData, "capacityMah"),
       cycles: textValue(formData, "cycles"),
+      connector: textValue(formData, "connector"),
+      cRating: textValue(formData, "cRating"),
+      internalResistance: textValue(formData, "internalResistance"),
+      purchasedOn: textValue(formData, "purchasedOn"),
       price: priceValue(formData, "price"),
       notes: textValue(formData, "notes"),
       retired: formData.get("retired") === "on",
@@ -115,6 +130,25 @@ export function BatteryForm({
           error={errors.capacityMah}
         />
         <TextField
+          label="C rating"
+          name="cRating"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={999}
+          defaultValue={battery?.cRating ?? ""}
+          error={errors.cRating}
+        />
+        <ComboboxField
+          label="Connector"
+          name="connector"
+          maxLength={30}
+          suggestions={connectors}
+          search={searchSuggestions}
+          defaultValue={battery?.connector ?? ""}
+          error={errors.connector}
+        />
+        <TextField
           label="Cycles so far"
           name="cycles"
           type="number"
@@ -123,6 +157,25 @@ export function BatteryForm({
           max={100000}
           defaultValue={battery?.cycles ?? 0}
           error={errors.cycles}
+        />
+        <TextField
+          label="IR (mΩ per cell)"
+          name="internalResistance"
+          type="number"
+          inputMode="decimal"
+          min={0}
+          max={999}
+          step="0.01"
+          defaultValue={battery?.internalResistance ?? ""}
+          error={errors.internalResistance}
+        />
+        <TextField
+          label="Bought on"
+          name="purchasedOn"
+          type="date"
+          max={todayInputValue()}
+          defaultValue={battery?.purchasedOn ?? ""}
+          error={errors.purchasedOn}
         />
         <TextField
           label="Price (optional)"
@@ -136,6 +189,13 @@ export function BatteryForm({
           error={errors.price}
         />
       </div>
+      <p className="-mt-2 text-sm text-fg-muted">
+        Everything but the name is optional. Resistance is the best sign of a
+        pack&rsquo;s health: enter a new reading whenever you measure it
+        {battery?.irMeasuredOn
+          ? `. The last one was on ${formatDay(battery.irMeasuredOn)}.`
+          : " and the date is kept."}
+      </p>
       <TextAreaField
         label="Notes (optional)"
         name="notes"

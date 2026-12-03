@@ -37,7 +37,7 @@ import { garageService, useGarage } from "@/lib/use-garage";
 import { BatteryForm } from "./batteries";
 import { GarageLoading } from "./garage-states";
 import { BatteryTable, SpareTable } from "./gear-tables";
-import { AddSpareForm, FitSpareDialog } from "./spares";
+import { FitSpareDialog, SpareForm } from "./spares";
 
 /** Search and filters appear once a list is long enough to need them. */
 const FILTERS_FROM = 7;
@@ -225,7 +225,7 @@ function BatteriesTab({
         {stats.batteriesRetired > 0
           ? `, ${stats.batteriesRetired} retired`
           : ""}
-        {`, ${stats.cycles.toLocaleString("en-US")} cycles between them`}
+        {`, ${stats.cycles.toLocaleString("en-US")} ${stats.cycles === 1 ? "cycle" : "cycles"} between them`}
       </p>
       <Toolbar
         searchLabel="Search batteries"
@@ -301,13 +301,13 @@ function SparesTab({
   stats,
   onAdd,
   onFit,
-  onDelete,
+  onEdit,
 }: {
   spares: Item[];
   stats: GearStats;
   onAdd: () => void;
   onFit: (spare: Item) => void;
-  onDelete: (spare: Item) => void;
+  onEdit: (spare: Item) => void;
 }) {
   const [query, setQuery] = useState("");
   const [slot, setSlot] = useState("all");
@@ -339,6 +339,9 @@ function SparesTab({
     <div className="flex flex-col gap-3">
       <p className="text-sm text-fg-muted">
         {stats.spares === 1 ? "1 spare" : `${stats.spares} spares`}
+        {stats.sparePieces > stats.spares
+          ? ` (${stats.sparePieces} pieces)`
+          : ""}
         {stats.sparesValue > 0
           ? `, ${formatMoney(stats.sparesValue)} in priced parts`
           : ""}
@@ -393,7 +396,7 @@ function SparesTab({
           order={order}
           onSort={setOrder}
           onFit={onFit}
-          onDelete={onDelete}
+          onEdit={onEdit}
         />
       ) : null}
       <ShowMore
@@ -416,7 +419,8 @@ export function GearScreen() {
   const garage = useGarage();
   const baseId = useId();
   const [tab, setTab] = useState<GearTab>("batteries");
-  const [adding, setAdding] = useState(false);
+  // The spare being edited, "new" while adding one, or null when closed.
+  const [spare, setSpare] = useState<Item | "new" | null>(null);
   const [fitting, setFitting] = useState<Item | null>(null);
   const [deleting, setDeleting] = useState<Item | null>(null);
   // The battery being edited, "new" while adding one, or null when closed.
@@ -452,7 +456,7 @@ export function GearScreen() {
     toast(message);
   };
   const done = (message: string) => {
-    setAdding(false);
+    setSpare(null);
     setFitting(null);
     setDeleting(null);
     toast(message);
@@ -514,10 +518,10 @@ export function GearScreen() {
             spares={spares}
             stats={stats}
             onAdd={() => {
-              setAdding(true);
+              setSpare("new");
             }}
             onFit={setFitting}
-            onDelete={setDeleting}
+            onEdit={setSpare}
           />
         </TabPanel>
       </div>
@@ -544,13 +548,25 @@ export function GearScreen() {
         />
       </Dialog>
       <Dialog
-        open={adding}
+        open={spare !== null && deleting === null}
         onClose={() => {
-          setAdding(false);
+          setSpare(null);
         }}
-        title="Add a spare"
+        title={
+          spare === "new" || spare === null
+            ? "Add a spare"
+            : `Edit ${partLabel(spare)}`
+        }
       >
-        <AddSpareForm ownerId={garage.ownerId} onDone={done} />
+        <SpareForm
+          key={spare === "new" || spare === null ? "new" : spare.id}
+          ownerId={garage.ownerId}
+          spare={spare === "new" || spare === null ? undefined : spare}
+          onDone={done}
+          onDelete={() => {
+            if (spare !== "new") setDeleting(spare);
+          }}
+        />
       </Dialog>
       <FitSpareDialog
         spare={fitting}
@@ -575,7 +591,11 @@ export function GearScreen() {
         ) : (
           <p>
             This takes it out of the parts bin for good, for a part you sold or
-            threw out. The history on any rig it came off stays.
+            threw out
+            {deleting && deleting.quantity > 1
+              ? `, all ${deleting.quantity} of them`
+              : ""}
+            . The history on any rig it came off stays.
           </p>
         )}
         <div className="flex flex-wrap gap-3">

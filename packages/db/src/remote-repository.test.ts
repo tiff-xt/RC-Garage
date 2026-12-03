@@ -1013,4 +1013,66 @@ describe("remote garage repository on the real database setup", () => {
       false,
     );
   });
+
+  it("stores the newer gear fields, and keeps them when an older page saves", async () => {
+    const service = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const pack = await service.addBattery({
+      ownerId: ALICE,
+      name: "Detailed pack",
+      cells: 6,
+      cRating: 120,
+      connector: "QS8",
+      internalResistance: 2.75,
+      purchasedOn: "2026-02-03",
+    });
+    const spare = await service.addSpare({
+      ownerId: ALICE,
+      slot: "bearings",
+      name: "5x11x4",
+      quantity: 10,
+      partNumber: "AR610035",
+    });
+    const stored = async () => (await service.exportGarage(ALICE)).items;
+    expect((await stored()).find((i) => i.id === pack.id)).toMatchObject({
+      cRating: 120,
+      connector: "QS8",
+      internalResistance: 2.75,
+      purchasedOn: "2026-02-03",
+      quantity: 1,
+    });
+    expect((await stored()).find((i) => i.id === spare.id)).toMatchObject({
+      quantity: 10,
+      partNumber: "AR610035",
+    });
+
+    // A page loaded before this change saves the battery without the fields.
+    await backendFor(ALICE).applyOps([
+      {
+        op: "update_item",
+        data: {
+          id: pack.id,
+          kind: "battery",
+          name: "Detailed pack",
+          cells: 6,
+          cycles: 4,
+          updated_at: new Date().toISOString(),
+        },
+      },
+    ]);
+    expect((await stored()).find((i) => i.id === pack.id)).toMatchObject({
+      cycles: 4,
+      cRating: 120,
+      connector: "QS8",
+      internalResistance: 2.75,
+    });
+    // Clearing a field on purpose still works.
+    await service.updateBattery({ itemId: pack.id, name: "Detailed pack" });
+    expect((await stored()).find((i) => i.id === pack.id)).toMatchObject({
+      connector: null,
+      internalResistance: null,
+      irMeasuredOn: null,
+    });
+  });
 });

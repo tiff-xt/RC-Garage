@@ -23,6 +23,7 @@ import {
   textValue,
   type FieldErrors,
 } from "@/lib/forms";
+import { todayInputValue } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { garageService } from "@/lib/use-garage";
 import { KeepReplacedCheckbox } from "./keep-checkbox";
@@ -32,6 +33,7 @@ export function spareDetail(spare: Item): string {
   return [
     spare.origin ? `Came off ${spare.origin}` : "Bought as a spare",
     spare.price === null ? "" : formatMoney(spare.price),
+    spare.quantity > 1 ? `${spare.quantity} in the bin` : "",
   ]
     .filter(Boolean)
     .join(", ");
@@ -42,18 +44,29 @@ const messages = {
   name: "Enter the part name.",
   brand: "Keep the brand under 80 characters.",
   price: "Enter a price as a number, such as 89.99, or leave it empty.",
+  quantity: "Enter how many you have as a whole number, 1 or more.",
+  partNumber: "Keep the part number under 60 characters.",
+  purchasedOn: "Enter the purchase date as a date, not in the future.",
 };
 
-/** Adds a spare straight to the parts bin, for one bought ahead of need. */
-export function AddSpareForm({
+/**
+ * Adds a spare straight to the parts bin, for one bought ahead of need, or
+ * edits the one given.
+ */
+export function SpareForm({
   ownerId,
+  spare,
   onDone,
+  onDelete,
 }: {
   ownerId: string;
+  spare?: Item | undefined;
   onDone: (message: string) => void;
+  /** Shown when editing. Asks the screen to confirm the delete. */
+  onDelete?: () => void;
 }) {
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [kind, setKind] = useState("");
+  const [kind, setKind] = useState(spare?.slot ?? "");
   // Spares are not tied to a rig, so suggestions are not narrowed by type.
   const kinds = useMemo(() => partKindSuggestions("other"), []);
   const brands = useMemo(() => brandSuggestions("other", kind), [kind]);
@@ -62,14 +75,25 @@ export function AddSpareForm({
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     try {
-      const spare = await garageService().addSpare({
-        ownerId,
+      const fields = {
         slot: textValue(formData, "slot"),
         name: textValue(formData, "name"),
         brand: textValue(formData, "brand"),
         price: priceValue(formData, "price"),
-      });
-      onDone(`Added to the parts bin: ${partLabel(spare)}.`);
+        quantity: textValue(formData, "quantity"),
+        partNumber: textValue(formData, "partNumber"),
+        purchasedOn: textValue(formData, "purchasedOn"),
+      };
+      if (spare) {
+        const saved = await garageService().updateSpare({
+          itemId: spare.id,
+          ...fields,
+        });
+        onDone(`Saved ${partLabel(saved)}.`);
+      } else {
+        const added = await garageService().addSpare({ ownerId, ...fields });
+        onDone(`Added to the parts bin: ${partLabel(added)}.`);
+      }
     } catch (error) {
       const fieldErrors = fieldErrorsFrom(error, messages);
       if (!fieldErrors) throw error;
@@ -92,6 +116,7 @@ export function AddSpareForm({
         suggestions={kinds}
         search={searchSuggestions}
         onValueChange={setKind}
+        defaultValue={spare?.slot ?? ""}
         error={errors.slot}
       />
       <ComboboxField
@@ -101,6 +126,7 @@ export function AddSpareForm({
         maxLength={80}
         suggestions={brands}
         search={searchSuggestions}
+        defaultValue={spare?.brand ?? ""}
         error={errors.brand}
       />
       <TextField
@@ -109,22 +135,62 @@ export function AddSpareForm({
         autoComplete="off"
         required
         maxLength={120}
+        defaultValue={spare?.name ?? ""}
         error={errors.name}
       />
-      <TextField
-        label="Price (optional)"
-        name="price"
-        type="number"
-        inputMode="decimal"
-        min={0}
-        max={1000000}
-        step="0.01"
-        hint="In dollars."
-        error={errors.price}
-      />
-      <Button type="submit" variant="confirm" className="self-start">
-        Add to parts bin
-      </Button>
+      <div className="grid grid-cols-2 gap-3">
+        <TextField
+          label="Part number"
+          name="partNumber"
+          autoComplete="off"
+          maxLength={60}
+          defaultValue={spare?.partNumber ?? ""}
+          error={errors.partNumber}
+        />
+        <TextField
+          label="How many"
+          name="quantity"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={9999}
+          defaultValue={spare?.quantity ?? 1}
+          error={errors.quantity}
+        />
+        <TextField
+          label="Price each"
+          name="price"
+          type="number"
+          inputMode="decimal"
+          min={0}
+          max={1000000}
+          step="0.01"
+          defaultValue={spare?.price ?? ""}
+          error={errors.price}
+        />
+        <TextField
+          label="Bought on"
+          name="purchasedOn"
+          type="date"
+          max={todayInputValue()}
+          defaultValue={spare?.purchasedOn ?? ""}
+          error={errors.purchasedOn}
+        />
+      </div>
+      <p className="-mt-2 text-sm text-fg-muted">
+        Only the kind and name are needed. The part number is what you would
+        reorder by.
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" variant="confirm">
+          {spare ? "Save spare" : "Add to parts bin"}
+        </Button>
+        {spare && onDelete ? (
+          <Button variant="danger" onClick={onDelete}>
+            Delete spare
+          </Button>
+        ) : null}
+      </div>
     </form>
   );
 }
@@ -184,6 +250,9 @@ export function FitSpareDialog({
           <p className="text-[0.9375rem] text-fg-muted">
             It replaces that rig&rsquo;s current {spare?.slot ?? "part"}, if it
             has one, and the swap goes in the rig&rsquo;s history.
+            {spare && spare.quantity > 1
+              ? ` One of your ${spare.quantity} is used.`
+              : ""}
           </p>
           <KeepReplacedCheckbox
             checked={keepReplaced}

@@ -164,6 +164,24 @@ export const itemSchema = z.object({
   cycles: z.number().int().min(0).max(100_000).default(0),
   /** Batteries: the day it was taken out of use. */
   retiredOn: day.nullable(),
+  /** Batteries: the plug, such as "XT90". */
+  connector: z.string().trim().max(30).nullable().default(null),
+  /** Batteries: the discharge rating, as in "100C". */
+  cRating: z.number().int().min(1).max(999).nullable().default(null),
+  /**
+   * Batteries: internal resistance in milliohms per cell, the usual measure
+   * of a pack's health, and the day it was last measured.
+   */
+  internalResistance: z.number().min(0).max(999).nullable().default(null),
+  irMeasuredOn: day.nullable().default(null),
+  /** The day it was bought. */
+  purchasedOn: day.nullable().default(null),
+  /** Batteries: the last day it was used on a run or given a cycle. */
+  lastUsedOn: day.nullable().default(null),
+  /** Spares: how many of this part are in the bin. Price is for each one. */
+  quantity: z.number().int().min(1).max(9999).default(1),
+  /** Spares: the maker's part number, for reordering. */
+  partNumber: z.string().trim().max(60).nullable().default(null),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -285,6 +303,13 @@ export const batteryInputSchema = z.object({
   cells: optionalInt(1, 14),
   capacityMah: optionalInt(1, 100_000),
   cycles: optionalInt(0, 100_000),
+  connector: z.string().trim().max(30).optional(),
+  cRating: optionalInt(1, 999),
+  /** Milliohms per cell. Changing it records today as the day measured. */
+  internalResistance: z
+    .union([z.literal(""), z.coerce.number().min(0).max(999)])
+    .optional(),
+  purchasedOn: optionalDay,
   price: optionalPrice,
   notes: z.string().max(4000).optional(),
   /** Taken out of use, but kept as a record. */
@@ -379,15 +404,23 @@ export const updateVehicleInputSchema = z
   .refine(soldAfterBought, soldAfterBoughtIssue);
 export type UpdateVehicleInput = z.infer<typeof updateVehicleInputSchema>;
 
-export const addSpareInputSchema = z.object({
-  ownerId: id,
+const spareInputSchema = z.object({
   slot: componentSchema.shape.slot,
   name: componentSchema.shape.name,
   brand: z.string().trim().max(80).optional(),
+  /** What each one cost. */
   price: optionalPrice,
+  quantity: z
+    .union([z.literal(""), z.coerce.number().int().min(1).max(9999)])
+    .optional(),
+  partNumber: z.string().trim().max(60).optional(),
+  purchasedOn: optionalDay,
   notes: z.string().max(4000).optional(),
 });
+export const addSpareInputSchema = spareInputSchema.extend({ ownerId: id });
 export type AddSpareInput = z.input<typeof addSpareInputSchema>;
+export const updateSpareInputSchema = spareInputSchema.extend({ itemId: id });
+export type UpdateSpareInput = z.input<typeof updateSpareInputSchema>;
 
 export const fitSpareInputSchema = z.object({
   itemId: id,

@@ -1,7 +1,7 @@
 import { tidyBrand } from "./catalog";
 import { partLabel } from "./parts";
 import type { GarageRepository } from "./repository";
-import { batterySpec } from "./batteries";
+import { batterySpec, formatResistance } from "./batteries";
 import { runSummary } from "./runs";
 import {
   addBatteryInputSchema,
@@ -28,6 +28,7 @@ import {
   toPrice,
   updateBatteryInputSchema,
   updateEntryInputSchema,
+  updateSpareInputSchema,
   updateVehicleInputSchema,
   type AddBatteryInput,
   type AddNoteInput,
@@ -55,6 +56,7 @@ import {
   type TodoRef,
   type UpdateBatteryInput,
   type UpdateEntryInput,
+  type UpdateSpareInput,
   type UpdateVehicleInput,
   type Vehicle,
   type VehicleEvent,
@@ -101,6 +103,13 @@ export class TodoNotFoundError extends Error {
     super(`To-do not found: ${todoId}`);
     this.name = "TodoNotFoundError";
   }
+}
+
+/** A form's resistance reading as stored: two decimals, or null when empty. */
+function toResistance(value: number | "" | undefined): number | null {
+  return value === "" || value === undefined
+    ? null
+    : Math.round(value * 100) / 100;
 }
 
 export class ItemNotFoundError extends Error {
@@ -306,6 +315,14 @@ export function createGarageService(
       capacityMah: null,
       cycles: 0,
       retiredOn: null,
+      connector: null,
+      cRating: null,
+      internalResistance: null,
+      irMeasuredOn: null,
+      purchasedOn: null,
+      lastUsedOn: null,
+      quantity: 1,
+      partNumber: null,
       createdAt: timestamp,
       updatedAt: timestamp,
     });
@@ -670,6 +687,14 @@ export function createGarageService(
           capacityMah: null,
           cycles: 0,
           retiredOn: null,
+          connector: null,
+          cRating: null,
+          internalResistance: null,
+          irMeasuredOn: null,
+          purchasedOn: data.purchasedOn || null,
+          lastUsedOn: null,
+          quantity: data.quantity || 1,
+          partNumber: data.partNumber || null,
           createdAt: timestamp,
           updatedAt: timestamp,
         };
@@ -677,11 +702,47 @@ export function createGarageService(
         await logGear(
           tx,
           item.ownerId,
-          `Added ${partLabel(item)}${slotOf(item)} to the parts bin`,
+          `Added ${item.quantity > 1 ? `${item.quantity} x ` : ""}${partLabel(item)}${slotOf(item)} to the parts bin`,
           timestamp,
-          item.price === null ? null : `Cost ${item.price.toFixed(2)}.`,
+          item.price === null
+            ? null
+            : `Cost ${item.price.toFixed(2)}${item.quantity > 1 ? " each" : ""}.`,
         );
         return item;
+      });
+    },
+
+    /** Saves edits to a spare, such as how many are left. */
+    async updateSpare(input: UpdateSpareInput): Promise<Item> {
+      const data = updateSpareInputSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      return repo.transaction(async (tx) => {
+        const current = await tx.getItem(data.itemId);
+        if (current?.kind !== "spare") throw new ItemNotFoundError(data.itemId);
+        const next: Item = {
+          ...current,
+          slot: data.slot,
+          name: data.name,
+          brand: data.brand ? tidyBrand(data.brand) : null,
+          price: toPrice(data.price),
+          quantity: data.quantity || 1,
+          partNumber: data.partNumber || null,
+          purchasedOn: data.purchasedOn || null,
+          notes: data.notes || null,
+          updatedAt: timestamp,
+        };
+        await tx.updateItem(next);
+        await logGear(
+          tx,
+          next.ownerId,
+          `Edited ${partLabel(next)}${slotOf(next)} in the parts bin`,
+          timestamp,
+          current.quantity === next.quantity
+            ? null
+            : `Quantity changed from ${current.quantity} to ${next.quantity}.`,
+        );
+        return next;
       });
     },
 
@@ -711,14 +772,25 @@ export function createGarageService(
           occurredAt: data.occurredAt ?? recordedAt,
           recordedAt,
         });
-        await tx.deleteItem(item.id);
+        // Fitting uses one. Any others stay in the bin.
+        if (item.quantity > 1) {
+          await tx.updateItem({
+            ...item,
+            quantity: item.quantity - 1,
+            updatedAt: recordedAt,
+          });
+        } else {
+          await tx.deleteItem(item.id);
+        }
         const rig = await requireVehicle(tx, data.vehicleId);
         await logGear(
           tx,
           item.ownerId,
           `Fitted ${partLabel(item)}${slotOf(item)} to ${rig.name}`,
           recordedAt,
-          "From the parts bin.",
+          item.quantity > 1
+            ? `From the parts bin. ${item.quantity - 1} left.`
+            : "From the parts bin.",
           data.source,
         );
         return event;
@@ -809,9 +881,15 @@ export function createGarageService(
         await tx.appendEvent(event);
         await tx.touchVehicle(data.vehicleId, recordedAt);
         for (const battery of batteries) {
+          const usedOn = event.occurredAt.slice(0, 10);
           await tx.updateItem({
             ...battery,
             cycles: battery.cycles + 1,
+            // A run logged for an earlier day does not move the date back.
+            lastUsedOn:
+              battery.lastUsedOn !== null && battery.lastUsedOn > usedOn
+                ? battery.lastUsedOn
+                : usedOn,
             updatedAt: recordedAt,
           });
         }
@@ -823,6 +901,8 @@ export function createGarageService(
     async addBattery(input: AddBatteryInput): Promise<Item> {
       const data = addBatteryInputSchema.parse(input);
       const timestamp = now().toISOString();
+      const today = timestamp.slice(0, 10);
+      const resistance = toResistance(data.internalResistance);
 
       return repo.transaction(async (tx) => {
         const existing = await tx.listItems(data.ownerId);
@@ -842,7 +922,15 @@ export function createGarageService(
           cells: data.cells || null,
           capacityMah: data.capacityMah || null,
           cycles: data.cycles || 0,
-          retiredOn: data.retired ? timestamp.slice(0, 10) : null,
+          retiredOn: data.retired ? today : null,
+          connector: data.connector || null,
+          cRating: data.cRating || null,
+          internalResistance: resistance,
+          irMeasuredOn: resistance === null ? null : today,
+          purchasedOn: data.purchasedOn || null,
+          lastUsedOn: null,
+          quantity: 1,
+          partNumber: null,
           createdAt: timestamp,
           updatedAt: timestamp,
         };
@@ -862,6 +950,8 @@ export function createGarageService(
     async updateBattery(input: UpdateBatteryInput): Promise<Item> {
       const data = updateBatteryInputSchema.parse(input);
       const timestamp = now().toISOString();
+      const today = timestamp.slice(0, 10);
+      const resistance = toResistance(data.internalResistance);
 
       return repo.transaction(async (tx) => {
         const current = await tx.getItem(data.itemId);
@@ -877,9 +967,18 @@ export function createGarageService(
           cells: data.cells || null,
           capacityMah: data.capacityMah || null,
           cycles: data.cycles || 0,
-          retiredOn: data.retired
-            ? (current.retiredOn ?? timestamp.slice(0, 10))
-            : null,
+          retiredOn: data.retired ? (current.retiredOn ?? today) : null,
+          connector: data.connector || null,
+          cRating: data.cRating || null,
+          internalResistance: resistance,
+          // A new reading is dated today. An unchanged one keeps its date.
+          irMeasuredOn:
+            resistance === null
+              ? null
+              : resistance === current.internalResistance
+                ? current.irMeasuredOn
+                : today,
+          purchasedOn: data.purchasedOn || null,
           updatedAt: timestamp,
         };
         await tx.updateItem(next);
@@ -899,6 +998,12 @@ export function createGarageService(
             current.cycles === next.cycles
               ? ""
               : `Cycles set from ${current.cycles} to ${next.cycles}.`,
+            next.internalResistance === null ||
+            next.internalResistance === current.internalResistance
+              ? ""
+              : current.internalResistance === null
+                ? `Internal resistance measured at ${formatResistance(next.internalResistance)}.`
+                : `Internal resistance went from ${formatResistance(current.internalResistance)} to ${formatResistance(next.internalResistance)}.`,
             isNowRetired && !wasRetired
               ? `At ${next.cycles === 1 ? "1 cycle" : `${next.cycles} cycles`}.`
               : "",
@@ -919,6 +1024,7 @@ export function createGarageService(
         const next = {
           ...current,
           cycles: current.cycles + 1,
+          lastUsedOn: timestamp.slice(0, 10),
           updatedAt: timestamp,
         };
         await tx.updateItem(next);

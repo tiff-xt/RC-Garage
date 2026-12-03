@@ -57,10 +57,17 @@ function sorted<Key extends string>(
 
 export type BatteryStatusFilter = "all" | "active" | "retired";
 export type BatterySortKey =
-  "name" | "size" | "brand" | "cycles" | "price" | "added";
+  | "name"
+  | "size"
+  | "connector"
+  | "resistance"
+  | "cycles"
+  | "lastUsed"
+  | "bought"
+  | "price";
 
 export interface BatteryFilter {
-  /** Free text. Every word must appear in the name, brand, size or notes. */
+  /** Free text. Every word must appear in the name, brand, size, plug or notes. */
   query?: string;
   cells?: number | "all";
   status?: BatteryStatusFilter;
@@ -73,6 +80,8 @@ const batteryText = (battery: Item) =>
     battery.brand,
     battery.cells === null ? "" : `${battery.cells}s`,
     battery.capacityMah === null ? "" : `${battery.capacityMah}mah`,
+    battery.cRating === null ? "" : `${battery.cRating}c`,
+    battery.connector,
     battery.notes,
   ]
     .filter(Boolean)
@@ -89,10 +98,12 @@ const batteryColumns: Record<
     battery.cells === null && battery.capacityMah === null
       ? null
       : (battery.cells ?? 0) * 1_000_000 + (battery.capacityMah ?? 0),
-  brand: (battery) => battery.brand,
+  connector: (battery) => battery.connector,
+  resistance: (battery) => battery.internalResistance,
   cycles: (battery) => battery.cycles,
+  lastUsed: (battery) => battery.lastUsedOn,
+  bought: (battery) => battery.purchasedOn,
   price: (battery) => battery.price,
-  added: (battery) => battery.createdAt,
 };
 
 /**
@@ -137,7 +148,8 @@ export function cellCounts(
 
 // Spares
 
-export type SpareSortKey = "kind" | "part" | "origin" | "price" | "added";
+export type SpareSortKey =
+  "kind" | "part" | "quantity" | "origin" | "price" | "added";
 
 export interface SpareFilter {
   /** Free text. Every word must appear in the name, brand, kind, origin or notes. */
@@ -150,7 +162,14 @@ export interface SpareFilter {
 const slotOf = (spare: Item) => spare.slot ?? "part";
 
 const spareText = (spare: Item) =>
-  [spare.name, spare.brand, slotOf(spare), spare.origin, spare.notes]
+  [
+    spare.name,
+    spare.brand,
+    slotOf(spare),
+    spare.partNumber,
+    spare.origin,
+    spare.notes,
+  ]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
@@ -162,6 +181,7 @@ const spareColumns: Record<
   kind: slotOf,
   // As shown: brand first when there is one.
   part: (spare) => [spare.brand, spare.name].filter(Boolean).join(" "),
+  quantity: (spare) => spare.quantity,
   origin: (spare) => spare.origin,
   price: (spare) => spare.price,
   added: (spare) => spare.createdAt,
@@ -208,7 +228,9 @@ export interface GearStats {
   batteriesRetired: number;
   /** Cycles across the packs still in use. */
   cycles: number;
+  /** Different spares, and how many pieces that is counting quantities. */
   spares: number;
+  sparePieces: number;
   /** What the priced spares add up to, and how many have no price. */
   sparesValue: number;
   unpricedSpares: number;
@@ -220,6 +242,7 @@ export function gearStats(items: readonly Item[], ownerId: string): GearStats {
     batteriesRetired: 0,
     cycles: 0,
     spares: 0,
+    sparePieces: 0,
     sparesValue: 0,
     unpricedSpares: 0,
   };
@@ -233,8 +256,9 @@ export function gearStats(items: readonly Item[], ownerId: string): GearStats {
       }
     } else {
       stats.spares += 1;
+      stats.sparePieces += item.quantity;
       if (item.price === null) stats.unpricedSpares += 1;
-      else stats.sparesValue += item.price;
+      else stats.sparesValue += item.price * item.quantity;
     }
   }
   stats.sparesValue = Math.round(stats.sparesValue * 100) / 100;
