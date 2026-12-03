@@ -8,6 +8,7 @@ import {
 import type { Metadata } from "next";
 import { SignupForm } from "@/components/auth-forms";
 import { AuthLink, AuthShell } from "@/components/auth-shell";
+import { SocialLogins } from "@/components/social-logins";
 
 export const metadata: Metadata = { title: "Create an account" };
 
@@ -77,7 +78,9 @@ export default function SignupPage() {
         </section>
       }
     >
-      <SignupForm />
+      <SocialLogins from="signup">
+        <SignupForm />
+      </SocialLogins>
     </AuthShell>
   );
 }

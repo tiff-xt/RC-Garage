@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/auth-forms";
 import { AuthLink, AuthShell } from "@/components/auth-shell";
+import { SocialLogins } from "@/components/social-logins";
 
 export const metadata: Metadata = { title: "Log in" };
 
@@ -20,7 +21,9 @@ export default function LoginPage() {
         </>
       }
     >
-      <LoginForm />
+      <SocialLogins from="login">
+        <LoginForm />
+      </SocialLogins>
     </AuthShell>
   );
 }

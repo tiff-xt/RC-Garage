@@ -23,7 +23,7 @@ export const brand = {
     operator: "RC Fleets",
     contactEmail: "rcgarageapp@gmail.com",
     governingLaw: "Colorado",
-    effectiveDate: "December 2, 2026",
+    effectiveDate: "December 3, 2026",
     aiProvider: "Groq",
   },
 } as const;
