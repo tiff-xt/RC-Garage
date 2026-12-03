@@ -22,6 +22,7 @@ import { getAuthClient } from "@/lib/auth";
 import { isAppRoute, isCurrent, primaryNav } from "@/lib/nav";
 import { useSession } from "@/lib/session";
 import { setSidebarCollapsed, useSidebarCollapsed } from "@/lib/sidebar";
+import { useAttention } from "@/lib/use-attention";
 import { useGarage } from "@/lib/use-garage";
 import { openFeedback } from "./feedback";
 
@@ -99,6 +100,7 @@ export function AppSidebar() {
   const session = useSession();
   const router = useRouter();
   const rail = useSidebarCollapsed();
+  const dueCount = useAttention()?.due.length ?? 0;
   if (!isAppRoute(pathname)) return null;
   const item = cn(itemClass, rail && railClass);
   const label = rail ? "sr-only" : undefined;
@@ -149,8 +151,26 @@ export function AppSidebar() {
                   title={rail ? entry.label : undefined}
                   className={cn(item, current && currentClass)}
                 >
-                  <entry.icon aria-hidden className="size-5 shrink-0" />
+                  <span className="relative flex shrink-0">
+                    <entry.icon aria-hidden className="size-5" />
+                    {rail && entry.href === "/garage" && dueCount > 0 ? (
+                      <span
+                        aria-hidden
+                        className="absolute -top-1 -right-1 size-2.5 rounded-full bg-brand"
+                      />
+                    ) : null}
+                  </span>
                   <span className={label}>{entry.label}</span>
+                  {entry.href === "/garage" && dueCount > 0 ? (
+                    <Badge
+                      className={cn(
+                        "ml-auto bg-brand text-on-brand",
+                        rail && "sr-only",
+                      )}
+                    >
+                      {dueCount} due
+                    </Badge>
+                  ) : null}
                 </Link>
               </li>
             );

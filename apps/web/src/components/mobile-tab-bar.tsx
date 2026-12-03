@@ -4,6 +4,7 @@ import { cn } from "@rc-fleets/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isAppRoute, isCurrent, primaryNav } from "@/lib/nav";
+import { useAttention } from "@/lib/use-attention";
 
 /**
  * Thumb-reach navigation for phones, shown on the app screens only. A spacer
@@ -11,6 +12,7 @@ import { isAppRoute, isCurrent, primaryNav } from "@/lib/nav";
  */
 export function MobileTabBar() {
   const pathname = usePathname();
+  const dueCount = useAttention()?.due.length ?? 0;
   if (!isAppRoute(pathname)) return null;
 
   return (
@@ -39,7 +41,15 @@ export function MobileTabBar() {
                       className="absolute top-0 h-0.5 w-10 rounded-full bg-brand"
                     />
                   ) : null}
-                  <item.icon aria-hidden className="size-6" />
+                  <span className="relative">
+                    <item.icon aria-hidden className="size-6" />
+                    {item.href === "/garage" && dueCount > 0 ? (
+                      <span className="absolute -top-1.5 -right-2.5 min-w-4.5 rounded-full bg-brand px-1 text-center text-[0.6875rem] leading-4.5 font-bold text-on-brand">
+                        {dueCount}
+                        <span className="sr-only"> due</span>
+                      </span>
+                    ) : null}
+                  </span>
                   {item.label}
                 </Link>
               </li>
