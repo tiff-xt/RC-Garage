@@ -12,6 +12,7 @@ import {
   Button,
   Dialog,
   DisplayHeading,
+  FilterSelect,
   LogoMark,
   SectionHeading,
 } from "@rc-fleets/ui";
@@ -252,46 +253,28 @@ export function GarageScreen({
                   if (query.trim()) track("Garage Filtered", { by: "search" });
                 }}
               />
-              <label htmlFor={`${filterId}-type`} className="sr-only">
-                Type
-              </label>
-              <select
-                id={`${filterId}-type`}
+              <FilterSelect
+                label="Type"
                 name="type"
-                className={cn(compactControl, "px-2")}
+                options={typeOptions}
                 value={type}
                 onChange={(event) => {
                   setType(event.target.value as VehicleType | "all");
                   setShown(PAGE_SIZE);
                   track("Garage Filtered", { by: "type" });
                 }}
-              >
-                {typeOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <label htmlFor={`${filterId}-status`} className="sr-only">
-                Show
-              </label>
-              <select
-                id={`${filterId}-status`}
+              />
+              <FilterSelect
+                label="Show"
                 name="status"
-                className={cn(compactControl, "px-2")}
+                options={statusOptions}
                 value={status}
                 onChange={(event) => {
                   setStatus(event.target.value as RigStatusFilter);
                   setShown(PAGE_SIZE);
                   track("Garage Filtered", { by: "status" });
                 }}
-              >
-                {statusOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+              />
               {favoriteCount > 0 || favoritesOnly ? (
                 <Button
                   size="sm"

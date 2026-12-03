@@ -28,7 +28,11 @@ in guest mode, with each visitor's garage saved in their own browser.
 | `pnpm typecheck` | Strict TypeScript across every package |
 | `pnpm test`      | Unit tests                             |
 | `pnpm check`     | All of the above, as CI runs them      |
+| `pnpm a11y`      | Accessibility scan of the built app    |
 | `pnpm format`    | Prettier                               |
+
+Agents and contributors: read [AGENTS.md](AGENTS.md) first. It lists the
+checks every change must pass and the rules of the codebase.
 
 ## Layout
 
