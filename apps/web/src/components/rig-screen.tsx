@@ -1,6 +1,11 @@
 "use client";
 
-import { selectProfile, type Component } from "@rc-fleets/core";
+import {
+  partLabel,
+  selectProfile,
+  type Component,
+  type VehicleType,
+} from "@rc-fleets/core";
 import {
   Badge,
   Button,
@@ -45,7 +50,13 @@ type LogTab = (typeof logTabs)[number]["id"];
  * never loses what was typed. Arrow keys move between tabs, as the tab
  * pattern expects.
  */
-function LogTabs({ vehicleId }: { vehicleId: string }) {
+function LogTabs({
+  vehicleId,
+  vehicleType,
+}: {
+  vehicleId: string;
+  vehicleType: VehicleType;
+}) {
   const [active, setActive] = useState<LogTab>("install");
   const baseId = useId();
   const tabRefs = useRef(new Map<LogTab, HTMLButtonElement>());
@@ -101,7 +112,7 @@ function LogTabs({ vehicleId }: { vehicleId: string }) {
           hidden={active !== tab.id}
         >
           {tab.id === "install" ? (
-            <InstallPartForm vehicleId={vehicleId} />
+            <InstallPartForm vehicleId={vehicleId} vehicleType={vehicleType} />
           ) : (
             <AddEntryForm vehicleId={vehicleId} />
           )}
@@ -306,7 +317,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
                         {component.slot}
                       </span>
                       <span className="font-semibold break-words">
-                        {component.name}
+                        {partLabel(component)}
                       </span>
                       <span className="text-sm text-fg-muted">
                         Since{" "}
@@ -318,7 +329,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
                     <Button
                       variant="ghost"
                       className="w-11 shrink-0 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
-                      aria-label={`Remove ${component.name}`}
+                      aria-label={`Remove ${partLabel(component)}`}
                       onClick={() => {
                         setRemovingPart(component);
                       }}
@@ -426,7 +437,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
         }}
         title={`Log on ${vehicle.name}`}
       >
-        <LogTabs vehicleId={vehicle.id} />
+        <LogTabs vehicleId={vehicle.id} vehicleType={vehicle.type} />
       </Dialog>
       <Dialog
         open={editingRig}
@@ -452,7 +463,9 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
         onClose={() => {
           setRemovingPart(null);
         }}
-        title={removingPart ? `Remove ${removingPart.name}?` : "Remove part?"}
+        title={
+          removingPart ? `Remove ${partLabel(removingPart)}?` : "Remove part?"
+        }
       >
         <p>
           It comes off this rig&rsquo;s current parts, and the removal is added

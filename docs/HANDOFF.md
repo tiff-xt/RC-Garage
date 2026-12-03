@@ -69,3 +69,20 @@ or could lead to charges.
   before inviting testers.
 - `docs/PAYWALL-PLAN.md`: what is free today, what may be paid later, and
   how the beta fits with a future free limit of 5 rigs.
+
+## The parts and brands catalog
+
+`packages/core/src/catalog/` is the single source for every suggestion the
+forms make: the kinds of part (`part-kinds.ts`) and the brands (`brands.ts`),
+across cars, trucks, crawlers, drones, planes, helicopters and boats.
+
+- It only suggests. The Make, Kind of part and Brand fields are searchable
+  lists that still accept anything typed, because no list keeps up with
+  the hobby.
+- To add a brand or a part kind, add one line to the matching file. The
+  comment at the top of each file shows how, and the tests catch typos and
+  duplicates.
+- `popularBrands` at the bottom of `brands.ts` decides which names show
+  first before anything is typed. It is a judgement call, so adjust it.
+- A part's brand is stored separately from its name, so it can later be
+  used for things like totals by brand.

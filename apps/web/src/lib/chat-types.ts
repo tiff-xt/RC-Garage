@@ -1,3 +1,4 @@
+import { partLabel } from "@rc-fleets/core";
 import { z } from "zod";
 import { ownKeySchema } from "./ai-providers";
 
@@ -15,6 +16,7 @@ export const chatProposalSchema = z.discriminatedUnion("kind", [
     vehicleName: z.string(),
     slot: z.string(),
     name: z.string(),
+    brand: z.string().optional(),
     note: z.string().optional(),
   }),
   z.object({
@@ -78,7 +80,7 @@ export type ChatResponse =
 export function describeProposal(proposal: ChatProposal): string {
   switch (proposal.kind) {
     case "install_part":
-      return `Install ${proposal.name} (${proposal.slot}) on ${proposal.vehicleName}`;
+      return `Install ${partLabel({ name: proposal.name, brand: proposal.brand ?? null })} (${proposal.slot}) on ${proposal.vehicleName}`;
     case "remove_part":
       return `Remove ${proposal.name} (${proposal.slot}) from ${proposal.vehicleName}`;
     case "log_entry":

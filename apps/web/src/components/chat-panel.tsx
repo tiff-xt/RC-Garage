@@ -61,6 +61,7 @@ async function applyProposal(proposal: ChatProposal): Promise<void> {
         vehicleId: proposal.vehicleId,
         slot: proposal.slot,
         name: proposal.name,
+        ...(proposal.brand ? { brand: proposal.brand } : {}),
         ...(proposal.note ? { note: proposal.note } : {}),
         source: "chat",
       });

@@ -62,6 +62,11 @@ export const componentSchema = z.object({
   /** Lower-case slot name such as "esc", "motor" or "servo". */
   slot: z.string().trim().toLowerCase().min(1).max(40),
   name: z.string().trim().min(1).max(120),
+  /**
+   * Who makes it, such as "Hobbywing". Optional, and unset on parts logged
+   * before brands were recorded.
+   */
+  brand: z.string().trim().max(80).nullable().default(null),
   installedAt: timestamp,
   removedAt: timestamp.nullable(),
 });
@@ -141,6 +146,8 @@ export const installPartInputSchema = z.object({
   vehicleId: id,
   slot: componentSchema.shape.slot,
   name: componentSchema.shape.name,
+  /** Who makes the part. Optional. */
+  brand: z.string().trim().max(80).optional(),
   note: z.string().max(4000).optional(),
   /** When the work happened. Defaults to now. */
   occurredAt: timestamp.optional(),

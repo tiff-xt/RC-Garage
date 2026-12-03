@@ -1,3 +1,5 @@
+import { tidyBrand } from "./catalog";
+import { partLabel } from "./parts";
 import type { GarageRepository } from "./repository";
 import {
   addNoteInputSchema,
@@ -233,7 +235,7 @@ export function createGarageService(
         ownerId: data.ownerId,
         name: data.name,
         type: data.type,
-        make: data.make || null,
+        make: data.make ? tidyBrand(data.make) : null,
         model: data.model || null,
         notes: data.notes || null,
         specs: data.specs ?? {},
@@ -271,7 +273,7 @@ export function createGarageService(
           ...current,
           name: data.name,
           type: data.type,
-          make: data.make || null,
+          make: data.make ? tidyBrand(data.make) : null,
           model: data.model || null,
           notes: data.notes || null,
           specs: data.specs ?? {},
@@ -324,11 +326,15 @@ export function createGarageService(
         );
         if (previous) await tx.markComponentRemoved(previous.id, occurredAt);
 
+        const part = {
+          name: data.name,
+          brand: data.brand ? tidyBrand(data.brand) : null,
+        };
         await tx.insertComponent({
           id: newId(),
           vehicleId: data.vehicleId,
           slot: data.slot,
-          name: data.name,
+          ...part,
           installedAt: occurredAt,
           removedAt: null,
         });
@@ -336,10 +342,10 @@ export function createGarageService(
         const event = buildEvent({
           vehicleId: data.vehicleId,
           type: "part_installed",
-          summary: `Installed ${data.name} (${data.slot})`,
+          summary: `Installed ${partLabel(part)} (${data.slot})`,
           detail: data.note,
-          before: previous?.name,
-          after: data.name,
+          before: previous ? partLabel(previous) : undefined,
+          after: partLabel(part),
           source: data.source,
           occurredAt,
           recordedAt,
@@ -368,9 +374,9 @@ export function createGarageService(
         const event = buildEvent({
           vehicleId: data.vehicleId,
           type: "part_removed",
-          summary: `Removed ${component.name} (${component.slot})`,
+          summary: `Removed ${partLabel(component)} (${component.slot})`,
           detail: data.note,
-          before: component.name,
+          before: partLabel(component),
           source: data.source,
           occurredAt,
           recordedAt,

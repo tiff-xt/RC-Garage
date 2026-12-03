@@ -49,6 +49,7 @@ export const components = pgTable(
       .references(() => vehicles.id, { onDelete: "cascade" }),
     slot: text("slot").notNull(),
     name: text("name").notNull(),
+    brand: text("brand"),
     installedAt: timestamptz("installed_at").notNull(),
     removedAt: timestamptz("removed_at"),
   },

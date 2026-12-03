@@ -1,7 +1,14 @@
 "use client";
 
-import { selectProfile, type Vehicle } from "@rc-fleets/core";
 import {
+  makeSuggestions,
+  searchSuggestions,
+  selectProfile,
+  type Vehicle,
+  type VehicleType,
+} from "@rc-fleets/core";
+import {
+  ComboboxField,
   Button,
   buttonStyles,
   Card,
@@ -13,7 +20,7 @@ import {
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type SyntheticEvent } from "react";
+import { useMemo, useState, type SyntheticEvent } from "react";
 import {
   fieldErrorsFrom,
   textValue,
@@ -95,6 +102,9 @@ export function RigFormFields({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<FormStatusState | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  // The chosen type decides which makers are suggested first.
+  const [type, setType] = useState<VehicleType>(vehicle?.type ?? "car");
+  const makes = useMemo(() => makeSuggestions(type), [type]);
   const cancelHref = vehicle ? `/garage/${vehicle.id}` : "/garage";
 
   function updateRow(key: string, patch: Partial<SpecRow>) {
@@ -172,16 +182,20 @@ export function RigFormFields({
         label="Type"
         name="type"
         options={vehicleTypeOptions}
-        defaultValue={vehicle?.type ?? "car"}
+        value={type}
+        onChange={(event) => {
+          setType(event.target.value as VehicleType);
+        }}
         required
         error={errors.type}
       />
       <div className="grid gap-6 sm:grid-cols-2">
-        <TextField
+        <ComboboxField
           label="Make (optional)"
           name="make"
-          autoComplete="off"
           maxLength={80}
+          suggestions={makes}
+          search={searchSuggestions}
           defaultValue={vehicle?.make ?? ""}
           error={errors.make}
         />
