@@ -148,13 +148,14 @@ export function BuildCardButton({
   return (
     <>
       <Button
+        size="sm"
         variant="secondary"
         onClick={() => {
           setOpen(true);
           track("Build Card Opened");
         }}
       >
-        <IconPhoto aria-hidden className="size-5" />
+        <IconPhoto aria-hidden className="size-4" />
         Build card
       </Button>
       <Dialog

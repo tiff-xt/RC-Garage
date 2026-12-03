@@ -44,7 +44,7 @@ export function RigTodos({ vehicle }: { vehicle: Vehicle }) {
   }
 
   return (
-    <Card className="flex flex-col gap-4">
+    <Card className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <SectionHeading>To do</SectionHeading>
         {vehicle.todos.length > 0 ? (
@@ -58,13 +58,13 @@ export function RigTodos({ vehicle }: { vehicle: Vehicle }) {
           Nothing on the list. Add what you need to order, fix or check.
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col border-t border-border">
           {[...open, ...done].map((todo) => (
             <li
               key={todo.id}
-              className="flex items-center justify-between gap-2 rounded-control bg-surface-raised/60 py-1 pr-1.5 pl-4"
+              className="flex items-center justify-between gap-2 border-b border-border text-sm"
             >
-              <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3">
+              <label className="flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-3">
                 <input
                   type="checkbox"
                   className="size-5 shrink-0 accent-(--color-secondary)"
@@ -87,7 +87,8 @@ export function RigTodos({ vehicle }: { vehicle: Vehicle }) {
               </label>
               <Button
                 variant="ghost"
-                className="w-11 shrink-0 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
+                size="sm"
+                className="w-8 shrink-0 px-0 text-danger-text hover:bg-danger-text/10"
                 aria-label={`Delete to-do: ${todo.text}`}
                 onClick={() => {
                   void garageService()
@@ -97,7 +98,7 @@ export function RigTodos({ vehicle }: { vehicle: Vehicle }) {
                     });
                 }}
               >
-                <IconTrash aria-hidden className="size-5" />
+                <IconTrash aria-hidden className="size-4" />
               </Button>
             </li>
           ))}
@@ -124,7 +125,7 @@ export function RigTodos({ vehicle }: { vehicle: Vehicle }) {
           className="w-11 shrink-0 px-0"
           aria-label="Add to-do"
         >
-          <IconPlus aria-hidden className="size-5" />
+          <IconPlus aria-hidden className="size-4" />
         </Button>
       </form>
       {done.length > 0 ? (

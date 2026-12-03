@@ -105,7 +105,7 @@ describe("maintenance reminders", () => {
         {},
         clock.now(),
       )[0],
-    ).toMatchObject({ dueCount: 1 });
+    ).toMatchObject({ dueCount: 1, packs: 5 });
 
     const done = await service.completeReminder({
       vehicleId: rig.id,

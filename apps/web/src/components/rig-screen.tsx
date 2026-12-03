@@ -178,6 +178,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   const specs = Object.entries(vehicle.specs);
   const makeModel = [vehicle.make, vehicle.model].filter(Boolean).join(" ");
   const latest = history[0];
+  const lastRun = history.find((entry) => entry.type === "run");
   // With the assistant on, a chat dock sits along the bottom of the page.
   // It needs an account, because a guest's garage never leaves the browser.
   const hasDock = Boolean(assistantEnabled) && garage.mode === "account";
@@ -231,10 +232,10 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
 
   return (
     // Bottom padding leaves room for the chat dock or the Log button.
-    <div className="flex flex-col gap-6 pb-20">
+    <div className="flex flex-col gap-4 pb-20">
       <Link
         href="/garage"
-        className="inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-secondary hover:underline"
+        className="-my-2 inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-secondary hover:underline"
       >
         <IconArrowLeft aria-hidden className="size-5" />
         Garage
@@ -254,9 +255,9 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
         <TypeIcon
           aria-hidden
           stroke={1}
-          className="pointer-events-none absolute right-4 -bottom-6 size-56 text-fg opacity-[0.05]"
+          className="pointer-events-none absolute right-4 -bottom-6 size-40 text-fg opacity-[0.05] max-sm:hidden"
         />
-        <div className="relative flex flex-col gap-6 p-6 sm:p-8">
+        <div className="relative flex flex-col gap-4 p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-2">
               <p className="flex items-center gap-2 text-sm font-semibold text-fg-muted">
@@ -267,7 +268,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
                 </span>
                 {vehicle.soldOn ? <Badge>Sold</Badge> : null}
               </p>
-              <DisplayHeading className="text-5xl break-words sm:text-7xl">
+              <DisplayHeading className="text-4xl break-words sm:text-5xl">
                 {vehicle.name}
               </DisplayHeading>
             </div>
@@ -279,22 +280,24 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
               ) : null}
               {vehicle.soldOn ? null : (
                 <Button
+                  size="sm"
                   variant="secondary"
                   onClick={() => {
                     setLogging("run");
                   }}
                 >
-                  <IconFlag aria-hidden className="size-5" />
+                  <IconFlag aria-hidden className="size-4" />
                   Log a run
                 </Button>
               )}
               <Button
+                size="sm"
                 variant="secondary"
                 onClick={() => {
                   setEditingRig(true);
                 }}
               >
-                <IconPencil aria-hidden className="size-5" />
+                <IconPencil aria-hidden className="size-4" />
                 Edit
               </Button>
               <BuildCardButton
@@ -310,23 +313,25 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
               )}
               <Button
                 variant="ghost"
-                className="w-11 rounded-full px-0"
+                size="sm"
+                className="w-8 px-0"
                 aria-label={`Duplicate ${vehicle.name}`}
                 onClick={() => {
                   setDuplicating(true);
                 }}
               >
-                <IconCopy aria-hidden className="size-5" />
+                <IconCopy aria-hidden className="size-4" />
               </Button>
               <Button
                 variant="ghost"
-                className="w-11 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
+                size="sm"
+                className="w-8 px-0 text-danger-text hover:bg-danger-text/10"
                 aria-label={`Delete ${vehicle.name}`}
                 onClick={() => {
                   setConfirmingDelete(true);
                 }}
               >
-                <IconTrash aria-hidden className="size-5" />
+                <IconTrash aria-hidden className="size-4" />
               </Button>
             </div>
           </div>
@@ -350,16 +355,24 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
           ) : null}
           <dl className="flex flex-wrap gap-x-10 gap-y-3">
             <div>
-              <dt className="text-sm text-fg-muted">Parts fitted</dt>
-              <dd className="text-lg font-semibold">{components.length}</dd>
-            </div>
-            <div>
               <dt className="text-sm text-fg-muted">Packs run</dt>
               <dd className="text-lg font-semibold">{countPacks(history)}</dd>
             </div>
             <div>
-              <dt className="text-sm text-fg-muted">Log entries</dt>
-              <dd className="text-lg font-semibold">{history.length}</dd>
+              <dt className="text-sm text-fg-muted">Last run</dt>
+              <dd className="text-lg font-semibold">
+                {lastRun ? (
+                  <time dateTime={lastRun.occurredAt}>
+                    {formatDate(lastRun.occurredAt)}
+                  </time>
+                ) : (
+                  "Not yet"
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-sm text-fg-muted">Parts fitted</dt>
+              <dd className="text-lg font-semibold">{components.length}</dd>
             </div>
             {vehicle.purchasedOn ? (
               <div>
@@ -387,14 +400,23 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start">
-        <div className="flex flex-col gap-6">
-          <RigGallery vehicleId={vehicle.id} vehicleName={vehicle.name} />
-          <Card className="flex flex-col gap-4">
+      {/*
+        Ordered by how often each part is needed at the bench: what is due
+        and what is fitted first, the record of it alongside, then money,
+        saved setups and photos.
+      */}
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+        <div className="flex flex-col gap-4">
+          {vehicle.soldOn ? null : (
+            <RigReminders vehicle={vehicle} history={history} />
+          )}
+          <RigTodos vehicle={vehicle} />
+          <Card className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <SectionHeading>Current parts</SectionHeading>
               {spares.length > 0 && !vehicle.soldOn ? (
                 <Button
+                  size="sm"
                   variant="secondary"
                   onClick={() => {
                     setPickingSpare(true);
@@ -413,91 +435,90 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
                     : "Nothing fitted yet. Use Log something to add a part."}
               </p>
             ) : (
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col border-t border-border">
                 {components.map((component) => (
                   <li
                     key={component.id}
-                    className="flex items-center justify-between gap-3 rounded-control bg-surface-raised/60 py-2 pr-1.5 pl-4"
+                    className="flex items-center gap-3 border-b border-border py-1.5 text-sm"
                   >
-                    <div className="flex min-w-0 flex-col">
-                      <span className="text-xs font-semibold tracking-wider text-fg-muted uppercase">
-                        {component.slot}
-                      </span>
+                    <span className="w-16 shrink-0 text-xs break-words text-fg-muted sm:w-20">
+                      {component.slot}
+                    </span>
+                    <div className="flex min-w-0 flex-1 flex-col">
                       <span className="font-semibold break-words">
                         {partLabel(component)}
                       </span>
-                      <span className="text-sm text-fg-muted">
+                      <span className="text-xs text-fg-muted">
                         Since{" "}
                         <time dateTime={component.installedAt}>
                           {formatDate(component.installedAt)}
                         </time>
-                        {component.price === null
-                          ? ""
-                          : `, ${formatMoney(component.price)}`}
                       </span>
                     </div>
+                    {component.price === null ? null : (
+                      <span className="shrink-0 tabular-nums">
+                        {formatMoney(component.price)}
+                      </span>
+                    )}
                     <Button
+                      size="sm"
                       variant="ghost"
-                      className="w-11 shrink-0 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
+                      className="w-8 shrink-0 px-0 text-danger-text hover:bg-danger-text/10"
                       aria-label={`Remove ${partLabel(component)}`}
                       onClick={() => {
                         setRemovingPart(component);
                       }}
                     >
-                      <IconTrash aria-hidden className="size-5" />
+                      <IconTrash aria-hidden className="size-4" />
                     </Button>
                   </li>
                 ))}
               </ul>
             )}
           </Card>
-
-          {vehicle.soldOn ? null : (
-            <RigReminders vehicle={vehicle} history={history} />
-          )}
-          <RigTodos vehicle={vehicle} />
-          <RigCostCard vehicle={vehicle} components={garage.data.components} />
-
-          <Card className="flex flex-col gap-4">
+          <Card className="flex flex-col gap-3">
             <SectionHeading>Specs</SectionHeading>
             {specs.length === 0 ? (
               <p className="text-fg-muted">
                 No specs recorded. Use Edit to add some.
               </p>
             ) : (
-              <dl className="grid grid-cols-2 gap-2">
+              <dl className="grid gap-x-6 border-t border-border text-sm sm:grid-cols-2">
                 {specs.map(([label, value]) => (
                   <div
                     key={label}
-                    className="flex min-w-0 flex-col rounded-control bg-surface-raised/60 px-4 py-2.5"
+                    className="flex min-w-0 items-baseline justify-between gap-3 border-b border-border py-1.5"
                   >
-                    <dt className="text-sm break-words text-fg-muted">
-                      {label}
-                    </dt>
-                    <dd className="font-semibold break-words">{value}</dd>
+                    <dt className="break-words text-fg-muted">{label}</dt>
+                    <dd className="text-right font-semibold break-words">
+                      {value}
+                    </dd>
                   </div>
                 ))}
               </dl>
             )}
           </Card>
-          <RigSetups vehicle={vehicle} />
         </div>
-
-        <Card className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <SectionHeading>History</SectionHeading>
-            <p className="text-sm text-fg-muted">
-              {history.length === 1 ? "1 entry" : `${history.length} entries`},
-              newest first
-            </p>
-          </div>
-          <HistoryList
-            entries={history}
-            emptyMessage="No history yet."
-            onEdit={setEditing}
-            onDelete={setDeleting}
-          />
-        </Card>
+        <div className="flex flex-col gap-4">
+          <Card className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <SectionHeading>History</SectionHeading>
+              <p className="text-sm text-fg-muted">
+                {history.length === 1 ? "1 entry" : `${history.length} entries`}
+                , newest first
+              </p>
+            </div>
+            <HistoryList
+              entries={history}
+              emptyMessage="No history yet."
+              onEdit={setEditing}
+              onDelete={setDeleting}
+            />
+          </Card>
+          <RigCostCard vehicle={vehicle} components={garage.data.components} />
+          <RigSetups vehicle={vehicle} />
+          <RigGallery vehicleId={vehicle.id} vehicleName={vehicle.name} />
+        </div>
       </div>
 
       <EditEntryDialog
@@ -547,7 +568,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
             setLogging("install");
           }}
         >
-          <IconPlus aria-hidden className="size-5" />
+          <IconPlus aria-hidden className="size-4" />
           Log something
         </Button>
       )}

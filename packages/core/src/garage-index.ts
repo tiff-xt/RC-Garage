@@ -1,5 +1,5 @@
 import type { GarageData, Vehicle, VehicleEvent, VehicleType } from "./schemas";
-import { dueReminderCount } from "./runs";
+import { dueReminderCount, packsIn } from "./runs";
 import { compareEventsNewestFirst } from "./selectors";
 
 /*
@@ -18,6 +18,10 @@ export interface GarageRow {
   partCount: number;
   /** Most recent history entry, if any. */
   latestEvent: VehicleEvent | undefined;
+  /** Packs run over the rig's whole life. */
+  packs: number;
+  /** When it last ran, if it ever has. */
+  lastRunAt: string | undefined;
   /** Maintenance reminders that are due now. Always 0 for a sold rig. */
   dueCount: number;
   /** To-dos not yet ticked off. */
@@ -70,8 +74,20 @@ export function selectGarageRows(
   }
 
   const latest = new Map<string, VehicleEvent>();
+  const packs = new Map<string, number>();
+  const lastRun = new Map<string, string>();
   for (const event of data.events) {
-    if (event.type === "run") watched.get(event.vehicleId)?.push(event);
+    if (event.type === "run") {
+      watched.get(event.vehicleId)?.push(event);
+      packs.set(
+        event.vehicleId,
+        (packs.get(event.vehicleId) ?? 0) + packsIn(event),
+      );
+      const last = lastRun.get(event.vehicleId);
+      if (last === undefined || event.occurredAt > last) {
+        lastRun.set(event.vehicleId, event.occurredAt);
+      }
+    }
     const current = latest.get(event.vehicleId);
     if (!current || compareEventsNewestFirst(event, current) < 0) {
       latest.set(event.vehicleId, event);
@@ -84,6 +100,8 @@ export function selectGarageRows(
       vehicle,
       partCount: partCounts.get(vehicle.id) ?? 0,
       latestEvent: latest.get(vehicle.id),
+      packs: packs.get(vehicle.id) ?? 0,
+      lastRunAt: lastRun.get(vehicle.id),
       dueCount: isSold(vehicle)
         ? 0
         : dueReminderCount(

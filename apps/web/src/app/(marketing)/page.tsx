@@ -20,21 +20,14 @@ import { DEFAULT_DAILY_LIMIT } from "@/lib/chat-types";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
 
 /*
- * The page is a walk through a garage: the bay door rolls up on the chat,
- * which is the main way to use the app, then a bench to tinker at, the
- * pegboard wall, the logbook, real screenshots, the lane and the lot.
- * Sections are divided by painted floor lines instead of boxes.
+ * Kept short: the chat, which is the main way to use the app, then a bench
+ * to tinker at, the logbook, real screenshots and the kinds of rig it
+ * covers. Sections are divided by painted floor lines instead of boxes.
  */
 
 const container = "mx-auto w-full max-w-6xl px-4 sm:px-6";
 const sectionTitle =
-  "font-display text-5xl leading-[0.95] font-bold tracking-wide uppercase italic sm:text-6xl";
-
-const tags = [
-  { text: "Which ESC is in which truck?", tilt: "-rotate-2" },
-  { text: "When did I last rebuild those diffs?", tilt: "rotate-1" },
-  { text: "What was I running before it felt off?", tilt: "-rotate-1" },
-];
+  "font-display text-4xl leading-[0.95] font-bold tracking-wide uppercase italic sm:text-5xl";
 
 interface LogLine {
   icon: Icon;
@@ -145,21 +138,6 @@ const notes = [
   },
 ];
 
-const steps = [
-  {
-    title: "Park a rig",
-    body: "Give it a name and a type. That is enough to start.",
-  },
-  {
-    title: "Say what you change",
-    body: "New ESC, fresh diff oil, a bent hinge pin. Tell the assistant or tap it in. Each one is dated.",
-  },
-  {
-    title: "Ask it later",
-    body: "What was I running last season? What is due? Ask, or search the log yourself, months or years on.",
-  },
-];
-
 export default function LandingPage() {
   return (
     <div className="flex flex-col">
@@ -211,7 +189,7 @@ export default function LandingPage() {
       {/* The radio: chat is the main way in, so it gets the first full stop. */}
       <section aria-labelledby="chat-heading" className="bg-surface">
         <div
-          className={`${container} grid gap-12 py-20 sm:py-28 lg:grid-cols-2 lg:gap-16`}
+          className={`${container} grid gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16`}
         >
           <div className="flex flex-col gap-10">
             <h2 id="chat-heading" className={sectionTitle}>
@@ -241,42 +219,13 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* The wall */}
-      <section aria-labelledby="wall-heading" className="pegboard">
-        <div className={`${container} flex flex-col gap-10 py-20 sm:py-28`}>
-          <h2 id="wall-heading" className={sectionTitle}>
-            Sound familiar?
-          </h2>
-          <ul className="flex flex-col gap-6 md:flex-row md:items-start">
-            {tags.map((tag) => (
-              <li
-                key={tag.text}
-                className={`${tag.tilt} flex flex-1 flex-col gap-4 rounded-card bg-surface p-6 shadow-card transition-transform duration-300 hover:rotate-0`}
-              >
-                <span
-                  aria-hidden
-                  className="size-4 rounded-full bg-bg ring-1 ring-line"
-                />
-                <p className="text-2xl leading-snug font-semibold">
-                  {tag.text}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <p className="max-w-xl text-lg text-fg-muted">
-            The answers usually live in your head, a notes app and three group
-            chats. Here they live with the rig, with a date on each.
-          </p>
-        </div>
-      </section>
-
       {/* The logbook */}
       <section
         aria-labelledby="logbook-heading"
         className="border-t-2 border-line"
       >
         <div
-          className={`${container} grid gap-12 py-20 sm:py-28 lg:grid-cols-[5fr_6fr] lg:gap-16`}
+          className={`${container} grid gap-12 py-14 sm:py-20 lg:grid-cols-[5fr_6fr] lg:gap-16`}
         >
           <div className="flex flex-col gap-10 lg:sticky lg:top-28 lg:self-start">
             <h2 id="logbook-heading" className={sectionTitle}>
@@ -345,7 +294,7 @@ export default function LandingPage() {
         aria-labelledby="screens-heading"
         className="border-t-2 border-line bg-surface"
       >
-        <div className={`${container} flex flex-col gap-12 py-20 sm:py-28`}>
+        <div className={`${container} flex flex-col gap-12 py-14 sm:py-20`}>
           <div className="flex flex-col gap-4">
             <h2 id="screens-heading" className={sectionTitle}>
               The real thing
@@ -382,45 +331,12 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* The lane */}
-      <section
-        id="how-it-works"
-        aria-labelledby="lane-heading"
-        className="scroll-mt-16 border-t-2 border-line"
-      >
-        <div className={`${container} flex flex-col gap-12 py-20 sm:py-28`}>
-          <h2 id="lane-heading" className={sectionTitle}>
-            Three stops
-          </h2>
-          <div className="relative">
-            <span
-              aria-hidden
-              className="absolute top-12 right-0 left-0 hidden border-t-4 border-dashed border-line md:block"
-            />
-            <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
-              {steps.map((step, index) => (
-                <li key={step.title} className="relative flex flex-col gap-3">
-                  <span
-                    aria-hidden
-                    className="w-fit bg-bg pr-5 font-display text-8xl leading-none font-bold italic"
-                  >
-                    {index + 1}
-                  </span>
-                  <h3 className="text-2xl font-semibold">{step.title}</h3>
-                  <p className="max-w-xs text-fg-muted">{step.body}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
       {/* The lot */}
       <section
         aria-labelledby="lot-heading"
         className="border-t-2 border-line bg-surface"
       >
-        <div className={`${container} flex flex-col gap-10 py-20 sm:py-28`}>
+        <div className={`${container} flex flex-col gap-6 py-12 sm:py-16`}>
           <div className="flex flex-col gap-4">
             <h2 id="lot-heading" className={sectionTitle}>
               Room for the whole fleet
@@ -430,21 +346,18 @@ export default function LandingPage() {
               and tire foams while a quad tracks props and motor KV.
             </p>
           </div>
-          <ul className="grid grid-cols-2 gap-y-8 sm:grid-cols-4">
+          <ul className="flex flex-wrap gap-2">
             {vehicleTypes.map((type) => {
               const TypeIcon = vehicleTypeIcons[type];
               return (
-                // Each cell is a parking bay: one painted line on its left.
                 <li
                   key={type}
-                  className="flex min-h-36 flex-col justify-between gap-6 border-l-4 border-line px-5 py-2"
+                  className="flex items-center gap-2 rounded-control border border-border-strong px-3 py-2 font-semibold"
                 >
-                  <TypeIcon aria-hidden className="size-10" stroke={1.5} />
-                  <span className="font-display text-3xl leading-none font-semibold tracking-wide uppercase">
-                    {type === "other"
-                      ? "Anything else"
-                      : `${vehicleTypeLabels[type]}s`}
-                  </span>
+                  <TypeIcon aria-hidden className="size-5" stroke={1.5} />
+                  {type === "other"
+                    ? "Anything else"
+                    : `${vehicleTypeLabels[type]}s`}
                 </li>
               );
             })}
@@ -456,7 +369,7 @@ export default function LandingPage() {
       <section aria-labelledby="start-heading">
         <div aria-hidden className="hazard h-3" />
         <div
-          className={`${container} flex flex-col items-start gap-6 py-20 sm:py-28`}
+          className={`${container} flex flex-col items-start gap-6 py-14 sm:py-20`}
         >
           <h2
             id="start-heading"

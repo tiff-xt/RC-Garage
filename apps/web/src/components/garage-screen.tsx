@@ -14,13 +14,12 @@ import {
   DisplayHeading,
   LogoMark,
   SectionHeading,
-  SelectField,
-  TextField,
 } from "@rc-fleets/ui";
 import { IconStar, IconStarFilled, IconPlus } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useId, useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
+import { compactControl } from "@/lib/compact-control";
 import { addSampleRig } from "@/lib/sample";
 import { useCovers } from "@/lib/use-covers";
 import { garageService, useGarage } from "@/lib/use-garage";
@@ -108,7 +107,7 @@ const statusOptions = [
  */
 const PAGE_SIZE = 60;
 
-const gridClass = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+const gridClass = "grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
 export function GarageScreen({
   assistantEnabled,
@@ -117,6 +116,7 @@ export function GarageScreen({
   assistantEnabled?: boolean;
 }) {
   const garage = useGarage();
+  const filterId = useId();
   const covers = useCovers(garage?.mode === "account");
   const [query, setQuery] = useState("");
   const [type, setType] = useState<VehicleType | "all">("all");
@@ -187,9 +187,9 @@ export function GarageScreen({
   }
 
   return (
-    <div className={cn("flex flex-col gap-8", assistantEnabled && "pb-20")}>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
+    <div className={cn("flex flex-col gap-5", assistantEnabled && "pb-20")}>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1">
           <DisplayHeading>Garage</DisplayHeading>
           {rows.length > 0 ? (
             <p className="text-fg-muted">
@@ -227,14 +227,17 @@ export function GarageScreen({
       ) : (
         <>
           {showFilters ? (
-            <search className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
-              <TextField
-                label="Search rigs"
+            <search className="flex flex-wrap items-center gap-2">
+              <label htmlFor={`${filterId}-q`} className="sr-only">
+                Search rigs
+              </label>
+              <input
+                id={`${filterId}-q`}
                 type="search"
                 name="q"
                 autoComplete="off"
-                placeholder="Name, make, model or spec"
-                className="col-span-2 sm:col-span-1"
+                placeholder="Search name, make, model or spec"
+                className={cn(compactControl, "min-w-40 flex-1 px-3")}
                 value={query}
                 onChange={(event) => {
                   setQuery(event.target.value);
@@ -244,36 +247,52 @@ export function GarageScreen({
                   if (query.trim()) track("Garage Filtered", { by: "search" });
                 }}
               />
-              <SelectField
-                label="Type"
+              <label htmlFor={`${filterId}-type`} className="sr-only">
+                Type
+              </label>
+              <select
+                id={`${filterId}-type`}
                 name="type"
-                options={typeOptions}
+                className={cn(compactControl, "px-2")}
                 value={type}
                 onChange={(event) => {
                   setType(event.target.value as VehicleType | "all");
                   setShown(PAGE_SIZE);
                   track("Garage Filtered", { by: "type" });
                 }}
-              />
-              <SelectField
-                label="Show"
+              >
+                {typeOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <label htmlFor={`${filterId}-status`} className="sr-only">
+                Show
+              </label>
+              <select
+                id={`${filterId}-status`}
                 name="status"
-                options={statusOptions}
+                className={cn(compactControl, "px-2")}
                 value={status}
                 onChange={(event) => {
                   setStatus(event.target.value as RigStatusFilter);
                   setShown(PAGE_SIZE);
                   track("Garage Filtered", { by: "status" });
                 }}
-              />
+              >
+                {statusOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
               {favoriteCount > 0 || favoritesOnly ? (
                 <Button
+                  size="sm"
                   variant="secondary"
                   aria-pressed={favoritesOnly}
-                  className={cn(
-                    "col-span-2 sm:col-span-1",
-                    favoritesOnly && "border border-line",
-                  )}
+                  className={cn(favoritesOnly && "border border-line")}
                   onClick={() => {
                     setFavoritesOnly((current) => !current);
                     setShown(PAGE_SIZE);
@@ -281,11 +300,11 @@ export function GarageScreen({
                   }}
                 >
                   {favoritesOnly ? (
-                    <IconStarFilled aria-hidden className="size-5 text-brand" />
+                    <IconStarFilled aria-hidden className="size-4 text-brand" />
                   ) : (
-                    <IconStar aria-hidden className="size-5" />
+                    <IconStar aria-hidden className="size-4" />
                   )}
-                  Favorites only
+                  Favorites
                 </Button>
               ) : null}
             </search>
@@ -313,20 +332,6 @@ export function GarageScreen({
                   />
                 </li>
               ))}
-              {filtering ? null : (
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      openAdd();
-                    }}
-                    className="flex h-full min-h-52 w-full flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-line text-lg font-semibold text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
-                  >
-                    <IconPlus aria-hidden className="size-8" />
-                    Park another rig
-                  </button>
-                </li>
-              )}
             </ul>
           ) : null}
 

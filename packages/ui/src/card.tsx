@@ -5,7 +5,7 @@ export function Card({ className, ...props }: ComponentPropsWithRef<"div">) {
   return (
     <div
       className={cn(
-        "rounded-card border border-border bg-surface p-6 text-fg shadow-card",
+        "rounded-card border border-border bg-surface p-4 text-fg shadow-card sm:p-5",
         className,
       )}
       {...props}
@@ -27,7 +27,7 @@ export function DisplayHeading({
   return (
     <Tag
       className={cn(
-        "font-display text-4xl leading-none font-bold tracking-wide uppercase italic sm:text-5xl",
+        "font-display text-3xl leading-none font-bold tracking-wide uppercase italic sm:text-4xl",
         className,
       )}
       {...props}
@@ -44,7 +44,7 @@ export function SectionHeading({
   return (
     <Tag
       className={cn(
-        "font-display text-2xl leading-tight font-semibold tracking-wide uppercase",
+        "font-display text-xl leading-tight font-semibold tracking-wide uppercase",
         className,
       )}
       {...props}

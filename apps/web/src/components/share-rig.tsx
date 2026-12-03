@@ -74,8 +74,8 @@ export function ShareRig({ vehicleId, vehicleName }: ShareRigProps) {
 
   return (
     <>
-      <Button variant="secondary" onClick={handleOpen}>
-        <IconShare2 aria-hidden className="size-5" />
+      <Button size="sm" variant="secondary" onClick={handleOpen}>
+        <IconShare2 aria-hidden className="size-4" />
         Share
       </Button>
       <Dialog
