@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { GUEST_OWNER_ID, selectVehicles } from "@rc-garage/core";
 import { Button, Notice } from "@rc-garage/ui";
 import { IconAlertTriangle, IconArrowsTransferUp } from "@tabler/icons-react";
@@ -45,6 +46,7 @@ function GuestImportOffer({ userId }: { userId: string }) {
     try {
       const added = await garageService().importGarage(userId, guest.data);
       await clearGuestGarage();
+      track("Guest Garage Moved", { rigs: added });
       setMoved(added);
     } catch {
       setState("failed");

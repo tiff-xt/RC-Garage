@@ -31,6 +31,7 @@ import {
 } from "@/lib/chat";
 import { describeProposal, type ChatProposal } from "@/lib/chat-types";
 import { aiProviders } from "@/lib/ai-providers";
+import { track } from "@/lib/analytics";
 import { formatDate } from "@/lib/dates";
 import { useOwnKey } from "@/lib/own-key";
 import { garageService, useGarage } from "@/lib/use-garage";
@@ -99,6 +100,7 @@ function ProposalCard({ message, onSettled }: ProposalCardProps) {
         saved += 1;
       }
       await setProposalStatus(message.id, "confirmed");
+      track("Chat Change Saved", { changes: saved });
       onSettled();
     } catch {
       if (saved > 0) {
@@ -121,6 +123,7 @@ function ProposalCard({ message, onSettled }: ProposalCardProps) {
     setWorking(true);
     try {
       await setProposalStatus(message.id, "dismissed");
+      track("Chat Change Dismissed");
       onSettled();
     } catch {
       setProblem("This could not be dismissed. Try again.");
@@ -296,6 +299,11 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
       ...(threadId ? { threadId } : vehicleId ? { vehicleId } : {}),
     });
     if (!result.ok) {
+      if (result.error === "daily_limit" || result.error === "busy") {
+        track("Chat Limit Reached", {
+          limit: result.error === "busy" ? "shared quota" : "daily",
+        });
+      }
       setProblem(chatErrorMessage(result.error, result.limit));
       setKeyLink(
         ownKeyWouldHelp(result.error)
@@ -308,6 +316,10 @@ export function ChatPanel({ vehicleId, vehicleName, compact }: ChatPanelProps) {
       setSending(null);
       return;
     }
+    track("Chat Message Sent", {
+      from: vehicleId ? "rig" : "chat page",
+      ownKey: ownKey !== null,
+    });
     setRemaining(result.remainingToday);
     setView({ kind: "thread", threadId: result.threadId });
     await showThread(result.threadId);

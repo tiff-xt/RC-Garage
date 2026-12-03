@@ -21,6 +21,7 @@ import {
   type FieldErrors,
   type FormStatusState,
 } from "@/lib/forms";
+import { track } from "@/lib/analytics";
 import { FormStatus } from "./form-status";
 
 const emailMessage = "Enter an email address, like name@example.com.";
@@ -57,6 +58,8 @@ interface AuthFormProps<Schema extends z.ZodType> {
   children: (errors: FieldErrors, showPasswords: boolean) => ReactNode;
   /** Adds a "Show passwords" checkbox when the form has password fields. */
   hasPasswords?: boolean;
+  /** Called once the account action has gone through. */
+  onSuccess?: () => void;
 }
 
 /** Validation, submission and status handling shared by every account form. */
@@ -70,6 +73,7 @@ function AuthForm<Schema extends z.ZodType>({
   submitLabel,
   children,
   hasPasswords = false,
+  onSuccess,
 }: AuthFormProps<Schema>) {
   const router = useRouter();
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -98,6 +102,7 @@ function AuthForm<Schema extends z.ZodType>({
     setErrors({});
     setIsPending(true);
     const result = await submit(parsed.data);
+    if (result.ok) onSuccess?.();
     if (result.ok && redirectTo && !result.confirmEmail) {
       router.push(redirectTo);
       return;
@@ -169,6 +174,9 @@ export function LoginForm() {
       fields={["email", "password"]}
       messages={{ email: emailMessage, password: "Enter your password." }}
       submit={(input) => getAuthClient().signIn(input)}
+      onSuccess={() => {
+        track("Logged In");
+      }}
       successMessage="You are logged in."
       redirectTo="/garage"
       submitLabel="Log in"
@@ -202,6 +210,9 @@ export function SignupForm() {
         confirmPassword: confirmMessage,
       }}
       submit={(input) => getAuthClient().signUp(input)}
+      onSuccess={() => {
+        track("Signed Up");
+      }}
       successMessage="Almost there. Open the link we just emailed you to finish creating your account."
       redirectTo="/garage"
       submitLabel="Create account"

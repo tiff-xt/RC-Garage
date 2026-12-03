@@ -1,12 +1,18 @@
 "use client";
 
 import { Button, buttonStyles } from "@rc-garage/ui";
-import { IconMoon, IconSettings, IconSun } from "@tabler/icons-react";
+import {
+  IconMessageReport,
+  IconMoon,
+  IconSettings,
+  IconSun,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { getAuthClient } from "@/lib/auth";
 import { useSession } from "@/lib/session";
+import { openFeedback } from "./feedback";
 
 /**
  * The secondary actions laid out in the header on wide screens. On phones
@@ -19,6 +25,15 @@ export function HeaderActions() {
 
   return (
     <div className="hidden items-center gap-1 md:flex">
+      <Button
+        variant="ghost"
+        onClick={() => {
+          openFeedback("menu");
+        }}
+      >
+        <IconMessageReport aria-hidden className="size-5" />
+        Feedback
+      </Button>
       {/* Both icons are rendered and CSS picks one, so the server and
           browser markup match whatever the theme is. */}
       <Button

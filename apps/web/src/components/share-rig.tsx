@@ -3,6 +3,7 @@
 import { Button, Dialog } from "@rc-garage/ui";
 import { IconCopy, IconLinkOff, IconShare2 } from "@tabler/icons-react";
 import { useId, useState } from "react";
+import { track } from "@/lib/analytics";
 import type { FormStatusState } from "@/lib/forms";
 import {
   getShare,
@@ -61,6 +62,7 @@ export function ShareRig({ vehicleId, vehicleName }: ShareRigProps) {
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(link);
+      track("Share Link Copied");
       setStatus({ tone: "success", message: "Link copied." });
     } catch {
       setStatus({
@@ -153,6 +155,7 @@ export function ShareRig({ vehicleId, vehicleName }: ShareRigProps) {
               onClick={() =>
                 void run(async () => {
                   await stopSharing(vehicleId);
+                  track("Sharing Stopped");
                   setSharing(null);
                   setStatus({
                     tone: "success",
@@ -189,6 +192,7 @@ export function ShareRig({ vehicleId, vehicleName }: ShareRigProps) {
               onClick={() =>
                 void run(async () => {
                   setSharing(await startSharing(vehicleId));
+                  track("Share Link Created");
                   setStatus({ tone: "success", message: "Link created." });
                 }, "The link could not be created. Try again.")
               }

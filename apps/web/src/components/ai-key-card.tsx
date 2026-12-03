@@ -16,6 +16,7 @@ import {
   ownKeySchema,
   type AiProviderId,
 } from "@/lib/ai-providers";
+import { track } from "@/lib/analytics";
 import { textValue, type FormStatusState } from "@/lib/forms";
 import { removeOwnKey, saveOwnKey, useOwnKey } from "@/lib/own-key";
 import { FormStatus } from "./form-status";
@@ -72,6 +73,7 @@ export function AiKeyCard() {
       });
       return;
     }
+    track("Own AI Key Saved", { provider: chosen.id });
     setError(undefined);
     setReplacing(false);
     setStatus({
@@ -114,6 +116,7 @@ export function AiKeyCard() {
               variant="danger"
               onClick={() => {
                 removeOwnKey();
+                track("Own AI Key Removed");
                 setProvider(null);
                 setStatus({
                   tone: "success",

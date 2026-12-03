@@ -5,6 +5,7 @@ import {
   IconDotsVertical,
   IconLogin2,
   IconLogout,
+  IconMessageReport,
   IconMoon,
   IconSettings,
   IconSun,
@@ -18,6 +19,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { getAuthClient } from "@/lib/auth";
 import { isAppRoute, primaryNav } from "@/lib/nav";
 import { useSession } from "@/lib/session";
+import { openFeedback } from "./feedback";
 
 const itemClass =
   "flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-left font-medium text-fg transition-colors hover:bg-surface-raised";
@@ -143,6 +145,22 @@ export function MoreMenu() {
                   <IconMoon aria-hidden className="size-5 text-fg-muted" />
                 )}
                 {isDark ? "Switch to light theme" : "Switch to dark theme"}
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                className={itemClass}
+                onClick={() => {
+                  close();
+                  openFeedback("menu");
+                }}
+              >
+                <IconMessageReport
+                  aria-hidden
+                  className="size-5 text-fg-muted"
+                />
+                Send feedback
               </button>
             </li>
             <li aria-hidden className="my-2 border-t border-border" />

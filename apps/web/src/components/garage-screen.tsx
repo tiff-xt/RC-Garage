@@ -16,10 +16,12 @@ import {
 import { IconPlus } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { track } from "@/lib/analytics";
 import { addSampleRig } from "@/lib/sample";
 import { useCovers } from "@/lib/use-covers";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeLabels } from "@/lib/vehicle-types";
+import { FeedbackPrompt } from "./feedback-prompt";
 import { GarageLoading } from "./garage-states";
 import { RigFormFields } from "./rig-form";
 import { VehicleCard } from "./vehicle-card";
@@ -38,6 +40,7 @@ function EmptyGarage({
   async function handleSample() {
     setIsAdding(true);
     const id = await addSampleRig(garageService(), ownerId);
+    track("Sample Rig Added");
     router.push(`/garage/${id}`);
   }
 
@@ -85,7 +88,8 @@ export function GarageScreen() {
   // Adding a rig happens in a dialog over the garage, so the list stays in
   // view. The /garage/new page still exists for direct links.
   const [adding, setAdding] = useState(false);
-  const openAdd = () => {
+  const openAdd = (from: "garage" | "empty garage" = "garage") => {
+    track("Add Rig Opened", { from });
     setAdding(true);
   };
 
@@ -121,15 +125,26 @@ export function GarageScreen() {
           ) : null}
         </div>
         {vehicles.length > 0 ? (
-          <Button onClick={openAdd}>
+          <Button
+            onClick={() => {
+              openAdd();
+            }}
+          >
             <IconPlus aria-hidden className="size-5" />
             Add rig
           </Button>
         ) : null}
       </div>
 
+      <FeedbackPrompt entryCount={entryCount} />
+
       {vehicles.length === 0 ? (
-        <EmptyGarage ownerId={garage.ownerId} onAdd={openAdd} />
+        <EmptyGarage
+          ownerId={garage.ownerId}
+          onAdd={() => {
+            openAdd("empty garage");
+          }}
+        />
       ) : (
         <>
           {vehicles.length > 3 ? (
@@ -171,7 +186,9 @@ export function GarageScreen() {
                 <li>
                   <button
                     type="button"
-                    onClick={openAdd}
+                    onClick={() => {
+                      openAdd();
+                    }}
                     className="flex h-full min-h-52 w-full flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-line text-lg font-semibold text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
                   >
                     <IconPlus aria-hidden className="size-8" />

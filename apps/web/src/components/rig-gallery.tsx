@@ -29,6 +29,7 @@ import {
   uploadPhoto,
   type RigPhoto,
 } from "@/lib/photos";
+import { track } from "@/lib/analytics";
 import { useSession } from "@/lib/session";
 import { FormStatus } from "./form-status";
 
@@ -123,6 +124,7 @@ function GalleryForOwner({
     setUploading(false);
 
     const added = files.length - failed;
+    if (added > 0) track("Photos Added", { count: added });
     const parts = [
       added === 1 ? "Added 1 photo." : `Added ${added} photos.`,
       failed > 0

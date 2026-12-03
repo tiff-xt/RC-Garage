@@ -136,3 +136,44 @@ loaded, and nothing else is affected.
 - Shared pages ask search engines not to list them.
 - A photo's address includes the owner's account id, a random identifier
   that gives no access to anything.
+
+## Database changes that apply themselves
+
+The numbered scripts in `packages/db/supabase/` (0001 to 0006) were run by
+hand and are the starting point. Every change since lives in
+`supabase/migrations/` at the top of the repository, and Supabase applies
+new files there by itself when they reach the `main` branch.
+
+To switch that on, once:
+
+1. In the Supabase dashboard, open Project Settings > Integrations and
+   find the GitHub integration. Connect the `RC-Garage` repository if it
+   is not connected yet.
+2. Set the working directory to `.` (the `supabase` folder is at the top
+   of the repository).
+3. Turn on **Deploy to production**, with `main` as the production branch.
+   Leave automatic branching off: preview branches are a paid feature.
+
+After that, merging a pull request that adds a file to
+`supabase/migrations/` runs it. Check the Supabase check on the merge
+commit, or Table Editor, to confirm.
+
+Rules for files in `supabase/migrations/`:
+
+- Name them `YYYYMMDDHHMMSS_what_it_does.sql`. They run in name order.
+- Write them so that running twice does no harm (`create table if not
+exists`, `drop policy if exists` before `create policy`). The tests run
+  each one twice to hold this. It also means a file can still be pasted
+  into the SQL Editor if the automatic run ever fails.
+- Never edit or delete a file that has already been applied. Add a new
+  one.
+
+Good to know:
+
+- There is no `supabase/config.toml` on purpose, so nothing but the SQL
+  files is pushed. Sign-in settings stay as set in the dashboard.
+- With no config file, Supabase's deploy step also switches on its
+  Database Webhooks feature. It is free and unused here.
+- A brand-new Supabase project still needs 0001 to 0006 run by hand first.
+- This has not been run against the real project yet. The first file,
+  the `feedback` table, is the test.

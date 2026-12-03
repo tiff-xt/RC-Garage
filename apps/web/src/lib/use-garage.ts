@@ -2,6 +2,7 @@
 
 import type { GarageService } from "@rc-garage/core";
 import { useSyncExternalStore } from "react";
+import { track } from "./analytics";
 import {
   getCurrentStore,
   getGuestStore,
@@ -39,9 +40,67 @@ export function useGuestGarage(): GarageSnapshot | null {
   return useSyncExternalStore(subscribeGuest, getGuestSnapshot, noSnapshot);
 }
 
+/**
+ * Wraps the service so that each change is counted for analytics. Counting
+ * here, in one place, covers changes made from forms and from chat alike.
+ * Only fixed labels are recorded, never what the person typed.
+ */
+function counted(service: GarageService): GarageService {
+  return {
+    ...service,
+    async createVehicle(input) {
+      const vehicle = await service.createVehicle(input);
+      track("Rig Created", { type: vehicle.type });
+      return vehicle;
+    },
+    async updateVehicle(input) {
+      const vehicle = await service.updateVehicle(input);
+      track("Rig Updated");
+      return vehicle;
+    },
+    async deleteVehicle(id) {
+      await service.deleteVehicle(id);
+      track("Rig Deleted");
+    },
+    async installPart(input) {
+      const result = await service.installPart(input);
+      track("Part Installed", { source: input.source ?? "manual" });
+      return result;
+    },
+    async removePart(input) {
+      const result = await service.removePart(input);
+      track("Part Removed", { source: input.source ?? "manual" });
+      return result;
+    },
+    async addNote(input) {
+      const result = await service.addNote(input);
+      track("Entry Added", {
+        kind: input.type ?? "note",
+        source: input.source ?? "manual",
+      });
+      return result;
+    },
+    async updateEntry(input) {
+      const result = await service.updateEntry(input);
+      track("Entry Edited");
+      return result;
+    },
+    async deleteEntry(id) {
+      await service.deleteEntry(id);
+      track("Entry Deleted");
+    },
+  };
+}
+
+let wrapped: { from: GarageService; to: GarageService } | undefined;
+
 /** The service for making changes. Call from event handlers only. */
 export function garageService(): GarageService {
-  return getCurrentStore().service;
+  const service = getCurrentStore().service;
+  if (wrapped?.from !== service) {
+    wrapped = { from: service, to: counted(service) };
+  }
+  return wrapped.to;
 }
 
 /** Deletes everything in the current garage. Call from event handlers only. */

@@ -1,5 +1,5 @@
 import { brand } from "@rc-garage/core";
-import { Logo } from "@rc-garage/ui";
+import { Badge, Logo } from "@rc-garage/ui";
 import Link from "next/link";
 import { HeaderActions } from "./header-actions";
 import { MoreMenu } from "./more-menu";
@@ -15,13 +15,16 @@ export function SiteHeader() {
   return (
     <header className="site-header sticky top-0 z-40">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link
-          href="/"
-          aria-label={`${brand.name} home`}
-          className="inline-flex min-h-11 items-center rounded-control"
-        >
-          <Logo name={brand.name} markOnlyOnMobile />
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/"
+            aria-label={`${brand.name} home`}
+            className="inline-flex min-h-11 items-center rounded-control"
+          >
+            <Logo name={brand.name} markOnlyOnMobile />
+          </Link>
+          {brand.stage === "beta" ? <Badge tone="info">Beta</Badge> : null}
+        </div>
         <NavPills />
         <HeaderActions />
         {/* The More menu is for small screens only. */}
