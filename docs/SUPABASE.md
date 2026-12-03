@@ -18,9 +18,13 @@ screens say accounts are not open.
    Then `packages/db/supabase/0004_rig_dates.sql`, which adds a purchase
    date and a sell date to rigs.
 2. **Set the redirect addresses.** Under Authentication > URL Configuration,
-   set Site URL to the live site address, and add these to Redirect URLs:
+   set Site URL to `https://www.rcfleets.com`, and add these to Redirect
+   URLs:
    - `http://localhost:3000/**`
-   - `https://YOUR-LIVE-DOMAIN/**`
+   - `https://www.rcfleets.com/**`
+   - `https://rcfleets.com/**`
+   - `https://rcgarageapp.vercel.app/**` (the earlier address, kept so old
+     links still work)
 
    The confirmation and password-reset emails link back to these.
 

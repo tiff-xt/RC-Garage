@@ -6,6 +6,8 @@ export const brand = {
   name: "RC Fleets",
   shortName: "RC Fleets",
   tagline: "Wrench now. Remember later.",
+  /** The live site's address, used for link previews. No trailing slash. */
+  url: "https://www.rcfleets.com",
   /** "beta" shows a Beta tag by the logo. Change to "live" at launch. */
   stage: "beta" as "beta" | "live",
   description:

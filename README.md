@@ -4,6 +4,8 @@ A hub for RC hobbyists to keep track of their rigs: what each one is, what is
 fitted to it, and a full history of every change. Covers cars, trucks,
 crawlers, drones, planes, helicopters and boats.
 
+Live at [rcfleets.com](https://www.rcfleets.com).
+
 ## Getting started
 
 Requires Node 22+ and pnpm 10.
