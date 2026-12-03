@@ -118,7 +118,7 @@ function ReminderRow({
   const ref = { vehicleId, reminderId: reminder.id };
 
   return (
-    <li className="flex items-center justify-between gap-3 rounded-control bg-surface-raised/60 py-2 pr-1.5 pl-4">
+    <li className="flex items-center justify-between gap-3 border-b border-border py-1.5 text-sm">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-2 font-semibold break-words">
           {reminder.title}
@@ -128,12 +128,13 @@ function ReminderRow({
             <Badge>Soon</Badge>
           ) : null}
         </span>
-        <span className="text-sm text-fg-muted">{status.progress}</span>
+        <span className="text-xs text-fg-muted">{status.progress}</span>
       </div>
       <div className="flex shrink-0">
         <Button
           variant="ghost"
-          className="w-11 rounded-full px-0"
+          size="sm"
+          className="w-8 px-0"
           aria-label={`Mark done: ${reminder.title}`}
           onClick={() => {
             track("Reminder Done", { wasDue: status.due });
@@ -144,11 +145,12 @@ function ReminderRow({
               });
           }}
         >
-          <IconCheck aria-hidden className="size-5" />
+          <IconCheck aria-hidden className="size-4" />
         </Button>
         <Button
           variant="ghost"
-          className="w-11 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
+          size="sm"
+          className="w-8 px-0 text-danger-text hover:bg-danger-text/10"
           aria-label={`Delete reminder: ${reminder.title}`}
           onClick={() => {
             void garageService()
@@ -158,7 +160,7 @@ function ReminderRow({
               });
           }}
         >
-          <IconTrash aria-hidden className="size-5" />
+          <IconTrash aria-hidden className="size-4" />
         </Button>
       </div>
     </li>
@@ -183,17 +185,18 @@ export function RigReminders({
   };
 
   return (
-    <Card className="flex flex-col gap-4">
+    <Card className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionHeading>Reminders</SectionHeading>
         {adding ? null : (
           <Button
+            size="sm"
             variant="secondary"
             onClick={() => {
               setAdding(true);
             }}
           >
-            <IconPlus aria-hidden className="size-5" />
+            <IconPlus aria-hidden className="size-4" />
             Add reminder
           </Button>
         )}
@@ -204,7 +207,7 @@ export function RigReminders({
           oil every 15 packs, and it will tell you when it is due.
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col border-t border-border">
           {vehicle.reminders.map((reminder) => (
             <ReminderRow
               key={reminder.id}

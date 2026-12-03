@@ -11,15 +11,14 @@ import {
   Button,
   buttonStyles,
   Card,
+  cn,
   DisplayHeading,
-  Notice,
-  SelectField,
-  TextField,
   toast,
 } from "@rc-fleets/ui";
-import { IconCloudUpload, IconDownload } from "@tabler/icons-react";
+import { IconDownload } from "@tabler/icons-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { compactControl } from "@/lib/compact-control";
 import { todayInputValue } from "@/lib/dates";
 import { downloadFile, historyToCsv } from "@/lib/download";
 import { useGarage } from "@/lib/use-garage";
@@ -28,11 +27,9 @@ import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
 import { GarageLoading } from "./garage-states";
 import { HistoryList, type ListedEntry } from "./history-list";
 
-/** Entries logged before a guest is nudged to back them up with an account. */
-const BACKUP_NUDGE_THRESHOLD = 5;
-
 export function HistoryScreen() {
   const garage = useGarage();
+  const filterId = useId();
   const [query, setQuery] = useState("");
   const [vehicleId, setVehicleId] = useState("all");
   const [type, setType] = useState("all");
@@ -52,16 +49,12 @@ export function HistoryScreen() {
   const isFiltered = visible.length !== all.length;
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <DisplayHeading>History</DisplayHeading>
-          <p className="text-fg-muted">
-            Every change to your rigs and gear, newest first.
-          </p>
-        </div>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <DisplayHeading>History</DisplayHeading>
         {all.length > 0 ? (
           <Button
+            size="sm"
             variant="secondary"
             onClick={() => {
               downloadFile(
@@ -71,26 +64,11 @@ export function HistoryScreen() {
               );
             }}
           >
-            <IconDownload aria-hidden className="size-5" />
+            <IconDownload aria-hidden className="size-4" />
             {isFiltered ? "Download these as CSV" : "Download as CSV"}
           </Button>
         ) : null}
       </div>
-
-      {garage.mode === "guest" && all.length >= BACKUP_NUDGE_THRESHOLD ? (
-        <Notice icon={<IconCloudUpload aria-hidden className="size-5" />}>
-          <p>
-            You have logged {all.length} entries, and they exist only in this
-            browser. An account keeps them safe and puts them on your phone.
-          </p>
-          <Link
-            href="/signup"
-            className="font-semibold text-secondary underline underline-offset-2"
-          >
-            Create an account
-          </Link>
-        </Notice>
-      ) : null}
 
       {all.length === 0 ? (
         <Card className="flex flex-col items-start gap-4 p-8">
@@ -110,67 +88,78 @@ export function HistoryScreen() {
             onSubmit={(event) => {
               event.preventDefault();
             }}
-            className="grid gap-4 sm:grid-cols-3"
+            className="flex flex-wrap items-center gap-2"
           >
-            <TextField
-              label="Search"
+            <label htmlFor={`${filterId}-q`} className="sr-only">
+              Search history
+            </label>
+            <input
+              id={`${filterId}-q`}
               type="search"
               name="q"
               autoComplete="off"
+              placeholder="Search history"
+              className={cn(compactControl, "min-w-40 flex-1 px-3")}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
               }}
             />
-            <SelectField
-              label="Rig"
+            <label htmlFor={`${filterId}-rig`} className="sr-only">
+              Rig
+            </label>
+            <select
+              id={`${filterId}-rig`}
               name="rig"
+              className={cn(compactControl, "max-w-44 px-2")}
               value={vehicleId}
               onChange={(event) => {
                 setVehicleId(event.target.value);
               }}
-              options={[
-                { value: "all", label: "All rigs and gear" },
-                ...vehicles.map((v) => ({ value: v.id, label: v.name })),
-                {
-                  value: GEAR_HISTORY_ID,
-                  label: "Gear (batteries and spares)",
-                },
-              ]}
-            />
-            <SelectField
-              label="Kind of entry"
+            >
+              <option value="all">All rigs and gear</option>
+              {vehicles.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
+              <option value={GEAR_HISTORY_ID}>Gear</option>
+            </select>
+            <label htmlFor={`${filterId}-type`} className="sr-only">
+              Kind of entry
+            </label>
+            <select
+              id={`${filterId}-type`}
               name="type"
+              className={cn(compactControl, "px-2")}
               value={type}
               onChange={(event) => {
                 setType(event.target.value);
               }}
-              options={[
-                { value: "all", label: "All kinds" },
-                ...eventTypes.map((value) => ({
-                  value,
-                  label: eventTypeLabels[value],
-                })),
-              ]}
-            />
+            >
+              <option value="all">All kinds</option>
+              {eventTypes.map((value) => (
+                <option key={value} value={value}>
+                  {eventTypeLabels[value]}
+                </option>
+              ))}
+            </select>
           </form>
 
-          <Card className="flex flex-col gap-5">
-            <p role="status" className="text-sm text-fg-muted">
-              {isFiltered
-                ? `Showing ${visible.length} of ${all.length} entries`
-                : all.length === 1
-                  ? "1 entry"
-                  : `${all.length} entries`}
-            </p>
-            <HistoryList
-              entries={visible}
-              emptyMessage="No entries match these filters."
-              monthHeading="h2"
-              onEdit={setEditing}
-              onDelete={setDeleting}
-            />
-          </Card>
+          <p role="status" className="-mb-2 text-xs text-fg-muted">
+            {isFiltered
+              ? `Showing ${visible.length} of ${all.length} entries`
+              : all.length === 1
+                ? "1 entry"
+                : `${all.length} entries`}
+          </p>
+          <HistoryList
+            entries={visible}
+            emptyMessage="No entries match these filters."
+            monthHeading="h2"
+            onEdit={setEditing}
+            onDelete={setDeleting}
+          />
         </>
       )}
 

@@ -49,7 +49,7 @@ export function FeedbackPrompt({ entryCount }: { entryCount: number }) {
   return (
     <aside
       aria-label="Feedback"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-secondary/40 bg-surface px-5 py-4"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-secondary/40 bg-surface px-4 py-2 text-sm"
     >
       <p>
         <span className="font-semibold">You have logged a few things now.</span>{" "}
@@ -57,6 +57,7 @@ export function FeedbackPrompt({ entryCount }: { entryCount: number }) {
       </p>
       <div className="flex gap-2">
         <Button
+          size="sm"
           variant="secondary"
           onClick={() => {
             settle();
@@ -65,7 +66,7 @@ export function FeedbackPrompt({ entryCount }: { entryCount: number }) {
         >
           Tell us
         </Button>
-        <Button variant="ghost" onClick={settle}>
+        <Button size="sm" variant="ghost" onClick={settle}>
           Not now
         </Button>
       </div>

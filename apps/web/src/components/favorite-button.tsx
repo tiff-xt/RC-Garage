@@ -30,7 +30,7 @@ export function FavoriteButton({
         void garageService().setFavorite({ vehicleId, favorite: !favorite });
       }}
       className={cn(
-        "flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-surface-raised",
+        "flex size-8 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-surface-raised",
         favorite ? "text-brand" : "text-fg-muted hover:text-fg",
         className,
       )}

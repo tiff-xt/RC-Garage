@@ -49,19 +49,21 @@ export function RigCostCard({
   }
 
   return (
-    <Card className="flex flex-col gap-4">
+    <Card className="flex flex-col gap-3">
       <SectionHeading>Cost</SectionHeading>
-      <dl className="flex flex-col gap-2">
+      <dl className="flex flex-col border-t border-border">
         {rows.map((row) => (
           <div
             key={row.label}
-            className="flex items-baseline justify-between gap-4 rounded-control bg-surface-raised/60 px-4 py-2.5"
+            className="flex items-baseline justify-between gap-4 border-b border-border py-1.5 text-sm"
           >
             <dt className={row.strong ? "font-semibold" : "text-fg-muted"}>
               {row.label}
             </dt>
             <dd
-              className={row.strong ? "text-lg font-semibold" : "font-semibold"}
+              className={
+                row.strong ? "text-base font-semibold" : "font-semibold"
+              }
             >
               {row.value}
             </dd>

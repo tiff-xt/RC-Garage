@@ -98,17 +98,18 @@ export function RigSetups({ vehicle }: { vehicle: Vehicle }) {
   const differences = viewing ? diffSpecs(viewing.specs, vehicle.specs) : [];
 
   return (
-    <Card className="flex flex-col gap-4">
+    <Card className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionHeading>Setups</SectionHeading>
         {hasSpecs && !saving ? (
           <Button
+            size="sm"
             variant="secondary"
             onClick={() => {
               setSaving(true);
             }}
           >
-            <IconDeviceFloppy aria-hidden className="size-5" />
+            <IconDeviceFloppy aria-hidden className="size-4" />
             Save current
           </Button>
         ) : null}
@@ -120,13 +121,13 @@ export function RigSetups({ vehicle }: { vehicle: Vehicle }) {
             : "Add some specs in Edit first. Then you can save them as a named setup to compare against or go back to."}
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col border-t border-border">
           {vehicle.setups.map((setup) => {
             const count = diffSpecs(setup.specs, vehicle.specs).length;
             return (
               <li
                 key={setup.id}
-                className="flex items-center justify-between gap-3 rounded-control bg-surface-raised/60 py-2 pr-1.5 pl-4"
+                className="flex items-center justify-between gap-3 border-b border-border py-1.5 text-sm"
               >
                 <div className="flex min-w-0 flex-col">
                   <span className="font-semibold break-words">
@@ -147,6 +148,7 @@ export function RigSetups({ vehicle }: { vehicle: Vehicle }) {
                 </div>
                 <div className="flex shrink-0 items-center">
                   <Button
+                    size="sm"
                     variant="secondary"
                     aria-label={`Compare the setup ${setup.name}`}
                     onClick={() => {
@@ -157,7 +159,8 @@ export function RigSetups({ vehicle }: { vehicle: Vehicle }) {
                   </Button>
                   <Button
                     variant="ghost"
-                    className="w-11 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
+                    size="sm"
+                    className="w-8 px-0 text-danger-text hover:bg-danger-text/10"
                     aria-label={`Delete the setup ${setup.name}`}
                     onClick={() => {
                       void garageService()
@@ -170,7 +173,7 @@ export function RigSetups({ vehicle }: { vehicle: Vehicle }) {
                         });
                     }}
                   >
-                    <IconTrash aria-hidden className="size-5" />
+                    <IconTrash aria-hidden className="size-4" />
                   </Button>
                 </div>
               </li>

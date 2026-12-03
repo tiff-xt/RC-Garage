@@ -3,10 +3,10 @@ import {
   isEntryEditable,
   type VehicleEvent,
 } from "@rc-fleets/core";
-import { Badge, Button } from "@rc-fleets/ui";
+import { Button } from "@rc-fleets/ui";
 import { IconPencil, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
-import { formatDate, formatMonth, monthKey } from "@/lib/dates";
+import { formatDate, formatMonth, formatMonthDay, monthKey } from "@/lib/dates";
 import { eventTypeIcons, eventTypeLabels } from "@/lib/vehicle-types";
 
 export type ListedEntry = VehicleEvent & { vehicleName?: string };
@@ -56,8 +56,8 @@ function groupByMonth(entries: ListedEntry[]) {
 }
 
 /**
- * Dated history as a timeline, grouped by month. A rail joins the entries
- * within a month so the order reads at a glance. Used on a rig and across
+ * Dated history as a compact log, grouped by month: the day, what happened
+ * and which rig, one entry to a line where it fits. Used on a rig and across
  * all rigs.
  */
 export function HistoryList({
@@ -72,87 +72,93 @@ export function HistoryList({
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5">
       {groupByMonth(entries).map((group) => (
         <section key={group.key} aria-label={group.label}>
-          <MonthHeading className="mb-4 text-sm font-semibold text-fg-muted">
+          <MonthHeading className="border-b border-border-strong pb-1 text-xs font-semibold text-fg-muted">
             {group.label}
           </MonthHeading>
           <ol className="flex flex-col">
-            {group.entries.map((entry, index) => {
+            {group.entries.map((entry) => {
               const EntryIcon = eventTypeIcons[entry.type];
               const change = changeLine(entry);
-              const isLast = index === group.entries.length - 1;
               return (
                 <li
                   key={entry.id}
-                  className="relative flex gap-4 pb-6 last:pb-0"
+                  className="flex items-start gap-2.5 border-b border-border py-2 text-sm"
                 >
-                  {isLast ? null : (
-                    <span
-                      aria-hidden
-                      className="absolute top-10 bottom-0 left-5 w-px bg-line"
-                    />
-                  )}
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-raised">
-                    <EntryIcon aria-hidden className="size-5" />
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1.5">
-                    <p className="font-semibold break-words">{entry.summary}</p>
-                    {change ? (
-                      <p className="text-[0.9375rem] break-words text-fg-muted">
-                        {change}
-                      </p>
-                    ) : null}
+                  <time
+                    dateTime={entry.occurredAt}
+                    title={formatDate(entry.occurredAt)}
+                    className="w-12 shrink-0 pt-px text-fg-muted tabular-nums"
+                  >
+                    {formatMonthDay(entry.occurredAt)}
+                  </time>
+                  <EntryIcon
+                    aria-hidden
+                    className="mt-0.5 size-4 shrink-0 text-fg-muted"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <p className="break-words">
+                      <span className="sr-only">
+                        {eventTypeLabels[entry.type]}:{" "}
+                      </span>
+                      <span className="font-semibold">{entry.summary}</span>
+                      {change ? (
+                        <span className="text-fg-muted">. {change}</span>
+                      ) : null}
+                    </p>
                     {entry.detail ? (
-                      <p className="text-[0.9375rem] break-words whitespace-pre-wrap">
+                      <p className="break-words whitespace-pre-wrap text-fg-muted">
                         {entry.detail}
                       </p>
                     ) : null}
-                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-muted">
-                      <time dateTime={entry.occurredAt}>
-                        {formatDate(entry.occurredAt)}
-                      </time>
-                      {entry.vehicleName ? (
-                        <Link
-                          href={
-                            entry.vehicleId === GEAR_HISTORY_ID
-                              ? "/gear"
-                              : `/garage/${entry.vehicleId}`
-                          }
-                          className="font-medium text-secondary underline-offset-2 hover:underline"
-                        >
-                          {entry.vehicleName}
-                        </Link>
-                      ) : null}
-                      <span>{eventTypeLabels[entry.type]}</span>
-                      {entry.editedAt ? <Badge>Edited</Badge> : null}
-                      {entry.source === "chat" ? (
-                        <Badge tone="info">Logged from chat</Badge>
-                      ) : null}
-                    </p>
+                    {entry.vehicleName ||
+                    entry.editedAt ||
+                    entry.source === "chat" ? (
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
+                        {entry.vehicleName ? (
+                          <Link
+                            href={
+                              entry.vehicleId === GEAR_HISTORY_ID
+                                ? "/gear"
+                                : `/garage/${entry.vehicleId}`
+                            }
+                            className="font-medium text-secondary underline-offset-2 hover:underline"
+                          >
+                            {entry.vehicleName}
+                          </Link>
+                        ) : null}
+                        {entry.editedAt ? <span>Edited</span> : null}
+                        {entry.source === "chat" ? (
+                          <span>From chat</span>
+                        ) : null}
+                      </p>
+                    ) : null}
                   </div>
                   {onEdit && onDelete && isEntryEditable(entry) ? (
-                    <div className="flex shrink-0 items-start">
+                    <div className="-my-1 flex shrink-0 items-start">
                       <Button
+                        size="sm"
                         variant="ghost"
-                        className="w-11 rounded-full px-0 text-fg-muted hover:text-fg"
+                        className="w-8 px-0 text-fg-muted hover:text-fg"
                         aria-label={`Edit entry: ${entry.summary}`}
                         onClick={() => {
                           onEdit(entry);
                         }}
                       >
-                        <IconPencil aria-hidden className="size-5" />
+                        <IconPencil aria-hidden className="size-4" />
                       </Button>
                       <Button
+                        size="sm"
                         variant="ghost"
-                        className="w-11 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
+                        className="w-8 px-0 text-danger-text hover:bg-danger-text/10"
                         aria-label={`Delete entry: ${entry.summary}`}
                         onClick={() => {
                           onDelete(entry);
                         }}
                       >
-                        <IconTrash aria-hidden className="size-5" />
+                        <IconTrash aria-hidden className="size-4" />
                       </Button>
                     </div>
                   ) : null}

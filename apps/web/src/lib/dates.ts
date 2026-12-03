@@ -63,3 +63,13 @@ export function formatMonth(iso: string): string {
 export function monthKey(iso: string): string {
   return toDateInputValue(iso).slice(0, 7);
 }
+
+const monthDayFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+});
+
+/** Formats an ISO timestamp as, for example, "Dec 2", for use under a month heading. */
+export function formatMonthDay(iso: string): string {
+  return monthDayFormatter.format(new Date(iso));
+}
