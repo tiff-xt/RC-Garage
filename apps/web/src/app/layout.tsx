@@ -6,6 +6,7 @@ import "@fontsource/barlow-condensed/700.css";
 import "@fontsource/barlow-condensed/700-italic.css";
 import "./globals.css";
 
+import { Toaster } from "@rc-fleets/ui";
 import { brand } from "@rc-fleets/core";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <FeedbackDialog />
           <Analytics />
           <OfflineSupport />
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

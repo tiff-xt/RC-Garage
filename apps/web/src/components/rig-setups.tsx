@@ -1,18 +1,19 @@
 "use client";
 
 import { diffSpecs, type Setup, type Vehicle } from "@rc-fleets/core";
-import { Button, Card, Dialog, SectionHeading, TextField } from "@rc-fleets/ui";
+import {
+  Button,
+  Card,
+  Dialog,
+  SectionHeading,
+  TextField,
+  toast,
+} from "@rc-fleets/ui";
 import { IconDeviceFloppy, IconTrash } from "@tabler/icons-react";
 import { useState, type SyntheticEvent } from "react";
 import { formatDate } from "@/lib/dates";
-import {
-  fieldErrorsFrom,
-  textValue,
-  type FieldErrors,
-  type FormStatusState,
-} from "@/lib/forms";
+import { fieldErrorsFrom, textValue, type FieldErrors } from "@/lib/forms";
 import { garageService } from "@/lib/use-garage";
-import { FormStatus } from "./form-status";
 
 const messages = {
   name: "Enter a name for the setup, in 1 to 60 characters.",
@@ -88,12 +89,11 @@ function SaveSetupForm({
 export function RigSetups({ vehicle }: { vehicle: Vehicle }) {
   const [saving, setSaving] = useState(false);
   const [viewing, setViewing] = useState<Setup | null>(null);
-  const [status, setStatus] = useState<FormStatusState | null>(null);
   const hasSpecs = Object.keys(vehicle.specs).length > 0;
   const done = (message: string) => {
     setSaving(false);
     setViewing(null);
-    setStatus({ tone: "success", message });
+    toast(message);
   };
   const differences = viewing ? diffSpecs(viewing.specs, vehicle.specs) : [];
 
@@ -187,7 +187,6 @@ export function RigSetups({ vehicle }: { vehicle: Vehicle }) {
           }}
         />
       ) : null}
-      <FormStatus status={status} />
 
       <Dialog
         open={viewing !== null}

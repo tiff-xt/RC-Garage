@@ -18,6 +18,7 @@ import {
   Dialog,
   DisplayHeading,
   SectionHeading,
+  toast,
 } from "@rc-fleets/ui";
 import {
   IconArrowLeft,
@@ -32,14 +33,12 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { formatDate, formatDay } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
-import type { FormStatusState } from "@/lib/forms";
 import { deletePhotoFilesForVehicle } from "@/lib/photos";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
 import { BuildCardButton } from "./build-card";
 import { ChatDock, ChatDockTeaser } from "./chat-dock";
 import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
-import { FormStatus } from "./form-status";
 import { GarageLoading, RigNotFound } from "./garage-states";
 import { HistoryList, type ListedEntry } from "./history-list";
 import { RigCostCard } from "./rig-cost";
@@ -168,10 +167,6 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   const [editingRig, setEditingRig] = useState(false);
   // Which tab the log dialog opens on, or null while it is closed.
   const [logging, setLogging] = useState<LogTab | null>(null);
-  const [partsStatus, setPartsStatus] = useState<FormStatusState | null>(null);
-  const [historyStatus, setHistoryStatus] = useState<FormStatusState | null>(
-    null,
-  );
 
   if (!garage) return <GarageLoading />;
   const profile = selectProfile(garage.data, vehicleId);
@@ -195,12 +190,11 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
       keep,
     });
     setRemovingPart(null);
-    setPartsStatus({
-      tone: "success",
-      message: keep
+    toast(
+      keep
         ? `Logged: ${event.summary}. It is in the parts bin.`
         : `Logged: ${event.summary}.`,
-    });
+    );
   }
 
   async function handleFitSpare(spare: Item) {
@@ -211,7 +205,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
     });
     setPickingSpare(false);
     setKeepReplaced(false);
-    setPartsStatus({ tone: "success", message: `Logged: ${event.summary}.` });
+    toast(`Logged: ${event.summary}.`);
   }
 
   async function handleDuplicate() {
@@ -442,7 +436,6 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
                 ))}
               </ul>
             )}
-            <FormStatus status={partsStatus} />
           </Card>
 
           {vehicle.soldOn ? null : (
@@ -484,7 +477,6 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
               newest first
             </p>
           </div>
-          <FormStatus status={historyStatus} />
           <HistoryList
             entries={history}
             emptyMessage="No history yet."
@@ -501,7 +493,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
         }}
         onDone={(message) => {
           setEditing(null);
-          setHistoryStatus({ tone: "success", message });
+          toast(message);
         }}
       />
       <DeleteEntryDialog
@@ -511,7 +503,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
         }}
         onDone={(message) => {
           setDeleting(null);
-          setHistoryStatus({ tone: "success", message });
+          toast(message);
         }}
       />
       {/*
@@ -578,7 +570,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
           }}
           onSaved={() => {
             setEditingRig(false);
-            setHistoryStatus({ tone: "success", message: "Changes saved." });
+            toast("Changes saved.");
           }}
         />
       </Dialog>

@@ -7,6 +7,7 @@ import {
   SectionHeading,
   SelectField,
   TextField,
+  toast,
 } from "@rc-fleets/ui";
 import { IconTrash } from "@tabler/icons-react";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
@@ -76,10 +77,7 @@ export function AiKeyCard() {
     track("Own AI Key Saved", { provider: chosen.id });
     setError(undefined);
     setReplacing(false);
-    setStatus({
-      tone: "success",
-      message: `Saved. Chat now uses your ${chosen.label} key.`,
-    });
+    toast(`Saved. Chat now uses your ${chosen.label} key.`);
   }
 
   return (
@@ -118,10 +116,7 @@ export function AiKeyCard() {
                 removeOwnKey();
                 track("Own AI Key Removed");
                 setProvider(null);
-                setStatus({
-                  tone: "success",
-                  message: "Key removed. Chat is back on the free messages.",
-                });
+                toast("Key removed. Chat is back on the free messages.");
               }}
             >
               <IconTrash aria-hidden className="size-5" />

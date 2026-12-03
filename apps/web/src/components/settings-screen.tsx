@@ -8,6 +8,7 @@ import {
   Dialog,
   DisplayHeading,
   SectionHeading,
+  toast,
 } from "@rc-fleets/ui";
 import {
   IconDownload,
@@ -111,7 +112,7 @@ export function SettingsScreen() {
       "application/json",
     );
     track("Backup Downloaded");
-    setStatus({ tone: "success", message: "Backup file downloaded." });
+    toast("Backup file downloaded.");
   }
 
   async function handleImport(event: ChangeEvent<HTMLInputElement>) {
@@ -124,15 +125,13 @@ export function SettingsScreen() {
         JSON.parse(await file.text()),
       );
       track("Backup Loaded", { rigs: added });
-      setStatus({
-        tone: "success",
-        message:
-          added === 0
-            ? "Nothing new to add. Every rig in that file is already here."
-            : added === 1
-              ? "Added 1 rig from the backup."
-              : `Added ${added} rigs from the backup.`,
-      });
+      toast(
+        added === 0
+          ? "Nothing new to add. Every rig in that file is already here."
+          : added === 1
+            ? "Added 1 rig from the backup."
+            : `Added ${added} rigs from the backup.`,
+      );
     } catch {
       setStatus({
         tone: "error",
@@ -146,7 +145,7 @@ export function SettingsScreen() {
     setConfirmingClear(false);
     try {
       await clearGarage();
-      setStatus({ tone: "success", message: "All data deleted." });
+      toast("All data deleted.");
     } catch {
       setStatus({
         tone: "error",

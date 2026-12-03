@@ -6,18 +6,19 @@ import {
   type Vehicle,
   type VehicleEvent,
 } from "@rc-fleets/core";
-import { Badge, Button, Card, SectionHeading, TextField } from "@rc-fleets/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  SectionHeading,
+  TextField,
+  toast,
+} from "@rc-fleets/ui";
 import { IconCheck, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useState, type SyntheticEvent } from "react";
 import { track } from "@/lib/analytics";
-import {
-  fieldErrorsFrom,
-  textValue,
-  type FieldErrors,
-  type FormStatusState,
-} from "@/lib/forms";
+import { fieldErrorsFrom, textValue, type FieldErrors } from "@/lib/forms";
 import { garageService } from "@/lib/use-garage";
-import { FormStatus } from "./form-status";
 
 const messages = {
   title: "Enter the job, in 1 to 80 characters.",
@@ -176,10 +177,9 @@ export function RigReminders({
   history: VehicleEvent[];
 }) {
   const [adding, setAdding] = useState(false);
-  const [status, setStatus] = useState<FormStatusState | null>(null);
   const done = (message: string) => {
     setAdding(false);
-    setStatus({ tone: "success", message });
+    toast(message);
   };
 
   return (
@@ -230,7 +230,6 @@ export function RigReminders({
           </Button>
         </>
       ) : null}
-      <FormStatus status={status} />
     </Card>
   );
 }

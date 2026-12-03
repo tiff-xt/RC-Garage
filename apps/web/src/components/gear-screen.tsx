@@ -12,13 +12,12 @@ import {
   Dialog,
   DisplayHeading,
   SectionHeading,
+  toast,
 } from "@rc-fleets/ui";
 import { IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
-import type { FormStatusState } from "@/lib/forms";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { BatteryForm, BatteryRow } from "./batteries";
-import { FormStatus } from "./form-status";
 import { GarageLoading } from "./garage-states";
 import { AddSpareForm, FitSpareDialog, SpareRow } from "./spares";
 
@@ -31,19 +30,15 @@ export function GearScreen() {
   const [adding, setAdding] = useState(false);
   const [fitting, setFitting] = useState<Item | null>(null);
   const [deleting, setDeleting] = useState<Item | null>(null);
-  const [status, setStatus] = useState<FormStatusState | null>(null);
   // The battery being edited, "new" while adding one, or null when closed.
   const [battery, setBattery] = useState<Item | "new" | null>(null);
-  const [batteryStatus, setBatteryStatus] = useState<FormStatusState | null>(
-    null,
-  );
 
   if (!garage) return <GarageLoading />;
   const batteries = selectBatteries(garage.data.items, garage.ownerId);
   const batteryDone = (message: string) => {
     setBattery(null);
     setDeleting(null);
-    setBatteryStatus({ tone: "success", message });
+    toast(message);
   };
   const spares = garage.data.items
     .filter((item) => item.kind === "spare")
@@ -57,7 +52,7 @@ export function GearScreen() {
     setAdding(false);
     setFitting(null);
     setDeleting(null);
-    setStatus({ tone: "success", message });
+    toast(message);
   };
 
   return (
@@ -99,13 +94,12 @@ export function GearScreen() {
                   setBattery(item);
                 }}
                 onCycled={(message) => {
-                  setBatteryStatus({ tone: "success", message });
+                  toast(message);
                 }}
               />
             ))}
           </ul>
         )}
-        <FormStatus status={batteryStatus} />
       </Card>
 
       <Card className="flex flex-col gap-4">
@@ -143,7 +137,6 @@ export function GearScreen() {
             ))}
           </ul>
         )}
-        <FormStatus status={status} />
       </Card>
 
       <Dialog
