@@ -84,18 +84,39 @@ testers are surprised. Two things prevent that:
   every rig they have, with full access. The limit only stops them adding
   more. Deleting or locking someone's records would break the rule above.
 
-A stronger version, worth considering as a thank-you: beta testers keep
-unlimited rigs for good. It costs almost nothing, since rigs are cheap to
-store, and early testers become the people who recommend the app.
+### Decided: beta accounts keep unlimited rigs
+
+Decided 2 December 2026. Accounts created during the beta keep unlimited
+rigs for as long as RC Garage runs, as a thank-you for testing early. This
+also removes the awkward case of someone holding more rigs than a later
+limit allows.
+
+The sign-up page says so, in these words, while `stage` is `"beta"`:
+
+> RC Garage is free during the beta. A free plan with a rig limit is
+> planned for later. Accounts created during the beta keep unlimited rigs.
+
+What this does and does not cover:
+
+- **Who:** accounts created before the beta ends. Supabase records when
+  each account was created, so nothing needs storing now. Write the end
+  date here when `stage` changes to `"live"`: ____.
+- **What:** the number of rigs only. It is not a promise that every later
+  paid feature is free for these accounts.
+- **How long:** for as long as the service runs. The wording avoids
+  "forever" on purpose.
+- **Guests:** a guest garage is not an account. A guest who creates an
+  account during the beta is covered from then on.
+
+This is a public promise. Do not weaken it for accounts it already covers.
+The 5-rig number is not stated publicly yet, only that a limit is planned,
+which leaves room to choose a more generous number.
 
 **Decisions still open**
 
-- Whether beta testers keep unlimited rigs permanently, or only the rigs
-  they already have.
-- Whether to say the 5-rig number publicly now, or only "a limit is
-  planned".
 - Whether sold rigs count toward the limit. Suggested: they do not, so
   that keeping a record of a rig you sold is never penalised.
+- The date the beta ends.
 
 ## Before any money is taken
 
