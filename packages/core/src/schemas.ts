@@ -109,6 +109,8 @@ export const vehicleSchema = z.object({
   /** What the rig cost to buy and what it sold for. Both optional. */
   purchasePrice: price.nullable().default(null),
   soldPrice: price.nullable().default(null),
+  /** Starred by the owner, to keep it at the top of the garage. */
+  favorite: z.boolean().default(false),
   /** Maintenance reminders. Rigs saved before these existed have none. */
   reminders: z.array(reminderSchema).max(maxReminders).default([]),
   /** Things still to do on this rig. */
@@ -322,6 +324,12 @@ export type AddReminderInput = z.infer<typeof addReminderInputSchema>;
 
 export const reminderRefSchema = z.object({ vehicleId: id, reminderId: id });
 export type ReminderRef = z.infer<typeof reminderRefSchema>;
+
+export const setFavoriteInputSchema = z.object({
+  vehicleId: id,
+  favorite: z.boolean(),
+});
+export type SetFavoriteInput = z.infer<typeof setFavoriteInputSchema>;
 
 export const duplicateVehicleInputSchema = z.object({
   vehicleId: id,

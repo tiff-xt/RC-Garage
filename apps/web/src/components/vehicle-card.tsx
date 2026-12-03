@@ -4,6 +4,7 @@ import Link from "next/link";
 import { memo } from "react";
 import { formatDate, formatDay } from "@/lib/dates";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
+import { FavoriteButton } from "./favorite-button";
 
 export interface VehicleCardProps {
   /** The rig with its part count and latest entry already worked out. */
@@ -63,7 +64,16 @@ export const VehicleCard = memo(function VehicleCard({
           className="pointer-events-none absolute right-3 -bottom-3 size-36 text-fg opacity-[0.06] transition-transform duration-300 group-hover:-translate-x-2"
         />
       )}
-      <p className="flex items-center gap-2 text-sm font-semibold text-fg-muted">
+      {sold ? null : (
+        // Above the card-wide link, so the star can be pressed on its own.
+        <FavoriteButton
+          vehicleId={vehicle.id}
+          vehicleName={vehicle.name}
+          favorite={row.favorite}
+          className="absolute top-3 right-3 z-10 bg-surface/85 backdrop-blur-sm"
+        />
+      )}
+      <p className="flex items-center gap-2 pr-10 text-sm font-semibold text-fg-muted">
         <TypeIcon aria-hidden className="size-5" />
         {vehicleTypeLabels[vehicle.type]}
         {sold ? <Badge>Sold</Badge> : null}

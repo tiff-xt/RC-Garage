@@ -4,7 +4,9 @@ import {
   isFiltering,
   selectGarageRows,
 } from "./garage-index";
+import { MemoryGarageRepository } from "./memory-repository";
 import type { GarageData, Vehicle, VehicleEvent } from "./schemas";
+import { createGarageService } from "./services";
 
 const at = (day: number) => new Date(Date.UTC(2026, 0, day, 12)).toISOString();
 
@@ -22,6 +24,7 @@ function rig(id: string, extra: Partial<Vehicle> = {}): Vehicle {
     soldOn: null,
     purchasePrice: null,
     soldPrice: null,
+    favorite: false,
     reminders: [],
     todos: [],
     setups: [],
@@ -186,5 +189,51 @@ describe("garage rows", () => {
     console.info(
       `garage index: built in ${buildMs.toFixed(1)} ms, filtered in ${filterMs.toFixed(2)} ms`,
     );
+  });
+});
+
+describe("favourites", () => {
+  it("lead the active rigs, can be filtered to, and never include sold rigs", async () => {
+    const service = createGarageService(new MemoryGarageRepository());
+    const ids: Record<string, string> = {};
+    for (const name of ["Apex", "Bandit", "Comet", "Drifter"]) {
+      const rig = await service.createVehicle({
+        ownerId: "o",
+        name,
+        type: "car",
+      });
+      ids[name] = rig.id;
+    }
+    await service.setFavorite({ vehicleId: ids.Comet ?? "", favorite: true });
+    await service.setFavorite({ vehicleId: ids.Drifter ?? "", favorite: true });
+    await service.updateVehicle({
+      vehicleId: ids.Drifter ?? "",
+      name: "Drifter",
+      type: "car",
+      soldOn: "2026-01-01",
+    });
+
+    const rows = selectGarageRows(await service.exportGarage("o"), "o");
+    expect(rows.map((row) => row.vehicle.name)).toEqual([
+      "Comet",
+      "Apex",
+      "Bandit",
+      "Drifter",
+    ]);
+    expect(
+      filterGarageRows(rows, { favoritesOnly: true }).map(
+        (r) => r.vehicle.name,
+      ),
+    ).toEqual(["Comet"]);
+    expect(isFiltering({ favoritesOnly: true })).toBe(true);
+
+    // Starring is not a change to the rig: nothing is logged.
+    const profile = await service.getVehicleProfile(ids.Comet ?? "");
+    expect(profile?.vehicle.favorite).toBe(true);
+    expect(profile?.history).toHaveLength(1);
+    await service.setFavorite({ vehicleId: ids.Comet ?? "", favorite: false });
+    expect(
+      selectGarageRows(await service.exportGarage("o"), "o")[0]?.vehicle.name,
+    ).toBe("Apex");
   });
 });

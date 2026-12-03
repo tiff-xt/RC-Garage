@@ -982,4 +982,35 @@ describe("remote garage repository on the real database setup", () => {
     expect((await alice.exportGarage(ALICE)).gearEvents).toEqual([]);
     expect((await bob.exportGarage(BOB)).gearEvents.length).toBeGreaterThan(0);
   });
+
+  it("stores a favourite, and keeps it when an older page saves", async () => {
+    const service = createGarageService(
+      new RemoteGarageRepository(backendFor(ALICE)),
+    );
+    const rig = await service.createVehicle({
+      ownerId: ALICE,
+      name: "Starred rig",
+      type: "car",
+    });
+    await service.setFavorite({ vehicleId: rig.id, favorite: true });
+    await backendFor(ALICE).applyOps([
+      {
+        op: "update_vehicle",
+        data: {
+          id: rig.id,
+          name: "Starred rig",
+          type: "car",
+          specs: {},
+          updated_at: new Date().toISOString(),
+        },
+      },
+    ]);
+    expect((await service.getVehicleProfile(rig.id))?.vehicle.favorite).toBe(
+      true,
+    );
+    await service.setFavorite({ vehicleId: rig.id, favorite: false });
+    expect((await service.getVehicleProfile(rig.id))?.vehicle.favorite).toBe(
+      false,
+    );
+  });
 });

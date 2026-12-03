@@ -38,6 +38,7 @@ import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
 import { BuildCardButton } from "./build-card";
 import { ChatDock, ChatDockTeaser } from "./chat-dock";
+import { FavoriteButton } from "./favorite-button";
 import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
 import { GarageLoading, RigNotFound } from "./garage-states";
 import { HistoryList, type ListedEntry } from "./history-list";
@@ -300,6 +301,13 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
                 profile={profile}
                 withPhoto={garage.mode === "account"}
               />
+              {vehicle.soldOn ? null : (
+                <FavoriteButton
+                  vehicleId={vehicle.id}
+                  vehicleName={vehicle.name}
+                  favorite={vehicle.favorite}
+                />
+              )}
               <Button
                 variant="ghost"
                 className="w-11 rounded-full px-0"

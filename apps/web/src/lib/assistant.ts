@@ -51,13 +51,14 @@ function describeRig(data: GarageData, vehicle: Vehicle, now: Date): string {
       .join("; ") ?? "";
   const makeModel = [vehicle.make, vehicle.model].filter(Boolean).join(" ");
   const sold = vehicle.soldOn ? `, sold on ${vehicle.soldOn}` : "";
+  const starred = vehicle.favorite && !vehicle.soldOn ? ", a favorite" : "";
   const packs = countPacks(profile?.history ?? []);
   const due = reminderLines(data, vehicle, now)
     .filter((line) => line.status.due)
     .map((line) => line.reminder.title);
   const open = vehicle.todos.filter((todo) => !todo.done).length;
   return [
-    `- ${vehicle.name} (${vehicle.type}${makeModel ? `, ${makeModel}` : ""}${sold})`,
+    `- ${vehicle.name} (${vehicle.type}${makeModel ? `, ${makeModel}` : ""}${sold}${starred})`,
     parts ? `  Fitted now: ${parts}` : "  No parts logged",
     `  Packs run: ${packs}. Maintenance due: ${due.join(", ") || "none"}. Open to-dos: ${open}.`,
   ].join("\n");
