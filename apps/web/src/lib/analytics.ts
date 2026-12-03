@@ -34,6 +34,7 @@ export interface AnalyticsEvents {
   "Rig Created": { type: string; hasDates?: boolean };
   "Rig Updated": Record<string, never>;
   "Rig Deleted": Record<string, never>;
+  "Gear Filtered": { tab: "batteries" | "spares"; by: string };
   "Rig Duplicated": Record<string, never>;
   "Rig Favorited": { favorite: boolean };
   "Build Card Opened": Record<string, never>;
