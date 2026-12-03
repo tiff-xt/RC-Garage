@@ -35,6 +35,22 @@ export interface GarageOp {
 }
 
 /**
+ * Thrown when a save did not go through. `retryable` is true when the
+ * database was never reached or was briefly unavailable, so the same save
+ * is worth sending again later. It is false when the database looked at the
+ * save and refused it, which sending again will not fix.
+ */
+export class SaveError extends Error {
+  constructor(
+    message: string,
+    readonly retryable: boolean,
+  ) {
+    super(message);
+    this.name = "SaveError";
+  }
+}
+
+/**
  * The two things the repository needs from a database connection. Supabase
  * provides it in the app; tests provide it with an in-process Postgres.
  * Access rules in the database decide which rows the caller can touch.

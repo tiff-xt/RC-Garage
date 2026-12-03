@@ -63,6 +63,11 @@ export default function PrivacyPage() {
           any photos you upload.
         </li>
         <li>
+          So that your garage opens with no signal, your browser may keep a copy
+          of it on your device, along with any changes waiting to be sent.
+          Signing out removes the copy.
+        </li>
+        <li>
           Messages you send to the chat assistant, and the replies it gives.
         </li>
         <li>

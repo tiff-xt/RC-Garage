@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { Analytics } from "@/components/analytics";
 import { FeedbackDialog } from "@/components/feedback";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
+import { OfflineSupport } from "@/components/offline-support";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -23,6 +24,9 @@ export const metadata: Metadata = {
   },
   description: brand.description,
   applicationName: brand.name,
+  // The icon phones use when the site is added to the home screen.
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: brand.name, statusBarStyle: "black" },
   // Lets link previews resolve images and links against the real address.
   metadataBase: new URL(brand.url),
   openGraph: {
@@ -60,6 +64,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <MobileTabBar />
           <FeedbackDialog />
           <Analytics />
+          <OfflineSupport />
         </ThemeProvider>
       </body>
     </html>

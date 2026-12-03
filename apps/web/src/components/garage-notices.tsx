@@ -3,7 +3,11 @@
 import { track } from "@/lib/analytics";
 import { GUEST_OWNER_ID, selectVehicles } from "@rc-fleets/core";
 import { Button, Notice } from "@rc-fleets/ui";
-import { IconAlertTriangle, IconArrowsTransferUp } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconCloudOff,
+  IconArrowsTransferUp,
+} from "@tabler/icons-react";
 import { useState } from "react";
 import { useSession } from "@/lib/session";
 import {
@@ -117,8 +121,15 @@ export function GarageNotices() {
     );
   }
 
+  const pending = garage?.pendingChanges ?? 0;
+  const offlineNote = garage?.offline
+    ? pending === 0
+      ? "No connection. You are seeing the copy of your garage saved on this device, and you can keep working."
+      : `No connection. ${pending === 1 ? "1 change is" : `${pending} changes are`} saved on this device and will be sent when you are back online.`
+    : null;
+
   const showOffer = session.status === "user" && garage !== null;
-  if (problems.length === 0 && !showOffer) return null;
+  if (problems.length === 0 && !showOffer && !offlineNote) return null;
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 pt-4 sm:px-6">
@@ -132,6 +143,14 @@ export function GarageNotices() {
           <p>{problem}</p>
         </Notice>
       ))}
+      {offlineNote ? (
+        <Notice
+          role="status"
+          icon={<IconCloudOff aria-hidden className="size-5" />}
+        >
+          <p>{offlineNote}</p>
+        </Notice>
+      ) : null}
       {session.status === "user" && garage ? (
         <GuestImportOffer userId={session.userId} />
       ) : null}
