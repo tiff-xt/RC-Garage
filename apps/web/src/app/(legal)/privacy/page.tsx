@@ -145,16 +145,18 @@ export default function PrivacyPage() {
           */}
           <Fill value={legal.aiProvider} />, which generates the chat
           assistant&rsquo;s replies. When you use chat, your message and the
-          relevant parts of your garage are sent to it. Groq says it does not
-          keep this content by default and does not use it to train AI models,
-          though it may hold it for a short time to investigate errors or abuse.
+          relevant parts of your garage are sent to it. When you import rigs
+          from a list, the text of that list is sent to it to be read, and we do
+          not keep the list ourselves. Groq says it does not keep this content
+          by default and does not use it to train AI models, though it may hold
+          it for a short time to investigate errors or abuse.
         </li>
         <li>
           If you add your own AI key in Settings, the AI service you chose
-          (Groq, OpenAI, Anthropic or Google) instead. Your chat messages and
-          the relevant parts of your garage are sent to that service under your
-          own account with it, and its terms and privacy policy apply to how it
-          handles them.
+          (Groq, OpenAI, Anthropic or Google) instead. Your chat messages, any
+          list you import and the relevant parts of your garage are sent to that
+          service under your own account with it, and its terms and privacy
+          policy apply to how it handles them.
         </li>
       </ul>
       <p>

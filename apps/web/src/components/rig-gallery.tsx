@@ -185,6 +185,9 @@ function GalleryForOwner({
         caption: textValue(formData, "caption"),
         takenOn: textValue(formData, "takenOn") || current.takenOn,
       });
+      track("Photo Details Saved", {
+        hasCaption: textValue(formData, "caption").trim() !== "",
+      });
       toast("Photo details saved.");
       await refresh();
     } catch {

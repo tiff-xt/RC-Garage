@@ -10,13 +10,20 @@ import {
 import {
   cn,
   Button,
+  buttonStyles,
   Dialog,
   PageHeader,
   FilterSelect,
   LogoMark,
   SectionHeading,
 } from "@rc-fleets/ui";
-import { IconStar, IconStarFilled, IconPlus } from "@tabler/icons-react";
+import {
+  IconFileImport,
+  IconStar,
+  IconStarFilled,
+  IconPlus,
+} from "@tabler/icons-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useId, useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
@@ -38,11 +45,14 @@ function EmptyGarage({
   ownerId,
   onAdd,
   canChat,
+  canImport,
 }: {
   ownerId: string;
   onAdd: () => void;
   /** The chat bar is on this page, so adding rigs by chat can be offered. */
   canChat: boolean;
+  /** Whether importing a list is on offer here. */
+  canImport: boolean;
 }) {
   const router = useRouter();
   const [isAdding, setIsAdding] = useState(false);
@@ -91,6 +101,21 @@ function EmptyGarage({
             Got a whole fleet? Tell the assistant in the bar below what you own,
             such as &ldquo;a Traxxas Slash 4x4, an Arrma Kraton 6S and a 5 inch
             FPV quad&rdquo;, and it will add them all at once.
+          </p>
+        ) : null}
+        {canImport ? (
+          <p className="max-w-prose text-fg-muted">
+            Already keep a list?{" "}
+            <Link
+              href="/garage/import"
+              className="font-semibold text-secondary underline underline-offset-2"
+              onClick={() => {
+                track("Import Opened", { from: "empty garage" });
+              }}
+            >
+              Import it from a spreadsheet or your notes
+            </Link>
+            , however messy.
           </p>
         ) : null}
       </div>
@@ -206,6 +231,18 @@ export function GarageScreen({
             : undefined
         }
       >
+        {rows.length > 0 && assistantEnabled ? (
+          <Link
+            href="/garage/import"
+            className={buttonStyles({ variant: "secondary" })}
+            onClick={() => {
+              track("Import Opened", { from: "garage" });
+            }}
+          >
+            <IconFileImport aria-hidden className="size-5" />
+            Import
+          </Link>
+        ) : null}
         {rows.length > 0 ? (
           <Button
             onClick={() => {
@@ -229,6 +266,7 @@ export function GarageScreen({
             openAdd("empty garage");
           }}
           canChat={hasDock}
+          canImport={Boolean(assistantEnabled)}
         />
       ) : (
         <>

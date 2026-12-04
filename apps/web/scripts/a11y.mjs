@@ -97,6 +97,7 @@ async function run(browser, view) {
     ["/garage", "garage"],
     [rig, "rig"],
     ["/garage/new", "new rig"],
+    ["/garage/import", "import rigs"],
     ["/gear", "gear"],
     ["/history", "history"],
     ["/chat", "chat"],

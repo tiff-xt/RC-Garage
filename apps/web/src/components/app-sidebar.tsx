@@ -141,7 +141,9 @@ export function AppSidebar() {
             // A rig's own page is marked in the rig list, not here.
             const current =
               entry.href === "/garage"
-                ? pathname === "/garage" || pathname === "/garage/new"
+                ? pathname === "/garage" ||
+                  pathname === "/garage/new" ||
+                  pathname === "/garage/import"
                 : isCurrent(pathname, entry.href);
             return (
               <li key={entry.href}>
