@@ -30,6 +30,8 @@ export interface AnalyticsEvents {
   "Social Login Failed": Record<string, never>;
   "Add Rig Opened": { from: "garage" | "empty garage" };
   "Garage Filtered": { by: "favorites" | "search" | "type" | "status" };
+  "Garage Sorted": { by: string };
+  "Rigs Deleted Together": { rigs: number };
   "Sample Rig Added": Record<string, never>;
   "Rig Created": { type: string; hasDates?: boolean };
   "Rig Updated": Record<string, never>;

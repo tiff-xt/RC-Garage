@@ -166,3 +166,44 @@ export function isFiltering(filter: GarageFilter): boolean {
     Boolean(filter.favoritesOnly)
   );
 }
+
+/** The ways the garage list can be ordered. */
+export const garageSorts = [
+  "name",
+  "lastRun",
+  "packs",
+  "due",
+  "changed",
+  "added",
+] as const;
+export type GarageSort = (typeof garageSorts)[number];
+
+/**
+ * Orders rows for the garage page. Whatever the order asked for, rigs still
+ * in the garage come before sold ones and favourites lead their group, so a
+ * starred rig is always near the top of whatever the filters leave. Ties
+ * fall back to the name.
+ */
+export function sortGarageRows(
+  rows: readonly GarageRow[],
+  by: GarageSort = "name",
+): GarageRow[] {
+  const newestFirst = (a: string | undefined, b: string | undefined) =>
+    (b ?? "").localeCompare(a ?? "");
+  const order: Record<GarageSort, (a: GarageRow, b: GarageRow) => number> = {
+    name: () => 0,
+    lastRun: (a, b) => newestFirst(a.lastRunAt, b.lastRunAt),
+    packs: (a, b) => b.packs - a.packs,
+    due: (a, b) => b.dueCount - a.dueCount || b.openTodoCount - a.openTodoCount,
+    changed: (a, b) =>
+      newestFirst(a.latestEvent?.occurredAt, b.latestEvent?.occurredAt),
+    added: (a, b) => newestFirst(a.vehicle.createdAt, b.vehicle.createdAt),
+  };
+  return [...rows].sort(
+    (a, b) =>
+      Number(a.sold) - Number(b.sold) ||
+      Number(b.favorite) - Number(a.favorite) ||
+      order[by](a, b) ||
+      a.vehicle.name.localeCompare(b.vehicle.name),
+  );
+}

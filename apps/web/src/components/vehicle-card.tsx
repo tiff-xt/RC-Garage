@@ -1,5 +1,6 @@
 import type { GarageRow } from "@rc-fleets/core";
 import { Badge, cn } from "@rc-fleets/ui";
+import { IconCheck } from "@tabler/icons-react";
 import Link from "next/link";
 import { memo } from "react";
 import { formatDate, formatDay } from "@/lib/dates";
@@ -11,6 +12,11 @@ export interface VehicleCardProps {
   row: GarageRow;
   /** Link to the rig's cover photo, if it has one. */
   coverUrl?: string | undefined;
+  /**
+   * Given while rigs are being picked for a bulk action: the card then
+   * ticks and unticks itself when pressed, and does not open the rig.
+   */
+  selection?: { selected: boolean; onToggle: (vehicleId: string) => void };
 }
 
 /**
@@ -24,6 +30,7 @@ export interface VehicleCardProps {
 export const VehicleCard = memo(function VehicleCard({
   row,
   coverUrl,
+  selection,
 }: VehicleCardProps) {
   const { vehicle, latestEvent, partCount, sold } = row;
   const when = row.lastRunAt ?? latestEvent?.occurredAt;
@@ -39,6 +46,7 @@ export const VehicleCard = memo(function VehicleCard({
         sold
           ? "border-dashed border-border-strong bg-transparent"
           : "border-border bg-surface",
+        selection?.selected && "border-secondary ring-1 ring-secondary",
       )}
     >
       {coverUrl ? (
@@ -58,7 +66,20 @@ export const VehicleCard = memo(function VehicleCard({
           )}
         />
       ) : null}
-      {sold ? null : (
+      {selection ? (
+        // Shows the tick. The card-wide button in the heading does the work.
+        <span
+          aria-hidden
+          className={cn(
+            "absolute top-2.5 right-2.5 z-10 flex size-6 items-center justify-center rounded-md border-2",
+            selection.selected
+              ? "border-secondary bg-secondary text-on-secondary"
+              : "border-border-strong bg-surface",
+          )}
+        >
+          {selection.selected ? <IconCheck className="size-4" /> : null}
+        </span>
+      ) : sold ? null : (
         // Above the card-wide link, so the star can be pressed on its own.
         <FavoriteButton
           vehicleId={vehicle.id}
@@ -73,12 +94,26 @@ export const VehicleCard = memo(function VehicleCard({
           sold && "text-fg-muted",
         )}
       >
-        <Link
-          href={`/garage/${vehicle.id}`}
-          className="rounded-control after:absolute after:inset-0 after:rounded-card"
-        >
-          {vehicle.name}
-        </Link>
+        {selection ? (
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={selection.selected}
+            onClick={() => {
+              selection.onToggle(vehicle.id);
+            }}
+            className="rounded-control text-left font-[inherit] tracking-[inherit] uppercase italic after:absolute after:inset-0 after:rounded-card"
+          >
+            {vehicle.name}
+          </button>
+        ) : (
+          <Link
+            href={`/garage/${vehicle.id}`}
+            className="rounded-control after:absolute after:inset-0 after:rounded-card"
+          >
+            {vehicle.name}
+          </Link>
+        )}
       </h2>
       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-fg-muted">
         <TypeIcon aria-hidden className="size-4 shrink-0" />
