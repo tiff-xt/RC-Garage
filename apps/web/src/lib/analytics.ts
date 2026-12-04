@@ -69,6 +69,18 @@ export interface AnalyticsEvents {
   "Share Link Copied": Record<string, never>;
   "Sharing Stopped": Record<string, never>;
   "Shared Rig Viewed": { hasPhotos: boolean; hasHistory: boolean };
+  "History Filtered": { by: "search" | "rig" | "kind" | "when" };
+  "Photo Details Saved": { hasCaption: boolean };
+  "Import Opened": { from: "garage" | "empty garage" };
+  /** `source` is how the list came in. Nothing from the list is sent. */
+  "Import Read": {
+    source: "paste" | "file";
+    rigs: number;
+    flagged: number;
+    ownKey: boolean;
+  };
+  "Import Failed": { reason: string };
+  "Import Saved": { rigs: number; of: number };
   "Backup Downloaded": Record<string, never>;
   "Backup Loaded": { rigs: number };
   "Guest Garage Moved": { rigs: number };
@@ -140,7 +152,7 @@ export function identify(userId: string | null): void {
  */
 export function pageKind(pathname: string): string {
   if (pathname.startsWith("/shared/")) return "/shared/[token]";
-  const rig = /^\/garage\/(?!new$)[^/]+(\/edit)?$/.exec(pathname);
+  const rig = /^\/garage\/(?!new$|import$)[^/]+(\/edit)?$/.exec(pathname);
   if (rig) return `/garage/[id]${rig[1] ?? ""}`;
   return pathname;
 }

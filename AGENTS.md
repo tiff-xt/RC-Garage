@@ -62,6 +62,11 @@ Turborepo and pnpm workspaces. Node 22+, pnpm 10. React 19.
   so on). Put new derived data there, with a test, not in a component.
 - **Validation lives in Zod schemas** in `packages/core/src/schemas.ts`.
   Forms turn schema errors into field messages with `fieldErrorsFrom`.
+- **Importing a list** (`/garage/import`, `/api/import`) follows the same
+  idea: the model proposes rigs, `checkImportedRigs` in `packages/core`
+  flags anything not found in the person's text, and nothing is saved until
+  they confirm on the review screen. One import per account on the shared
+  key, counted in `garage_imports`; unlimited with a key of their own.
 - **The chat proposes, the service saves.** Tools in
   `apps/web/src/lib/assistant.ts` return proposals. `savesItself()` in
   `lib/chat-types.ts` decides which save at once with an Undo and which

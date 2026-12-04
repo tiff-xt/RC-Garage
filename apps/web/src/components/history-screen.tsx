@@ -23,6 +23,7 @@ import {
 import { IconDownload } from "@tabler/icons-react";
 import Link from "next/link";
 import { useId, useState } from "react";
+import { track } from "@/lib/analytics";
 import { compactControl } from "@/lib/compact-control";
 import { todayInputValue } from "@/lib/dates";
 import { downloadFile, historyToCsv } from "@/lib/download";
@@ -130,6 +131,9 @@ export function HistoryScreen({
               autoComplete="off"
               placeholder="Search history"
               className={cn(compactControl, "min-w-40 flex-1 px-3")}
+              onBlur={() => {
+                if (query.trim()) track("History Filtered", { by: "search" });
+              }}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -144,6 +148,7 @@ export function HistoryScreen({
               onChange={(event) => {
                 setVehicleId(event.target.value);
                 setShown(PAGE_SIZE);
+                track("History Filtered", { by: "rig" });
               }}
               options={[
                 { value: "all", label: "All rigs and gear" },
@@ -158,6 +163,7 @@ export function HistoryScreen({
               onChange={(event) => {
                 setType(event.target.value);
                 setShown(PAGE_SIZE);
+                track("History Filtered", { by: "kind" });
               }}
               options={[
                 { value: "all", label: "All kinds" },
@@ -174,6 +180,7 @@ export function HistoryScreen({
               onChange={(event) => {
                 setWhen(event.target.value);
                 setShown(PAGE_SIZE);
+                track("History Filtered", { by: "when" });
               }}
               options={[
                 { value: "all", label: "Any time" },

@@ -10,6 +10,7 @@ export * from "./garage-index";
 export * from "./history-period";
 export * from "./gear-index";
 export * from "./parts";
+export * from "./rig-import";
 export * from "./runs";
 export * from "./selectors";
 export * from "./services";
