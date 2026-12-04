@@ -337,7 +337,7 @@ function ProposalCard({
 // run the full width with no box around them, which keeps long answers and
 // confirm cards from being squeezed into a column.
 const mine =
-  "max-w-[85%] self-end rounded-3xl rounded-br-md bg-secondary px-4 py-2.5 break-words whitespace-pre-wrap text-on-secondary";
+  "max-w-[85%] self-end rounded-3xl rounded-br-md bg-fg px-4 py-2.5 font-medium break-words whitespace-pre-wrap text-bg";
 const theirs = "w-full self-start break-words whitespace-pre-wrap";
 
 /**

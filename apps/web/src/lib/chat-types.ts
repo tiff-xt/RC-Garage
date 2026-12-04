@@ -113,6 +113,19 @@ export const chatRequestSchema = z.object({
   message: z.string().trim().min(1).max(2000),
   /** The person's own AI key, if they have set one. Used once, never stored. */
   ownKey: ownKeySchema.optional(),
+  /**
+   * Today's date where the person is, as yyyy-mm-dd, so "today" and "last
+   * month" mean what they mean to them and not to the server's clock.
+   */
+  today: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  /**
+   * Minutes their clock is behind UTC, as the browser reports it, so the
+   * dates of history entries are given in their days too.
+   */
+  utcOffset: z.number().int().min(-900).max(900).optional(),
 });
 export type ChatRequest = z.infer<typeof chatRequestSchema>;
 

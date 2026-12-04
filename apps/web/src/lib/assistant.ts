@@ -2,15 +2,18 @@ import {
   batterySpec,
   countPacks,
   diffSpecs,
+  entryMatches,
   formatResistance,
   isRetired,
   partLabel,
   reminderStatus,
   rigCost,
   selectBatteries,
+  selectHistory,
   selectProfile,
   vehicleTypes,
   type GarageData,
+  type HistoryEntry,
   type Item,
   type Vehicle,
 } from "@rc-fleets/core";
@@ -29,6 +32,18 @@ import { savesItself, type ChatProposal } from "./chat-types";
  * writes for parts cannot be deleted, so a misread message must not be able
  * to write one on its own.
  */
+
+/**
+ * The calendar day of a moment for someone whose clock is `offset` minutes
+ * behind UTC (what the browser's getTimezoneOffset gives), as yyyy-mm-dd.
+ * The server runs on UTC, so cutting the ISO text would put an evening
+ * entry in the Americas on the next day.
+ */
+function dayIn(iso: string, offset: number): string {
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return iso.slice(0, 10);
+  return new Date(time - offset * 60_000).toISOString().slice(0, 10);
+}
 
 const money = (amount: number) => `$${amount.toFixed(2)}`;
 
@@ -71,7 +86,12 @@ function describeRig(data: GarageData, vehicle: Vehicle, now: Date): string {
  * Everything worth knowing about one rig beyond its parts: specs, dates,
  * cost, reminders, to-dos and saved setups.
  */
-function rigDetails(data: GarageData, vehicle: Vehicle, now: Date): string[] {
+function rigDetails(
+  data: GarageData,
+  vehicle: Vehicle,
+  now: Date,
+  offset: number,
+): string[] {
   const profile = selectProfile(data, vehicle.id);
   const specs = Object.entries(vehicle.specs)
     .map(([name, value]) => `${name}: ${value}`)
@@ -90,7 +110,7 @@ function rigDetails(data: GarageData, vehicle: Vehicle, now: Date): string[] {
   const setups = vehicle.setups
     .map((setup) => {
       const count = diffSpecs(setup.specs, vehicle.specs).length;
-      return `${setup.name} (saved ${setup.savedAt.slice(0, 10)}, ${count === 0 ? "matches the rig now" : `${count} specs differ from now`})`;
+      return `${setup.name} (saved ${dayIn(setup.savedAt, offset)}, ${count === 0 ? "matches the rig now" : `${count} specs differ from now`})`;
     })
     .join("; ");
   return [
@@ -115,6 +135,7 @@ function describeFocusRig(
   data: GarageData,
   vehicle: Vehicle,
   now: Date,
+  offset: number,
 ): string {
   const profile = selectProfile(data, vehicle.id);
   const history = (profile?.history ?? [])
@@ -126,12 +147,12 @@ function describeFocusRig(
           : entry.before
             ? ` (was ${entry.before})`
             : "";
-      return `  ${entry.occurredAt.slice(0, 10)} ${entry.summary}${change}`;
+      return `  ${dayIn(entry.occurredAt, offset)} ${entry.summary}${change}`;
     })
     .join("\n");
   return [
     `This conversation was opened from the page of the rig "${vehicle.name}". Unless the person names another rig, they mean this one.`,
-    ...rigDetails(data, vehicle, now),
+    ...rigDetails(data, vehicle, now, offset),
     history ? `Its most recent history, newest first:\n${history}` : "",
   ]
     .filter(Boolean)
@@ -160,10 +181,28 @@ function describeGear(data: GarageData, ownerId: string | undefined): string {
   ].join("\n");
 }
 
+/** One history entry as a line of text: day, rig or Gear, what happened. */
+function historyLine(entry: HistoryEntry, offset: number): string {
+  const change =
+    entry.before && entry.after
+      ? ` (from ${entry.before} to ${entry.after})`
+      : entry.before
+        ? ` (was ${entry.before})`
+        : "";
+  return `${dayIn(entry.occurredAt, offset)} [${entry.vehicleName}] ${entry.summary}${change}${entry.detail ? `. ${entry.detail}` : ""}`;
+}
+
+/** How many of the latest entries the assistant is given up front. */
+const RECENT_HISTORY = 30;
+
 export function buildSystemPrompt(
   data: GarageData,
   focus: Vehicle | null,
   today: string,
+  /** Whose garage this is. Needed to read history when there are no rigs. */
+  owner?: string,
+  /** Minutes the person's clock is behind UTC, so days are their days. */
+  offset = 0,
 ): string {
   const now = new Date();
   const rigs =
@@ -172,13 +211,25 @@ export function buildSystemPrompt(
           .map((vehicle) => describeRig(data, vehicle, now))
           .join("\n")
       : "The garage is empty.";
-  const ownerId = data.vehicles[0]?.ownerId ?? data.items[0]?.ownerId;
+  const ownerId =
+    owner ??
+    data.vehicles[0]?.ownerId ??
+    data.items[0]?.ownerId ??
+    data.gearEvents[0]?.ownerId;
+  const history = ownerId ? selectHistory(data, ownerId) : [];
+  const recent =
+    history.length > 0
+      ? `The latest ${String(Math.min(history.length, RECENT_HISTORY))} of ${String(history.length)} history entries across every rig and the gear, newest first. Each line is the date, the rig or Gear in brackets, and what happened:\n${history
+          .slice(0, RECENT_HISTORY)
+          .map((entry) => historyLine(entry, offset))
+          .join("\n")}`
+      : "Nothing has been logged in the history yet.";
 
   return `You are the assistant inside RC Fleets, an app where radio-control hobbyists keep a dated history of their rigs (cars, trucks, crawlers, drones, planes, helicopters and boats). Today is ${today}.
 
 You do two things:
 1. Answer RC hobby questions clearly and practically.
-2. Help the person keep their garage up to date, and answer questions about their own rigs, batteries and spare parts from the data below and the get_rig_history and get_rig_details tools.
+2. Help the person keep their garage up to date, and answer questions about their own rigs, batteries, spare parts and history from the data below and the get_history, get_rig_history and get_rig_details tools.
 
 Rules:
 - Write plain text. No markdown, no headings, no asterisks. Keep answers short unless asked for detail.
@@ -189,6 +240,8 @@ Rules:
 - A rig you add in this turn does not exist until your reply is shown. Put the parts the person mentioned in propose_add_rig's parts list, and do not call any other tool for that rig in the same turn.
 - If the garage is empty, offer to add their rigs and say they can list them all in one message.
 - When maintenance that has a reminder was done, use propose_complete_reminder, not propose_log_entry: it logs the work and restarts the count.
+- For questions about when something happened or what changed in a stretch of time ("when did I last...", "what did I change last month"), read the history lines below. If the answer could lie further back than they go, or the person asks about a range of dates, call get_history. Batteries and spares added, changed or removed are in the history too, under Gear. An empty garage of rigs does not mean an empty history.
+- Work out dates from today's date above. "Last month" is the calendar month before this one. If nothing was logged in the stretch asked about, say so and mention the most recent entries there are.
 - For specs, cost, reminders, to-dos or setups of a rig other than the one this conversation is about, call get_rig_details first.
 - Prices are in US dollars. Add them up only from the figures given, and say when some parts have no price.
 - Only state facts about their rigs that appear in the data or in a tool result. If the garage does not have the answer, say so.
@@ -199,7 +252,9 @@ The person's garage:
 ${rigs}
 
 ${describeGear(data, ownerId)}
-${focus ? `\n${describeFocusRig(data, focus, now)}` : ""}`;
+
+${recent}
+${focus ? `\n${describeFocusRig(data, focus, now, offset)}` : ""}`;
 }
 
 /** Finds a rig by name, falling back to the rig the conversation is about. */
@@ -256,6 +311,10 @@ export function buildTools(
   data: GarageData,
   focus: Vehicle | null,
   proposals: ChatProposal[],
+  /** Whose garage this is. Needed to read history when there are no rigs. */
+  owner?: string,
+  /** Minutes the person's clock is behind UTC, so days are their days. */
+  offset = 0,
 ) {
   const awaiting =
     "Prepared. The person now sees a card to confirm it. Tell them to confirm it, and do not say it is saved.";
@@ -267,6 +326,57 @@ export function buildTools(
   });
 
   return {
+    get_history: tool({
+      description:
+        "Search the dated history across every rig and the gear (batteries and spare parts): parts installed and removed, spec changes, runs, maintenance, notes and gear changes. Use it for questions about when something was done, or what was done in a stretch of time. All arguments are optional.",
+      inputSchema: z.object({
+        from: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional()
+          .describe("First day to include, as yyyy-mm-dd."),
+        to: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional()
+          .describe("Last day to include, as yyyy-mm-dd."),
+        text: z
+          .string()
+          .optional()
+          .describe(
+            "Words to look for, such as a part name or the kind of work. One or two words work best.",
+          ),
+        rig: z
+          .string()
+          .optional()
+          .describe('A rig\'s name, or "Gear" for batteries and spares.'),
+        limit: z.number().int().min(1).max(100).optional(),
+      }),
+      execute: ({ from, to, text, rig, limit }) => {
+        const all = owner ? selectHistory(data, owner) : [];
+        const wanted = rig?.trim().toLowerCase();
+        const matches = all.filter(
+          (entry) =>
+            (from === undefined || dayIn(entry.occurredAt, offset) >= from) &&
+            (to === undefined || dayIn(entry.occurredAt, offset) <= to) &&
+            (!wanted || entry.vehicleName.toLowerCase().includes(wanted)) &&
+            (!text || entryMatches(entry, text)),
+        );
+        return {
+          found: matches.length,
+          entries: matches.slice(0, limit ?? 50).map((e) => ({
+            date: dayIn(e.occurredAt, offset),
+            where: e.vehicleName,
+            kind: e.type,
+            summary: e.summary,
+            before: e.before,
+            after: e.after,
+            detail: e.detail,
+          })),
+        };
+      },
+    }),
+
     get_rig_history: tool({
       description:
         "Get the dated history of one rig: parts installed and removed, spec changes, maintenance and notes. Use it for questions about what was changed and when.",
@@ -281,7 +391,7 @@ export function buildTools(
         return {
           rig: vehicle.name,
           entries: (profile?.history ?? []).slice(0, limit ?? 40).map((e) => ({
-            date: e.occurredAt.slice(0, 10),
+            date: dayIn(e.occurredAt, offset),
             kind: e.type,
             summary: e.summary,
             before: e.before,
@@ -301,7 +411,7 @@ export function buildTools(
         if (typeof vehicle === "string") return { error: vehicle };
         return {
           rig: vehicle.name,
-          details: rigDetails(data, vehicle, new Date()),
+          details: rigDetails(data, vehicle, new Date(), offset),
         };
       },
     }),

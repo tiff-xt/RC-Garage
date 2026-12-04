@@ -1,3 +1,4 @@
+import { localDay } from "@rc-fleets/core";
 import { z } from "zod";
 import {
   chatProposalSchema,
@@ -142,7 +143,7 @@ const responseSchema: z.ZodType<ChatResponse> = z.union([
 
 /** Sends one message and waits for the assistant's reply to be saved. */
 export async function sendMessage(
-  input: Omit<ChatRequest, "ownKey">,
+  input: Omit<ChatRequest, "ownKey" | "today" | "utcOffset">,
 ): Promise<ChatResponse> {
   const { data } = await client().auth.getSession();
   const token = data.session?.access_token;
@@ -155,7 +156,12 @@ export async function sendMessage(
         Authorization: `Bearer ${token}`,
       },
       // A saved key of the person's own rides along and is used just once.
-      body: JSON.stringify({ ...input, ownKey: getOwnKey() ?? undefined }),
+      body: JSON.stringify({
+        ...input,
+        ownKey: getOwnKey() ?? undefined,
+        today: localDay(new Date().toISOString()),
+        utcOffset: new Date().getTimezoneOffset(),
+      }),
     });
     const parsed = responseSchema.safeParse(await response.json());
     return parsed.success ? parsed.data : { ok: false, error: "failed" };

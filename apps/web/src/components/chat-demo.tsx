@@ -71,7 +71,7 @@ export function ChatDemo() {
         ) : null}
         {shown.map((turn) => (
           <div key={turn.id} className="flex animate-log-in flex-col gap-3">
-            <p className="max-w-[85%] self-end rounded-card rounded-br-sm bg-secondary px-4 py-2.5 text-on-secondary">
+            <p className="max-w-[85%] self-end rounded-card rounded-br-sm bg-fg px-4 py-2.5 font-medium text-bg">
               <span className="sr-only">You: </span>
               {turn.prompt}
             </p>
