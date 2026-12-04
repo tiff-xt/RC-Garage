@@ -12,9 +12,9 @@
 :root {
   color-scheme: light;
 
-  --rcg-bg: #f2f0eb; /* Chalk */
+  --rcg-bg: #f5f6f7; /* Paper: a light, slightly cool grey for the page */
   --rcg-surface: #ffffff; /* White */
-  --rcg-surface-raised: #e9e6df;
+  --rcg-surface-raised: #e9ebee; /* fills for buttons, chips and the current item */
   --rcg-border: rgb(21 23 26 / 0.1); /* hairline dividers and card edges */
   --rcg-line: rgb(21 23 26 / 0.22); /* painted floor lines, timeline rails */
   --rcg-glass: rgb(255 255 255 / 0.72); /* translucent bars over content */
