@@ -136,6 +136,36 @@
   },
   {
     "make": "Arrma",
+    "model": "Fury 223S",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA3521",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SLT 45A 2-in-1 ESC and receiver",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "4000Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S681",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA3521.html"
+  },
+  {
+    "make": "Arrma",
     "model": "Gorgon",
     "type": "truck",
     "aliases": [],
@@ -166,6 +196,36 @@
   },
   {
     "make": "Arrma",
+    "model": "Gorgon 223S",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA3530",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SLT 45A 2-in-1 ESC and receiver",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "4000Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S681",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA3530.html"
+  },
+  {
+    "make": "Arrma",
     "model": "Granite 223S BLX 4X4",
     "type": "truck",
     "aliases": ["granite 223s 4x4", "granite 223s blx"],
@@ -192,7 +252,7 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.arrma-rc.com/en/product/ARA4302V4T1.html"
+    "source": "https://www.horizonhobby.com/product/ARA4302V4.html"
   },
   {
     "make": "Arrma",
@@ -233,7 +293,7 @@
     "parts": [
       {
         "slot": "esc",
-        "name": "Firma 100A Smart V2",
+        "name": "Firma 100 Smart V2",
         "brand": "Spektrum"
       },
       {
@@ -328,6 +388,36 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/ARA7615V2.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Infraction Grom 3S",
+    "type": "car",
+    "aliases": [],
+    "version": "model ARA2315",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SLT 40A 2-in-1 ESC and receiver",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "4350Kv Firma",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "SX114",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA2315.html"
   },
   {
     "make": "Arrma",
@@ -471,6 +561,76 @@
   },
   {
     "make": "Arrma",
+    "model": "Kraton 8S EXB",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA5808V2",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 160A V2 Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 1100Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S6510",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR6200A",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA5808V2.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Limitless 120 8S",
+    "type": "car",
+    "aliases": [],
+    "version": "model ARA7816",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 160A Smart V2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 4685 1450Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S665",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR6200A",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA7816.html"
+  },
+  {
+    "make": "Arrma",
     "model": "Mini Kraton 3S BLX",
     "type": "truck",
     "aliases": ["mini kraton 3s"],
@@ -533,6 +693,41 @@
     "make": "Arrma",
     "model": "Mojave 6S BLX",
     "type": "truck",
+    "aliases": [],
+    "version": "model ARA7604V3",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 150A Smart V2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 4074 2050Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S665",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA7604V3.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Mojave 6S BLX (V2)",
+    "type": "truck",
     "aliases": ["mojave 6s"],
     "version": "model ARA7604V2",
     "parts": [
@@ -563,6 +758,41 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/ARA7604V2.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Mojave 6S EXB",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA7704V3",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 150A Smart V2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 4074 2050Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S665",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA7704V3.html"
   },
   {
     "make": "Arrma",
@@ -701,6 +931,101 @@
   },
   {
     "make": "Arrma",
+    "model": "Outcast 8S EXB",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA5810V2",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 160A V2 Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 1100Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S6510",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA5810V2.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Quake 223S 2WD",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA3537",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SLT 45A 2-in-1 ESC and receiver",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "3660 4000Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S681",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA3537.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Quake 4S",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA4437",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 150A Smart V2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 3674 2300Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S662",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SLR370",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA4437.html"
+  },
+  {
+    "make": "Arrma",
     "model": "Senton 223S BLX 4X4",
     "type": "truck",
     "aliases": ["senton 223s 4x4", "senton 223s blx"],
@@ -731,7 +1056,7 @@
   },
   {
     "make": "Arrma",
-    "model": "Talion 6S BLX EXB",
+    "model": "Talion 6S BLX EXB (ARA8707)",
     "type": "truck",
     "aliases": ["talion 6s blx", "talion 6s exb"],
     "version": "model ARA8707",
@@ -763,6 +1088,41 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/ARA8707.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Talion 6S EXB",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA7707V6",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 150A Smart V2 6S",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 4074 2050Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S665",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA7707V6.html"
   },
   {
     "make": "Arrma",
@@ -828,6 +1188,71 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/ARA8606V5.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Typhon 6S TLR Tuned",
+    "type": "car",
+    "aliases": [],
+    "version": "model ARA8406",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 150A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 4074 2050Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S652",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA8406.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Typhon Grom 223S",
+    "type": "car",
+    "aliases": [],
+    "version": "model ARA2306",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SLT 25A 2-in-1 ESC and receiver",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "2838 4500Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "SX110",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA2306.html"
   },
   {
     "make": "Arrma",
@@ -956,6 +1381,41 @@
   },
   {
     "make": "Axial",
+    "model": "AXP8 Gilamon 2.2",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-1207",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 70A 1070 Brushed Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Boulder 550 21T Brushed",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S682",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-1207.html"
+  },
+  {
+    "make": "Axial",
     "model": "RBX10 Ryft",
     "type": "crawler",
     "aliases": [],
@@ -985,7 +1445,77 @@
   },
   {
     "make": "Axial",
+    "model": "SCX10 III 1987 Toyota SR5",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-2062",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A Brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "35T 540 Brushed",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S683",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-2062.html"
+  },
+  {
+    "make": "Axial",
     "model": "SCX10 III Base Camp",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-1375",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A Brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Slickrock 35T 540 Brushed",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S664",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-1375.html"
+  },
+  {
+    "make": "Axial",
+    "model": "SCX10 III Base Camp (AXI03027)",
     "type": "crawler",
     "aliases": [],
     "version": "model AXI03027",
@@ -1025,6 +1555,144 @@
   },
   {
     "make": "Axial",
+    "model": "SCX10 III Coyote",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-2036",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A Brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "35T 540 Brushed",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S664",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-2036.html"
+  },
+  {
+    "make": "Axial",
+    "model": "SCX10 III Jeep Cherokee XJ",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-2037",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 40A Brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Slick Rock 35-Turn Brushed 540-size",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S683"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-2037.html"
+  },
+  {
+    "make": "Axial",
+    "model": "SCX10 III Jeep CJ-7",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI03008V2",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A Brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Slickrock 35T",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S683",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI03008V2.html"
+  },
+  {
+    "make": "Axial",
+    "model": "SCX10 III Jeep JT Gladiator Motobilt Waypoint",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-2443",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 40A Brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Slick Rock 35-Turn Brushed",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S683"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-2443.html"
+  },
+  {
+    "make": "Axial",
     "model": "SCX24",
     "type": "crawler",
     "aliases": [],
@@ -1055,6 +1723,35 @@
   },
   {
     "make": "Axial",
+    "model": "SCX24 Dodge Power Wagon",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI00007",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "10 Amp Brushed SLT Combo 2-in-1 ESC and receiver"
+      },
+      {
+        "slot": "motor",
+        "name": "88T Brushed",
+        "brand": "Dynamite"
+      },
+      {
+        "slot": "steering servo",
+        "name": "AS-1",
+        "brand": "Axial"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI00007.html"
+  },
+  {
+    "make": "Axial",
     "model": "SCX6",
     "type": "crawler",
     "aliases": [],
@@ -1077,6 +1774,36 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/AXI05000.html"
+  },
+  {
+    "make": "Axial",
+    "model": "UTB10 Capra 1.9",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-1543",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 40A brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S683",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-1543.html"
   },
   {
     "make": "Axial",
@@ -1104,6 +1831,1683 @@
     "source": "https://www.horizonhobby.com/product/AXI01002.html"
   },
   {
+    "make": "Blade",
+    "model": "Bell 206 Jet Ranger 235 CP",
+    "type": "helicopter",
+    "aliases": [],
+    "version": "the RTF Basic version (BLH0600)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "15A Main 8A Tail Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DXS",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR6250MHX",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/BLH0600.html"
+  },
+  {
+    "make": "Blade",
+    "model": "Eclipse 360",
+    "type": "helicopter",
+    "aliases": [],
+    "version": "the BNF Basic version (BLH01250)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "30A Main 15A Tail Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "4651T",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/BLH01250.html"
+  },
+  {
+    "make": "Blade",
+    "model": "Eclipse 360 Coast Guard",
+    "type": "helicopter",
+    "aliases": [],
+    "version": "the BNF Basic version (BLH01250B)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "30A Main 15A Tail Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "4651T",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/BLH01250B.html"
+  },
+  {
+    "make": "Blade",
+    "model": "Fusion 360 Smart",
+    "type": "helicopter",
+    "aliases": [],
+    "version": "the BNF Basic version (BLH6150)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian Smart 45A",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Outrunner 3400Kv"
+      },
+      {
+        "slot": "receiver",
+        "name": "4651T",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/BLH6150.html"
+  },
+  {
+    "make": "Blade",
+    "model": "InFusion 210",
+    "type": "helicopter",
+    "aliases": [],
+    "version": "the BNF Basic version (BLH01550)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "15A Main 8A Tail Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR6250MHXF",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/BLH01550.html"
+  },
+  {
+    "make": "Blade",
+    "model": "Revolution 155 CP",
+    "type": "helicopter",
+    "aliases": [],
+    "version": "the RTF version (BLH01600)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "10A Main 6A Tail Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DXS",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR6250MHXG",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/BLH01600.html"
+  },
+  {
+    "make": "Blade",
+    "model": "Revolution 235 CP",
+    "type": "helicopter",
+    "aliases": [],
+    "version": "the RTF Basic version (BLH01400)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "15A Main 8A Tail Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DXS",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR6250MHXD",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/BLH01400.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "4-Site 3D FF 800mm",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL02950)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 30A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR630+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL02950.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "A-10 Thunderbolt II Twin 64mm EDF",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL011500)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 40A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL011500.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Airbus A320neo Twin 64mm EDF",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL-1493)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 40A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL-1493.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Apprentice STS 1.5m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the RTF Basic version (EFL370001)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "30A"
+      },
+      {
+        "slot": "radio",
+        "name": "DXS",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "4650C",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL370001.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Beechcraft D18/RC-45J 1.5m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL-3726)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 40A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL-3726.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Carbon-Z Cessna 150T 2.1m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL12750)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 60A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL12750.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Carbon-Z Cub SS 2.1m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL124500)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "60A"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637T"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL124500.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Carbon-Z T-28 Trojan 2.0m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL013550)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL013550.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Cirrus SR22T 1.5m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL15950)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "60A Avian Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL15950.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Commander mPd 1.4m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL14850)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 45A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL14850.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Conscendo 2.0m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL32250)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "70A"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR8360T+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL32250.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Conscendo Evolution 1.5m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL01650)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "30A"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL01650.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "DHC-6 Twin Otter 1.4m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL32050)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 25A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL32050.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "DRACO 2.0m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL12550)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "100A Avian Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL12550.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "EC-1500 Twin 1.5m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL15750)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 40A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR8360T",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL15750.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "ElectroStreak 1.1m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL13350)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 45A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL13350.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Eratix 3D FF 860mm",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL01950)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 15A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR630",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL01950.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Eratix 3D SWS 1.6m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL-13350)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 100A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Avian 5055-500Kv Outrunner",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL-13350.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Extra 330 SC 3D 1.3m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL05050)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 85A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL05050.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "F-16 Thunderbirds 70mm EDF Jet",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL178500)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 85A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "1900Kv Inrunner",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL178500.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "F-16 Thunderbirds 80mm EDF",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL87950)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 100A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "2100Kv Inrunner"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR8360T",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL87950.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "F4U-4 Corsair 1.2m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL18550)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL18550.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Gee Bee R-2 1.0m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL020550)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL020550.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Habu SS 50mm EDF Jet",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL-3134)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 30A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL-3134.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Habu SS 70mm EDF Jet",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL0950)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL0950.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Habu STS 70mm EDF Jet",
+    "type": "plane",
+    "aliases": [],
+    "version": "the RTF Basic version (EFL015001)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "70A"
+      },
+      {
+        "slot": "radio",
+        "name": "DXS",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "4650C",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL015001.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Habu XS 80mm EDF",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL02450)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 130A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL02450.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Night Radian 2.0m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL36500)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "30A"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL36500.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Night Timber X Evolution 1.2m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL013850)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL013850.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "P-47 Razorback 1.2m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL08450)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL08450.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "P-51D Mustang \"Big Beautiful Doll\" 1.5m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL-3359)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 100A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL-3359.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "P-51D Mustang 1.2m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL089500)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL089500.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Pilatus PC-21 1.3m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL14950)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 100A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL14950.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "S.E.5a 900mm",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL10950)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 45A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL10950.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Slow Ultra Stick 1.2m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL0350)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 30A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR630",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL0350.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "SNJ-5/AT-6 Texan 1.5m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL08750)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL08750.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Sportix 1.1m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL10750)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 45A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL10750.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Super Decathlon 1.2m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL20550)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 45A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL20550.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Super Timber 1.7m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL02550)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 85A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL02550.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "T-28 Trojan 1.1m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL08250)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "30A"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL08250.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "T-28 Trojan 1.2m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL18350)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL18350.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Timber 1.5m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL-3352)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL-3352.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Turbo Timber Evolution 1.5m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL105250B)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL105250B.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Turbo Timber SWS 2.0m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL71750)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 100A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Avian 5055-500Kv Outrunner",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR8360T",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL71750.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Twin Timber 1.6m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL23850)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 40A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL23850.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Ultra Stick 1.1m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL14050)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 45A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL14050.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "V1200 1.2m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL120050)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 100A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL120050.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Viper 64mm EDF Jet",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL07750)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL07750.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Viper 70mm EDF Jet",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL077500)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 85A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "1900Kv Inrunner",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL077500.html"
+  },
+  {
+    "make": "E-flite",
+    "model": "Viper 90mm EDF Jet",
+    "type": "plane",
+    "aliases": [],
+    "version": "the BNF Basic version (EFL17750)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 130A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR637TA",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/EFL17750.html"
+  },
+  {
+    "make": "FMS",
+    "model": "Avanti 90mm EDF Anniversary",
+    "type": "plane",
+    "aliases": [],
+    "version": "the PNP version (FMM150PRD)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "120A"
+      },
+      {
+        "slot": "motor",
+        "name": "3670-KV1950"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/FMM150PRD.html"
+  },
+  {
+    "make": "FMS",
+    "model": "F4U Corsair V3 1700mm",
+    "type": "plane",
+    "aliases": [],
+    "version": "the PNP version (FMM130P)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "80A"
+      },
+      {
+        "slot": "motor",
+        "name": "5060"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/FMM130P.html"
+  },
+  {
+    "make": "FMS",
+    "model": "P-51D Mustang Voodoo 1100mm",
+    "type": "plane",
+    "aliases": [],
+    "version": "the PNP version (FMM134PVDX)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "80A"
+      },
+      {
+        "slot": "motor",
+        "name": "3948-900Kv Outrunner"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/FMM134PVDX.html"
+  },
+  {
+    "make": "FMS",
+    "model": "Pitts 1400mm V2",
+    "type": "plane",
+    "aliases": [],
+    "version": "the PNP version (FMM126P)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "50A",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "4258-KV460"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/FMM126P.html"
+  },
+  {
+    "make": "FMS",
+    "model": "YAK-130 V2 70mm EDF Jet Red",
+    "type": "plane",
+    "aliases": [],
+    "version": "the PNP version (FMM108P2)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "80A"
+      },
+      {
+        "slot": "motor",
+        "name": "3060-KV1900"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/FMM108P2.html"
+  },
+  {
+    "make": "Hangar 9",
+    "model": "Carbon Cub 15cc EP",
+    "type": "plane",
+    "aliases": [],
+    "version": "the PNP version (HAN-3448)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 100A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Avian 5065-450Kv Outrunner",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/HAN-3448.html"
+  },
+  {
+    "make": "Hangar 9",
+    "model": "Fun Scale PT-19",
+    "type": "plane",
+    "aliases": [],
+    "version": "the PNP version (HAN3180)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 60A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "4250-600Kv Outrunner"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/HAN3180.html"
+  },
+  {
+    "make": "Hangar 9",
+    "model": "J-3 Cub 10cc EP",
+    "type": "plane",
+    "aliases": [],
+    "version": "the PNP version (HAN5175)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 70A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Avian 4260-480Kv Outrunner",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/HAN5175.html"
+  },
+  {
+    "make": "Hangar 9",
+    "model": "Ultra Stick",
+    "type": "plane",
+    "aliases": [],
+    "version": "the PNP version (HAN4775)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 60A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "50-Size Outrunner"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/HAN4775.html"
+  },
+  {
+    "make": "Hangar 9",
+    "model": "Valiant 20cc EP",
+    "type": "plane",
+    "aliases": [],
+    "version": "the PNP version (HAN15075CB)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 100A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Avian 5065-450Kv Outrunner",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR8360T+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/HAN15075CB.html"
+  },
+  {
+    "make": "HobbyZone",
+    "model": "AeroScout S 2 1.1m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the RTF Basic version (HBZ380002)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Avian 30A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DXS",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "AR631+",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/HBZ380002.html"
+  },
+  {
+    "make": "HobbyZone",
+    "model": "Apprentice STOL S 700mm",
+    "type": "plane",
+    "aliases": [],
+    "version": "the RTF version (HBZ6100)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "6A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT6",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/HBZ6100.html"
+  },
+  {
+    "make": "HobbyZone",
+    "model": "Carbon Cub S 2 1.3m",
+    "type": "plane",
+    "aliases": [],
+    "version": "the RTF Basic version (HBZ320001)",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "30A"
+      },
+      {
+        "slot": "radio",
+        "name": "DXS",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "4650C",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/HBZ320001.html"
+  },
+  {
+    "make": "Losi",
+    "model": "22S Dirt Late Model",
+    "type": "car",
+    "aliases": [],
+    "version": "model LOS-2167",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 45A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 3650 3300Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S684",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR215",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS-2167.html"
+  },
+  {
+    "make": "Losi",
+    "model": "22S Sprint",
+    "type": "car",
+    "aliases": [],
+    "version": "model LOS-1387",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 45A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 3650 3300Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S684",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR215",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS-1387.html"
+  },
+  {
+    "make": "Losi",
+    "model": "5IVE-TE 3.0",
+    "type": "truck",
+    "aliases": [],
+    "version": "model LOS05022",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 250A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 70120 560Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR6200A",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS05022.html"
+  },
+  {
+    "make": "Losi",
+    "model": "5IVE-TG 3.0",
+    "type": "truck",
+    "aliases": [],
+    "version": "model LOS05025",
+    "parts": [
+      {
+        "slot": "engine",
+        "name": "Fujiwara FJ350RC 35.2cc"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR615",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS05025.html"
+  },
+  {
+    "make": "Losi",
+    "model": "8IGHT Super Lasernut",
+    "type": "car",
+    "aliases": [],
+    "version": "model LOS04019",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 150A Smart V2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 4074 2050Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S905",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS04019.html"
+  },
+  {
+    "make": "Losi",
+    "model": "8IGHT-XE",
+    "type": "car",
+    "aliases": [],
+    "version": "model LOS04018",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 130A Sensored",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "2200Kv Sensored",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S665",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS04018.html"
+  },
+  {
+    "make": "Losi",
+    "model": "8IGHT-XTE",
+    "type": "car",
+    "aliases": [],
+    "version": "model LOS04020",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 130A Sensored",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "2250Kv Sensored",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S665",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS04020.html"
+  },
+  {
     "make": "Losi",
     "model": "DBXL-E 2.0",
     "type": "car",
@@ -1127,6 +3531,36 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/LOS05020.html"
+  },
+  {
+    "make": "Losi",
+    "model": "LMT 2.0",
+    "type": "truck",
+    "aliases": [],
+    "version": "model LOS04028",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 130 Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 3668 2800Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S680",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3 Smart",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS04028.html"
   },
   {
     "make": "Losi",
@@ -1167,6 +3601,66 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/LOS01015.html"
+  },
+  {
+    "make": "Losi",
+    "model": "RZR Rey",
+    "type": "truck",
+    "aliases": [],
+    "version": "model LOS03029",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 130A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 3800Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S614S",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR6200A",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS03029.html"
+  },
+  {
+    "make": "Pro Boat",
+    "model": "Sonicwake 36 V3",
+    "type": "boat",
+    "aliases": [],
+    "version": "model PRB-2171",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "160A Marine",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "74x40mm 4-pole 1350Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/PRB-2171.html"
   },
   {
     "make": "Traxxas",
