@@ -136,6 +136,36 @@
   },
   {
     "make": "Arrma",
+    "model": "Fury 223S",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA3521",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SLT 45A 2-in-1 ESC and receiver",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "4000Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S681",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA3521.html"
+  },
+  {
+    "make": "Arrma",
     "model": "Gorgon",
     "type": "truck",
     "aliases": [],
@@ -163,6 +193,36 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/ARA3230ST1.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Gorgon 223S",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA3530",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SLT 45A 2-in-1 ESC and receiver",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "4000Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S681",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA3530.html"
   },
   {
     "make": "Arrma",
@@ -331,6 +391,36 @@
   },
   {
     "make": "Arrma",
+    "model": "Infraction Grom 3S",
+    "type": "car",
+    "aliases": [],
+    "version": "model ARA2315",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SLT 40A 2-in-1 ESC and receiver",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "4350Kv Firma",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "SX114",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA2315.html"
+  },
+  {
+    "make": "Arrma",
     "model": "Kraton 4S BLX",
     "type": "truck",
     "aliases": ["kraton 4s"],
@@ -471,6 +561,76 @@
   },
   {
     "make": "Arrma",
+    "model": "Kraton 8S EXB",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA5808V2",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 160A V2 Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 1100Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S6510",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR6200A",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA5808V2.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Limitless 120 8S",
+    "type": "car",
+    "aliases": [],
+    "version": "model ARA7816",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 160A Smart V2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 4685 1450Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S665",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR6200A",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA7816.html"
+  },
+  {
+    "make": "Arrma",
     "model": "Mini Kraton 3S BLX",
     "type": "truck",
     "aliases": ["mini kraton 3s"],
@@ -533,6 +693,41 @@
     "make": "Arrma",
     "model": "Mojave 6S BLX",
     "type": "truck",
+    "aliases": [],
+    "version": "model ARA7604V3",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 150A Smart V2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 4074 2050Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S665",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA7604V3.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Mojave 6S BLX (V2)",
+    "type": "truck",
     "aliases": ["mojave 6s"],
     "version": "model ARA7604V2",
     "parts": [
@@ -563,6 +758,41 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/ARA7604V2.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Mojave 6S EXB",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA7704V3",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 150A Smart V2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 4074 2050Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S665",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA7704V3.html"
   },
   {
     "make": "Arrma",
@@ -701,6 +931,101 @@
   },
   {
     "make": "Arrma",
+    "model": "Outcast 8S EXB",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA5810V2",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 160A V2 Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 1100Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S6510",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA5810V2.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Quake 223S 2WD",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA3537",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SLT 45A 2-in-1 ESC and receiver",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "3660 4000Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S681",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA3537.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Quake 4S",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA4437",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 150A Smart V2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 3674 2300Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S662",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SLR370",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA4437.html"
+  },
+  {
+    "make": "Arrma",
     "model": "Senton 223S BLX 4X4",
     "type": "truck",
     "aliases": ["senton 223s 4x4", "senton 223s blx"],
@@ -731,7 +1056,7 @@
   },
   {
     "make": "Arrma",
-    "model": "Talion 6S BLX EXB",
+    "model": "Talion 6S BLX EXB (ARA8707)",
     "type": "truck",
     "aliases": ["talion 6s blx", "talion 6s exb"],
     "version": "model ARA8707",
@@ -763,6 +1088,41 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/ARA8707.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Talion 6S EXB",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ARA7707V6",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 150A Smart V2 6S",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 4074 2050Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S665",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA7707V6.html"
   },
   {
     "make": "Arrma",
@@ -828,6 +1188,71 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/ARA8606V5.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Typhon 6S TLR Tuned",
+    "type": "car",
+    "aliases": [],
+    "version": "model ARA8406",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 150A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 4074 2050Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S652",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA8406.html"
+  },
+  {
+    "make": "Arrma",
+    "model": "Typhon Grom 223S",
+    "type": "car",
+    "aliases": [],
+    "version": "model ARA2306",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SLT 25A 2-in-1 ESC and receiver",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "2838 4500Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "SX110",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/ARA2306.html"
   },
   {
     "make": "Arrma",
@@ -956,6 +1381,41 @@
   },
   {
     "make": "Axial",
+    "model": "AXP8 Gilamon 2.2",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-1207",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 70A 1070 Brushed Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Boulder 550 21T Brushed",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S682",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-1207.html"
+  },
+  {
+    "make": "Axial",
     "model": "RBX10 Ryft",
     "type": "crawler",
     "aliases": [],
@@ -985,7 +1445,77 @@
   },
   {
     "make": "Axial",
+    "model": "SCX10 III 1987 Toyota SR5",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-2062",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A Brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "35T 540 Brushed",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S683",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-2062.html"
+  },
+  {
+    "make": "Axial",
     "model": "SCX10 III Base Camp",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-1375",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A Brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Slickrock 35T 540 Brushed",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S664",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-1375.html"
+  },
+  {
+    "make": "Axial",
+    "model": "SCX10 III Base Camp (AXI03027)",
     "type": "crawler",
     "aliases": [],
     "version": "model AXI03027",
@@ -1025,6 +1555,144 @@
   },
   {
     "make": "Axial",
+    "model": "SCX10 III Coyote",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-2036",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A Brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "35T 540 Brushed",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S664",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-2036.html"
+  },
+  {
+    "make": "Axial",
+    "model": "SCX10 III Jeep Cherokee XJ",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-2037",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 40A Brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Slick Rock 35-Turn Brushed 540-size",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S683"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-2037.html"
+  },
+  {
+    "make": "Axial",
+    "model": "SCX10 III Jeep CJ-7",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI03008V2",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A Brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Slickrock 35T",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S683",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI03008V2.html"
+  },
+  {
+    "make": "Axial",
+    "model": "SCX10 III Jeep JT Gladiator Motobilt Waypoint",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-2443",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 40A Brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Slick Rock 35-Turn Brushed",
+        "brand": "Axial"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S683"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-2443.html"
+  },
+  {
+    "make": "Axial",
     "model": "SCX24",
     "type": "crawler",
     "aliases": [],
@@ -1055,6 +1723,35 @@
   },
   {
     "make": "Axial",
+    "model": "SCX24 Dodge Power Wagon",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI00007",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "10 Amp Brushed SLT Combo 2-in-1 ESC and receiver"
+      },
+      {
+        "slot": "motor",
+        "name": "88T Brushed",
+        "brand": "Dynamite"
+      },
+      {
+        "slot": "steering servo",
+        "name": "AS-1",
+        "brand": "Axial"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI00007.html"
+  },
+  {
+    "make": "Axial",
     "model": "SCX6",
     "type": "crawler",
     "aliases": [],
@@ -1077,6 +1774,36 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/AXI05000.html"
+  },
+  {
+    "make": "Axial",
+    "model": "UTB10 Capra 1.9",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model AXI-1543",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 40A brushed",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S683",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR515",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/AXI-1543.html"
   },
   {
     "make": "Axial",
@@ -1105,6 +1832,235 @@
   },
   {
     "make": "Losi",
+    "model": "22S Dirt Late Model",
+    "type": "car",
+    "aliases": [],
+    "version": "model LOS-2167",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 45A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 3650 3300Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S684",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR215",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS-2167.html"
+  },
+  {
+    "make": "Losi",
+    "model": "22S Sprint",
+    "type": "car",
+    "aliases": [],
+    "version": "model LOS-1387",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 45A Smart Lite",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 3650 3300Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S684",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "SLT2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR215",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS-1387.html"
+  },
+  {
+    "make": "Losi",
+    "model": "5IVE-TE 3.0",
+    "type": "truck",
+    "aliases": [],
+    "version": "model LOS05022",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 250A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 70120 560Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR6200A",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS05022.html"
+  },
+  {
+    "make": "Losi",
+    "model": "5IVE-TG 3.0",
+    "type": "truck",
+    "aliases": [],
+    "version": "model LOS05025",
+    "parts": [
+      {
+        "slot": "engine",
+        "name": "Fujiwara FJ350RC 35.2cc"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR615",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS05025.html"
+  },
+  {
+    "make": "Losi",
+    "model": "8IGHT Super Lasernut",
+    "type": "car",
+    "aliases": [],
+    "version": "model LOS04019",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 150A Smart V2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 4074 2050Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S905",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS04019.html"
+  },
+  {
+    "make": "Losi",
+    "model": "8IGHT-XE",
+    "type": "car",
+    "aliases": [],
+    "version": "model LOS04018",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 130A Sensored",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "2200Kv Sensored",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S665",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS04018.html"
+  },
+  {
+    "make": "Losi",
+    "model": "8IGHT-XTE",
+    "type": "car",
+    "aliases": [],
+    "version": "model LOS04020",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 130A Sensored",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "2250Kv Sensored",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S665",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR315",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS04020.html"
+  },
+  {
+    "make": "Losi",
     "model": "DBXL-E 2.0",
     "type": "car",
     "aliases": ["dbxle 2.0"],
@@ -1127,6 +2083,36 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/LOS05020.html"
+  },
+  {
+    "make": "Losi",
+    "model": "LMT 2.0",
+    "type": "truck",
+    "aliases": [],
+    "version": "model LOS04028",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 130 Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 3668 2800Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S680",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3 Smart",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS04028.html"
   },
   {
     "make": "Losi",
@@ -1167,6 +2153,41 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/LOS01015.html"
+  },
+  {
+    "make": "Losi",
+    "model": "RZR Rey",
+    "type": "truck",
+    "aliases": [],
+    "version": "model LOS03029",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Firma 130A Smart",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "motor",
+        "name": "Firma 3800Kv",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S614S",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "radio",
+        "name": "DX3",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SR6200A",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://www.horizonhobby.com/product/LOS03029.html"
   },
   {
     "make": "Traxxas",
