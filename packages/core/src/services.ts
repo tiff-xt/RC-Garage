@@ -1,7 +1,7 @@
 import { tidyBrand } from "./catalog";
 import { partLabel } from "./parts";
 import type { GarageRepository } from "./repository";
-import { batterySpec, formatResistance } from "./batteries";
+import { batterySpec, formatResistance, localDay } from "./batteries";
 import { runSummary } from "./runs";
 import {
   addBatteryInputSchema,
@@ -881,7 +881,7 @@ export function createGarageService(
         await tx.appendEvent(event);
         await tx.touchVehicle(data.vehicleId, recordedAt);
         for (const battery of batteries) {
-          const usedOn = event.occurredAt.slice(0, 10);
+          const usedOn = localDay(event.occurredAt);
           await tx.updateItem({
             ...battery,
             cycles: battery.cycles + 1,
@@ -901,7 +901,7 @@ export function createGarageService(
     async addBattery(input: AddBatteryInput): Promise<Item> {
       const data = addBatteryInputSchema.parse(input);
       const timestamp = now().toISOString();
-      const today = timestamp.slice(0, 10);
+      const today = localDay(timestamp);
       const resistance = toResistance(data.internalResistance);
 
       return repo.transaction(async (tx) => {
@@ -950,7 +950,7 @@ export function createGarageService(
     async updateBattery(input: UpdateBatteryInput): Promise<Item> {
       const data = updateBatteryInputSchema.parse(input);
       const timestamp = now().toISOString();
-      const today = timestamp.slice(0, 10);
+      const today = localDay(timestamp);
       const resistance = toResistance(data.internalResistance);
 
       return repo.transaction(async (tx) => {
@@ -1024,7 +1024,7 @@ export function createGarageService(
         const next = {
           ...current,
           cycles: current.cycles + 1,
-          lastUsedOn: timestamp.slice(0, 10),
+          lastUsedOn: localDay(timestamp),
           updatedAt: timestamp,
         };
         await tx.updateItem(next);

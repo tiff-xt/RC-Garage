@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "./cn";
 
 export function Card({ className, ...props }: ComponentPropsWithRef<"div">) {
@@ -49,5 +49,36 @@ export function SectionHeading({
       )}
       {...props}
     />
+  );
+}
+
+export interface PageHeaderProps {
+  title: string;
+  /** A short line under the title, such as a count. */
+  subtitle?: ReactNode;
+  /** Buttons or tabs, kept to the right of the title. */
+  children?: ReactNode;
+}
+
+/**
+ * The top of every app page: the title in the same place and at the same
+ * size, with anything else beside or below it. The title sits in a row of
+ * fixed height, so taller controls next to it cannot push it down.
+ */
+export function PageHeader({ title, subtitle, children }: PageHeaderProps) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+      <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex h-11 items-center">
+          <DisplayHeading>{title}</DisplayHeading>
+        </div>
+        {subtitle ? <p className="text-fg-muted">{subtitle}</p> : null}
+      </div>
+      {children ? (
+        <div className="flex min-h-11 flex-wrap items-center gap-2">
+          {children}
+        </div>
+      ) : null}
+    </div>
   );
 }

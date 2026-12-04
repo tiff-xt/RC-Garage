@@ -18,7 +18,7 @@ import {
   Button,
   ChipGroup,
   Dialog,
-  DisplayHeading,
+  PageHeader,
   TabPanel,
   Tabs,
   toast,
@@ -464,8 +464,7 @@ export function GearScreen() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <DisplayHeading>Gear</DisplayHeading>
+      <PageHeader title="Gear">
         <Tabs
           label="Kinds of gear"
           baseId={baseId}
@@ -498,7 +497,7 @@ export function GearScreen() {
             },
           ]}
         />
-      </div>
+      </PageHeader>
 
       <div>
         <TabPanel baseId={baseId} id="batteries" active={tab === "batteries"}>

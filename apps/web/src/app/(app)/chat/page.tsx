@@ -1,4 +1,4 @@
-import { Card, DisplayHeading } from "@rc-fleets/ui";
+import { Card, PageHeader } from "@rc-fleets/ui";
 import type { Metadata } from "next";
 import { ChatGate } from "@/components/chat-gate";
 import { ChatScreen } from "@/components/chat-screen";
@@ -33,20 +33,17 @@ const conversation = [
  */
 export default function ChatPage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <DisplayHeading>Chat</DisplayHeading>
-        <p className="max-w-prose text-lg text-fg-muted">
-          Tell the assistant what you changed and it gets the history entry
-          ready for you to save. Ask it something later and it answers from your
-          own log.
-        </p>
-      </div>
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Chat" />
 
       <ChatScreen
         enabled={features.assistant}
         preview={
-          <>
+          <div className="flex max-w-3xl flex-col gap-5">
+            <p className="max-w-prose text-lg text-fg-muted">
+              Tell the assistant what you changed and it writes the history
+              entry. Ask it something later and it answers from your own log.
+            </p>
             <Card className="flex flex-col gap-0 p-0">
               <p className="border-b border-border px-6 py-3 text-sm text-fg-muted">
                 Example conversation
@@ -75,7 +72,7 @@ export default function ChatPage() {
               The assistant works on a garage saved to your account, not one
               saved in a browser. Everything else works in guest mode.
             </p>
-          </>
+          </div>
         }
       />
     </div>

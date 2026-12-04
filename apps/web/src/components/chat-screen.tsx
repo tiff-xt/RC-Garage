@@ -1,6 +1,5 @@
 "use client";
 
-import { Card } from "@rc-fleets/ui";
 import type { ReactNode } from "react";
 import { useSession } from "@/lib/session";
 import { ChatPanel } from "./chat-panel";
@@ -16,9 +15,5 @@ export interface ChatScreenProps {
 export function ChatScreen({ enabled, preview }: ChatScreenProps) {
   const session = useSession();
   if (!enabled || session.status !== "user") return preview;
-  return (
-    <Card>
-      <ChatPanel />
-    </Card>
-  );
+  return <ChatPanel />;
 }

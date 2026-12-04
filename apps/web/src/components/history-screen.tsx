@@ -12,7 +12,7 @@ import {
   buttonStyles,
   Card,
   cn,
-  DisplayHeading,
+  PageHeader,
   FilterSelect,
   toast,
 } from "@rc-fleets/ui";
@@ -51,8 +51,7 @@ export function HistoryScreen() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <DisplayHeading>History</DisplayHeading>
+      <PageHeader title="History">
         {all.length > 0 ? (
           <Button
             size="sm"
@@ -69,7 +68,7 @@ export function HistoryScreen() {
             {isFiltered ? "Download these as CSV" : "Download as CSV"}
           </Button>
         ) : null}
-      </div>
+      </PageHeader>
 
       {all.length === 0 ? (
         <Card className="flex flex-col items-start gap-4 p-8">

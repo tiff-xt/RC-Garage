@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { batterySpec, selectBatteries } from "./batteries";
+import { batterySpec, selectBatteries, localDay } from "./batteries";
 import { MemoryGarageRepository } from "./memory-repository";
 import { countPacks } from "./runs";
 import { createGarageService, ItemNotFoundError } from "./services";
@@ -8,7 +8,7 @@ function setup() {
   let tick = 0;
   let counter = 0;
   return createGarageService(new MemoryGarageRepository(), {
-    now: () => new Date(Date.UTC(2026, 0, 1, 0, 0, tick++)),
+    now: () => new Date(Date.UTC(2026, 0, 1, 12, 0, tick++)),
     newId: () => `id-${++counter}`,
   });
 }
@@ -135,5 +135,15 @@ describe("batteries", () => {
     await expect(
       service.updateBattery({ itemId: spare.id, name: "X" }),
     ).rejects.toBeInstanceOf(ItemNotFoundError);
+  });
+});
+
+describe("the local day", () => {
+  it("is the day where the person is, late in the evening too", () => {
+    // 11:30 at night local time is the next day in UTC for half the world.
+    const late = new Date(2026, 11, 3, 23, 30).toISOString();
+    expect(localDay(late)).toBe("2026-12-03");
+    const early = new Date(2026, 11, 3, 0, 30).toISOString();
+    expect(localDay(early)).toBe("2026-12-03");
   });
 });
