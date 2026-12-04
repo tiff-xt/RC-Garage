@@ -185,6 +185,18 @@ export async function POST(request: Request): Promise<Response> {
     .reverse()
     .map((message) => ({ role: message.role, content: message.content }));
 
+  // The person's own date when the page sent a believable one: within a
+  // day of the server's, which is as far apart as two clocks can honestly be.
+  const serverDay = new Date().toISOString().slice(0, 10);
+  const dayApart =
+    input.today === undefined
+      ? Infinity
+      : Math.abs(Date.parse(input.today) - Date.parse(serverDay));
+  const today =
+    input.today !== undefined && dayApart <= 86_400_000
+      ? input.today
+      : serverDay;
+
   const proposals: ChatProposal[] = [];
   let text: string;
   try {
@@ -193,10 +205,12 @@ export async function POST(request: Request): Promise<Response> {
       instructions: buildSystemPrompt(
         garage,
         focus,
-        new Date().toISOString().slice(0, 10),
+        today,
+        userId,
+        input.utcOffset,
       ),
       messages,
-      tools: buildTools(garage, focus, proposals),
+      tools: buildTools(garage, focus, proposals, userId, input.utcOffset),
       // Enough for a lookup or a proposal and then the written reply.
       stopWhen: stepCountIs(4),
       // One quick second try covers a blip without a long wait.
