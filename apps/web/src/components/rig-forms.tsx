@@ -272,11 +272,14 @@ export function LogRunForm({
   vehicleId,
   vehicleType,
   batteries,
+  onLogged,
 }: {
   vehicleId: string;
   vehicleType: VehicleType;
   /** Batteries in use, offered as "which packs did you use". */
   batteries: Item[];
+  /** Called with what to tell the person, where the form closes on saving. */
+  onLogged?: (message: string) => void;
 }) {
   const flies =
     vehicleType === "drone" ||
@@ -292,7 +295,9 @@ export function LogRunForm({
         note: textValue(formData, "note"),
         occurredAt,
       });
-      return `Logged: ${event.summary}.`;
+      const message = `Logged: ${event.summary}.`;
+      onLogged?.(message);
+      return message;
     },
   );
 

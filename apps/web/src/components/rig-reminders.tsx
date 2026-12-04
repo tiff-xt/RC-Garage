@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  presetSchedule,
+  reminderPresets,
   reminderStatus,
   type Reminder,
   type Vehicle,
@@ -200,13 +202,19 @@ export function RigReminders({
   history: VehicleEvent[];
 }) {
   const [adding, setAdding] = useState(false);
+  // Starter jobs for this kind of rig, offered until the rig has a couple
+  // of reminders of its own, and again whenever one is being added.
+  const suggested =
+    vehicle.reminders.length < 2 || adding
+      ? reminderPresets(vehicle.type, vehicle.reminders)
+      : [];
   const done = (message: string) => {
     setAdding(false);
     toast(message);
   };
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Card id="rig-reminders" className="flex scroll-mt-24 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionHeading>Reminders</SectionHeading>
         {adding ? null : (
@@ -240,6 +248,44 @@ export function RigReminders({
           ))}
         </ul>
       )}
+      {suggested.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm text-fg-muted">
+            Common jobs for this kind of rig. Tap to add, and delete any you do
+            not want:
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {suggested.map((preset) => (
+              <li key={preset.title}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="h-auto min-h-9 rounded-full py-1 text-left whitespace-normal"
+                  aria-label={`Add reminder: ${preset.title}, ${presetSchedule(preset)}`}
+                  onClick={() => {
+                    void garageService()
+                      .addReminder({ vehicleId: vehicle.id, ...preset })
+                      .then((reminder) => {
+                        track("Reminder Preset Added", {
+                          title: reminder.title,
+                        });
+                        toast(`Reminder added: ${reminder.title}.`);
+                      });
+                  }}
+                >
+                  <IconPlus aria-hidden className="size-4 shrink-0" />
+                  <span>
+                    {preset.title}{" "}
+                    <span className="font-normal text-fg-muted">
+                      {presetSchedule(preset)}
+                    </span>
+                  </span>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {adding ? (
         <>
           <AddReminderForm vehicleId={vehicle.id} onDone={done} />

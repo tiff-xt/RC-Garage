@@ -3,6 +3,8 @@
 import {
   filterGarageRows,
   isFiltering,
+  isRetired,
+  selectBatteries,
   garageSorts,
   selectGarageRows,
   sortGarageRows,
@@ -30,7 +32,6 @@ import {
   IconPlus,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   useCallback,
   useDeferredValue,
@@ -41,43 +42,33 @@ import {
 } from "react";
 import { track } from "@/lib/analytics";
 import { compactControl } from "@/lib/compact-control";
+import { useFlag } from "@/lib/flags";
 import { deletePhotoFilesForVehicle } from "@/lib/photos";
-import { addSampleRig } from "@/lib/sample";
 import { useAttention } from "@/lib/use-attention";
 import { useCovers } from "@/lib/use-covers";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeLabels, vehicleTypeOptions } from "@/lib/vehicle-types";
+import { BackupNudge } from "./backup-nudge";
 import { FeedbackPrompt } from "./feedback-prompt";
 import { GarageLoading } from "./garage-states";
 import { NeedsAttention } from "./needs-attention";
 import { RigFormFields } from "./rig-form";
+import { LogRunForm } from "./rig-forms";
 import { ChatDock, ChatDockTeaser } from "./chat-dock";
 import { VehicleCard } from "./vehicle-card";
 
-/** First-run view: explains the payoff and offers two ways to start. */
+/** First-run view: explains the payoff and offers the ways to start. */
 function EmptyGarage({
-  ownerId,
   onAdd,
   canChat,
   canImport,
 }: {
-  ownerId: string;
   onAdd: () => void;
   /** The chat bar is on this page, so adding rigs by chat can be offered. */
   canChat: boolean;
   /** Whether importing a list is on offer here. */
   canImport: boolean;
 }) {
-  const router = useRouter();
-  const [isAdding, setIsAdding] = useState(false);
-
-  async function handleSample() {
-    setIsAdding(true);
-    const id = await addSampleRig(garageService(), ownerId);
-    track("Sample Rig Added");
-    router.push(`/garage/${id}`);
-  }
-
   return (
     <div className="relative overflow-hidden rounded-card border border-border bg-surface shadow-card">
       <div aria-hidden className="hazard h-2" />
@@ -99,37 +90,31 @@ function EmptyGarage({
             <IconPlus aria-hidden className="size-5" />
             Add your first rig
           </Button>
-          <Button
-            variant="secondary"
-            size="lg"
-            aria-disabled={isAdding}
-            onClick={() => {
-              if (!isAdding) void handleSample();
-            }}
-          >
-            {isAdding ? "Adding…" : "Try a sample rig"}
-          </Button>
+          {canImport ? (
+            <Link
+              href="/garage/import"
+              className={buttonStyles({ variant: "secondary", size: "lg" })}
+              onClick={() => {
+                track("Import Opened", { from: "empty garage" });
+              }}
+            >
+              <IconFileImport aria-hidden className="size-5" />
+              Paste a list you already keep
+            </Link>
+          ) : null}
         </div>
+        <p className="max-w-prose text-fg-muted">
+          Adding one takes under a minute: pick a popular model and its stock
+          parts are filled in for you.
+          {canImport
+            ? " A spreadsheet or notes, however messy, can be read into rigs in one go."
+            : ""}
+        </p>
         {canChat ? (
           <p className="max-w-prose text-fg-muted">
             Got a whole fleet? Tell the assistant in the bar below what you own,
             such as &ldquo;a Traxxas Slash 4x4, an Arrma Kraton 6S and a 5 inch
             FPV quad&rdquo;, and it will add them all at once.
-          </p>
-        ) : null}
-        {canImport ? (
-          <p className="max-w-prose text-fg-muted">
-            Already keep a list?{" "}
-            <Link
-              href="/garage/import"
-              className="font-semibold text-secondary underline underline-offset-2"
-              onClick={() => {
-                track("Import Opened", { from: "empty garage" });
-              }}
-            >
-              Import it from a spreadsheet or your notes
-            </Link>
-            , however messy.
           </p>
         ) : null}
       </div>
@@ -233,6 +218,14 @@ export function GarageScreen({
     setAdding(true);
   };
 
+  const nudgeAnswered = useFlag("backup-nudge");
+  // Logging a run opens over the garage, for the rig whose card was pressed.
+  const [runFor, setRunFor] = useState<string | null>(null);
+  const openRun = useCallback((vehicleId: string) => {
+    track("Run Logged From Garage");
+    setRunFor(vehicleId);
+  }, []);
+
   const data = garage?.data;
   const ownerId = garage?.ownerId;
   // Worked out once each time the garage changes, not on every keystroke.
@@ -254,6 +247,8 @@ export function GarageScreen({
   if (!garage) return <GarageLoading />;
 
   const hasDock = Boolean(assistantEnabled) && garage.mode === "account";
+  const runRow = rows.find((row) => row.vehicle.id === runFor);
+  const nudging = garage.mode === "guest" && rows.length >= 2 && !nudgeAnswered;
   const addByHand = {
     label: "Add a rig by hand",
     onClick: () => {
@@ -371,11 +366,15 @@ export function GarageScreen({
 
       {attention ? <NeedsAttention attention={attention} /> : null}
 
-      <FeedbackPrompt entryCount={entryCount} />
+      {/* One ask at a time: the feedback prompt waits its turn. */}
+      {nudging ? (
+        <BackupNudge rigCount={rows.length} />
+      ) : (
+        <FeedbackPrompt entryCount={entryCount} />
+      )}
 
       {rows.length === 0 ? (
         <EmptyGarage
-          ownerId={garage.ownerId}
           onAdd={() => {
             openAdd("empty garage");
           }}
@@ -503,6 +502,7 @@ export function GarageScreen({
                           }
                         : undefined
                     }
+                    onLogRun={openRun}
                   />
                 </li>
               ))}
@@ -619,6 +619,30 @@ export function GarageScreen({
       ) : assistantEnabled && garage.mode === "guest" ? (
         <ChatDockTeaser byHand={addByHand} invite="to add rigs by chat" />
       ) : null}
+
+      <Dialog
+        open={runRow !== undefined}
+        onClose={() => {
+          setRunFor(null);
+        }}
+        title={runRow ? `Log a run on ${runRow.vehicle.name}` : "Log a run"}
+      >
+        {runRow ? (
+          <LogRunForm
+            key={runRow.vehicle.id}
+            vehicleId={runRow.vehicle.id}
+            vehicleType={runRow.vehicle.type}
+            batteries={selectBatteries(
+              garage.data.items,
+              garage.ownerId,
+            ).filter((battery) => !isRetired(battery))}
+            onLogged={(message) => {
+              setRunFor(null);
+              toast(message);
+            }}
+          />
+        ) : null}
+      </Dialog>
 
       <Dialog
         open={confirmingDelete}

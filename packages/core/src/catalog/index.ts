@@ -5,6 +5,7 @@ import type { CatalogBrand, PartGroup, PartKind, Suggestion } from "./types";
 
 export { brands, popularBrands } from "./brands";
 export { partKinds } from "./part-kinds";
+export * from "./models";
 export * from "./types";
 
 /*
