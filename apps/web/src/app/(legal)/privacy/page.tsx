@@ -188,9 +188,8 @@ export default function PrivacyPage() {
       <h2>How long we keep it</h2>
       <p>
         We keep account information for as long as your account exists. When you
-        delete something, or ask us to delete your account, we remove it from
-        our live systems. Copies in routine backups are removed as those backups
-        expire.
+        delete something, or delete your account, we remove it from our live
+        systems. Copies in routine backups are removed as those backups expire.
       </p>
 
       <h2>Your choices and rights</h2>
@@ -201,8 +200,9 @@ export default function PrivacyPage() {
         </li>
         <li>Correct it: edit any rig or entry you wrote.</li>
         <li>
-          Delete it: delete rigs and entries in the app, or email us to delete
-          your whole account.
+          Delete it: delete rigs and entries in the app, or delete your whole
+          account with &ldquo;Delete account&rdquo; in{" "}
+          <Link href="/settings">Settings</Link>.
         </li>
       </ul>
       <p>

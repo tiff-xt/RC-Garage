@@ -97,7 +97,8 @@ export async function freeImportsUsed(): Promise<number | null> {
   const { count, error } = await supabase
     .from("garage_imports")
     .select("id", { count: "exact", head: true })
-    .eq("own_key", false);
+    .eq("own_key", false)
+    .eq("pending", false);
   return error ? null : (count ?? 0);
 }
 

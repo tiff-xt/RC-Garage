@@ -19,6 +19,8 @@ export type ImportErrorCode =
   | "invalid"
   /** The free import has been used and there is no key of their own. */
   | "free_used"
+  /** Another free import is being read, or one failed moments ago. */
+  | "in_progress"
   /** The list was read, and no rigs were found in it. */
   | "nothing_found"
   | "busy"
