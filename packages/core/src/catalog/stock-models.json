@@ -5081,6 +5081,667 @@
     "source": "https://www.horizonhobby.com/product/PRB-2171.html"
   },
   {
+    "make": "Redcat",
+    "model": "Ascent",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A brushed"
+      },
+      {
+        "slot": "motor",
+        "name": "RC550 42T brushed"
+      },
+      {
+        "slot": "steering servo",
+        "name": "35kg metal gear"
+      },
+      {
+        "slot": "radio",
+        "name": "RTX-4C",
+        "brand": "Redcat"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/everestascent"
+  },
+  {
+    "make": "Redcat",
+    "model": "Ascent Fusion",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "WP Fusion BL 540spec 40A",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "1800Kv"
+      },
+      {
+        "slot": "radio",
+        "name": "RTX-4C",
+        "brand": "Redcat"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-ascent-fusion-crawler-1-10-lcg-rock-crawler"
+  },
+  {
+    "make": "Redcat",
+    "model": "Ascent-18 APEX",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "WP-Mini24 RTR",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "1621 3500Kv",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "steering servo",
+        "name": "4kg metal gear"
+      },
+      {
+        "slot": "radio",
+        "name": "RTX-4C",
+        "brand": "Redcat"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-ascent-18-apex-1-18-scale-brushless-electric-rock-crawler"
+  },
+  {
+    "make": "Redcat",
+    "model": "Ascent-18 Brushless",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "R3C-BL 2-in-1 ESC and receiver"
+      },
+      {
+        "slot": "motor",
+        "name": "3450Kv brushless"
+      },
+      {
+        "slot": "steering servo",
+        "name": "4kg metal gear"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-ascent-18-brushless-1-18-scale-brushless-electric-rock-crawler"
+  },
+  {
+    "make": "Redcat",
+    "model": "Ascent-18 Scout II Brushless",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "R3C-BL 2-in-1 ESC and receiver"
+      },
+      {
+        "slot": "motor",
+        "name": "3450Kv brushless"
+      },
+      {
+        "slot": "steering servo",
+        "name": "4kg metal gear"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-ascent-18-international-scout-ii-brushless-1-18-scale-brushed-electric-rock-crawler"
+  },
+  {
+    "make": "Redcat",
+    "model": "Everest Gen7 Pro",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A brushed",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "550 brushed"
+      },
+      {
+        "slot": "steering servo",
+        "name": "15kg metal gear"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/everest-gen7-pro"
+  },
+  {
+    "make": "Redcat",
+    "model": "Everest Gen7 Sport",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A brushed",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "550 brushed"
+      },
+      {
+        "slot": "steering servo",
+        "name": "15kg metal gear",
+        "brand": "Hexfly"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/everest-gen7-sport"
+  },
+  {
+    "make": "Redcat",
+    "model": "Everest-10",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A brushed"
+      },
+      {
+        "slot": "motor",
+        "name": "RC540 54T brushed"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/everest-10-1-10-scale-crawler-2-4ghz"
+  },
+  {
+    "make": "Redcat",
+    "model": "Gen 9",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A brushed"
+      },
+      {
+        "slot": "motor",
+        "name": "RC550 17T brushed"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/gen9"
+  },
+  {
+    "make": "Redcat",
+    "model": "Kaiju",
+    "type": "truck",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "150A brushless",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "2100Kv brushless"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/kaiju"
+  },
+  {
+    "make": "Redcat",
+    "model": "Kaiju EXT",
+    "type": "truck",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "150A brushless",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "4068 2100Kv"
+      },
+      {
+        "slot": "steering servo",
+        "name": "25kg metal gear",
+        "brand": "Hexfly"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/kaijuext"
+  },
+  {
+    "make": "Redcat",
+    "model": "Lightning EPX Drift",
+    "type": "car",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A brushed"
+      },
+      {
+        "slot": "motor",
+        "name": "RC550 19T brushed"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/lightning-epx-drift"
+  },
+  {
+    "make": "Redcat",
+    "model": "Machete 4S",
+    "type": "truck",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "MAX10 SCT RTR 120A",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "3674 2950Kv"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-machete-4s-1-6-scale-brushless-electric-monster-truck"
+  },
+  {
+    "make": "Redcat",
+    "model": "Machete 6S",
+    "type": "truck",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "8BL150-RTR 150A",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "4074 2100Kv"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-machete-6s-1-6-scale-brushless-electric-monster-truck"
+  },
+  {
+    "make": "Redcat",
+    "model": "MT-18",
+    "type": "truck",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "2-in-1 brushed ESC and receiver"
+      },
+      {
+        "slot": "motor",
+        "name": "180 58T brushed"
+      },
+      {
+        "slot": "steering servo",
+        "name": "HX-M4K",
+        "brand": "Hexfly"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-mt18-1-18-scale-brushed-electric-monster-truck"
+  },
+  {
+    "make": "Redcat",
+    "model": "Rampage Chimera",
+    "type": "car",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "engine",
+        "name": "HY 30cc 2-stroke"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/rampage-chimera"
+  },
+  {
+    "make": "Redcat",
+    "model": "Rampage MT V3",
+    "type": "truck",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "engine",
+        "name": "32cc 2-stroke"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/rampage-mt-v3-1-5-scale-gas-monster-truck"
+  },
+  {
+    "make": "Redcat",
+    "model": "Rampage XT",
+    "type": "truck",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "engine",
+        "name": "HY 30cc 2-stroke"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/rampage-xt"
+  },
+  {
+    "make": "Redcat",
+    "model": "Valkyrie MT",
+    "type": "truck",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "MAX10 SCT RTR 120A",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "3670 1950Kv"
+      },
+      {
+        "slot": "radio",
+        "name": "RTX-4C",
+        "brand": "Redcat"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-valkyrie-mt-rc-offroad-truck-1-10-4s-brushless-electric-truck"
+  },
+  {
+    "make": "Redcat",
+    "model": "Valkyrie TR",
+    "type": "truck",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "MAX10 SCT RTR 120A",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "3670 1950Kv"
+      },
+      {
+        "slot": "radio",
+        "name": "RTX-4C",
+        "brand": "Redcat"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-valkyrie-tr-rc-offroad-truggy-1-10-4s-brushless-electric-truggy"
+  },
+  {
+    "make": "Redcat",
+    "model": "Vertex-10",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "WP-10BL60",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "2812 1700Kv",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "steering servo",
+        "name": "HX-50BL",
+        "brand": "Hexfly"
+      },
+      {
+        "slot": "radio",
+        "name": "RTX-4C",
+        "brand": "Redcat"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-vertex-1-10-scale-brushless-electric-rock-crawler"
+  },
+  {
+    "make": "Redcat",
+    "model": "Vertex-10 Sport",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "WP-1060 brushed",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "550 42T brushed"
+      },
+      {
+        "slot": "steering servo",
+        "name": "HX-TS",
+        "brand": "Hexfly"
+      },
+      {
+        "slot": "radio",
+        "name": "RTX-4C",
+        "brand": "Redcat"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-vertex-10-sport-1-10-scale-brushed-electric-rock-crawler"
+  },
+  {
+    "make": "Redcat",
+    "model": "Vertex-10W",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "60A brushless"
+      },
+      {
+        "slot": "motor",
+        "name": "2812 1700Kv",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "steering servo",
+        "name": "HX-50BL",
+        "brand": "Hexfly"
+      },
+      {
+        "slot": "radio",
+        "name": "RTX-4C",
+        "brand": "Redcat"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-vertex-10w-1-10-scale-brushless-electric-rock-crawler-copy"
+  },
+  {
+    "make": "Redcat",
+    "model": "Vertex-6",
+    "type": "crawler",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Fusion RTR 2-in-1 motor and ESC",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "motor",
+        "name": "4269 1800Kv"
+      },
+      {
+        "slot": "steering servo",
+        "name": "HX-LS 70kg",
+        "brand": "Hexfly"
+      },
+      {
+        "slot": "radio",
+        "name": "RTX-4C",
+        "brand": "Redcat"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-vertex-6-large-scale-crawler"
+  },
+  {
+    "make": "Redcat",
+    "model": "Vigilante 8S",
+    "type": "truck",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "160A brushless"
+      },
+      {
+        "slot": "motor",
+        "name": "4985 1250Kv",
+        "brand": "Hobbywing"
+      },
+      {
+        "slot": "steering servo",
+        "name": "70kg"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/redcat-vigilante-8s-1-5-scale-brushless-monster-truck"
+  },
+  {
+    "make": "Redcat",
+    "model": "Volcano EPX",
+    "type": "truck",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "40A brushed"
+      },
+      {
+        "slot": "motor",
+        "name": "550 19T brushed"
+      }
+    ],
+    "source": "https://www.redcatracing.com/products/volcano-epx-1-10-scale-electric-monster-truck"
+  },
+  {
+    "make": "Team Associated",
+    "model": "Pro2 RT10SW",
+    "type": "car",
+    "aliases": [],
+    "version": "model 70024",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "brushless",
+        "brand": "Reedy"
+      },
+      {
+        "slot": "motor",
+        "name": "3300Kv brushless"
+      },
+      {
+        "slot": "radio",
+        "name": "XP120 DVC"
+      }
+    ],
+    "source": "https://60years.associatedelectrics.com/pro2-rt10sw-rtr-black/"
+  },
+  {
+    "make": "Team Associated",
+    "model": "Pro2 SC10SW",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 70041",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "brushless",
+        "brand": "Reedy"
+      },
+      {
+        "slot": "motor",
+        "name": "3300Kv brushless"
+      }
+    ],
+    "source": "https://60years.associatedelectrics.com/pro2-sc10sw-rtr-black/"
+  },
+  {
+    "make": "Team Associated",
+    "model": "Reflex 14MT",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 20174",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SC300-BL",
+        "brand": "Reedy"
+      },
+      {
+        "slot": "motor",
+        "name": "4500Kv brushless"
+      },
+      {
+        "slot": "radio",
+        "name": "XP120"
+      }
+    ],
+    "source": "https://60years.associatedelectrics.com/reflex-14mt-monster-truck-rtr/"
+  },
+  {
+    "make": "Team Associated",
+    "model": "SR10M Dirt Oval",
+    "type": "car",
+    "aliases": [],
+    "version": "model 70033",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "brushless",
+        "brand": "Reedy"
+      },
+      {
+        "slot": "motor",
+        "name": "3300Kv brushless"
+      }
+    ],
+    "source": "https://60years.associatedelectrics.com/sr10m-dirt-oval-rtr-blue/"
+  },
+  {
     "make": "Traxxas",
     "model": "4-Tec 2.0 Brushless",
     "type": "car",
