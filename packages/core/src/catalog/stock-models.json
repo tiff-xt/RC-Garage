@@ -1831,6 +1831,1346 @@
     "source": "https://www.horizonhobby.com/product/AXI01002.html"
   },
   {
+    "make": "BetaFPV",
+    "model": "Air65 II",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "Matrix 1S 5IN1 II FC"
+      },
+      {
+        "slot": "motor",
+        "name": "0702"
+      }
+    ],
+    "source": "https://betafpv.com/products/air65-ii-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Air75",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "0802SE"
+      },
+      {
+        "slot": "vtx",
+        "name": "Onboard 5.8G 25mw - 400mw VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "C03 Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/air75-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Air75 II",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "Matrix 1S 5IN1 II FC"
+      },
+      {
+        "slot": "motor",
+        "name": "0802"
+      }
+    ],
+    "source": "https://betafpv.com/products/air75-ii-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Aquila16",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1102 18000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "C02"
+      },
+      {
+        "slot": "receiver",
+        "name": "Serial ELRS 2.4G 3.0 Version"
+      }
+    ],
+    "source": "https://betafpv.com/products/aquila16-brushless-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Aquila20",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1103"
+      },
+      {
+        "slot": "vtx",
+        "name": "P1 Air Unit"
+      }
+    ],
+    "source": "https://betafpv.com/products/aquila20-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta65 Pro (1S)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "5A BLHeli ESC"
+      },
+      {
+        "slot": "motor",
+        "name": "0802 17500KV"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta65-pro-1s-brushless-bnf-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta65 Pro 2",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "0802 12000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "A01 AIO Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta65-pro-2-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta65X (2S)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F4 AIO 2S FC"
+      },
+      {
+        "slot": "motor",
+        "name": "0802 14000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "C01 Pro Micro Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta65x-2s-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta65X HD (2S)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F4 AIO 2S FC"
+      },
+      {
+        "slot": "motor",
+        "name": "0802 14000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "BETAFPV Nano HD Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta65x-hd-whoop-quadcopter-2s"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta75 Pro (1S)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "5A BLHeli ESC"
+      },
+      {
+        "slot": "motor",
+        "name": "0703 19000V"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta75-pro-1s-brushless-bnf-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta75 Pro 2",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "08028 12000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "A01 AIO Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta75-pro-2-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta75X (3S)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1103 8000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "Customized EOSV2 Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta75x-whoop-quadcopter-3s"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta75X (HD Digital VTX)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F405 12A AIO FC V3"
+      },
+      {
+        "slot": "motor",
+        "name": "1103 8000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "Modified Caddx Nebula Nano Kit"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta75x-whoop-quadcopter-hd-digital-vtx"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta75X HD (3S)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1103 8000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "CADDX Turtle V2"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta75x-hd-whoop-quadcopter-fpv-3s"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta85X (2-3S)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1105 6000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "Customized EOS2 Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta85x-fpv-whoop-quadcopter-2-3s"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta85X (4S)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F4 AIO 12A FC V2"
+      },
+      {
+        "slot": "motor",
+        "name": "1105 5000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "C01 Pro camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta85x-whoop-quadcopter-4s"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta85X (HD Digital VTX)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F405 12A AIO FC V3"
+      },
+      {
+        "slot": "motor",
+        "name": "1103 8000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "Modified Caddx Nebula Nano Kit"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta85x-whoop-quadcopter-hd-digital-vtx"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta85X 4K (4S)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1105 5000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "CADDX Tarsier 4K"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta85x-4k-whoop-quadcopter-4s"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta85X for Naked Camera",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1105 5000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "Betafpv EOS V2 Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta85x-whoop-quadcopter-for-naked-camera"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta85X HD (4S)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1105 5000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "Caddx Turtle V2 Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta85x-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta85X V2",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F4 AIO 12A FC V3"
+      },
+      {
+        "slot": "motor",
+        "name": "1105 5000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "M02 25-350mW 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Caddx Ant Analog FPV Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta85x-v2-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta95X (HD Digital VTX)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1106 4500KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "Nebula Pro"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta95x-whoop-quadcopter-hd-digital-vtx"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta95X for Naked Camera",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1106 4500KV"
+      },
+      {
+        "slot": "camera",
+        "name": "Betafpv EOS V2 Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta95x-whoop-quadcopter-for-naked-camera"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta95X V2",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F405 AIO 20A FC V3"
+      },
+      {
+        "slot": "motor",
+        "name": "1106 4500KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "M02 25-350mW 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "BETAFPV EOSV2 Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta95x-v2-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta95X V2 HD Digital VTX",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F405 AIO 20A FC V3"
+      },
+      {
+        "slot": "motor",
+        "name": "1106 4500KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "Caddx Nebula Nano HD System"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta95x-whoop-quadcopter-hd-digital-vtx-v2"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta95X V3",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "Toothpick F405 AIO 20A FC V4"
+      },
+      {
+        "slot": "motor",
+        "name": "1404 4500KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "M02 25-350mW 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Caddx Ant Customized Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta95x-v3-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Beta95X V3 (HD Digital VTX)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "Toothpick F405 AIO 20A FC V4"
+      },
+      {
+        "slot": "motor",
+        "name": "1404 4500KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "Caddx Nebula Nano HD System"
+      }
+    ],
+    "source": "https://betafpv.com/products/beta95x-v3-whoop-quadcopter-hd-digital-vtx"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Cetus Pro",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1102-18000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "C02 FPV Micro Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/cetus-pro-brushless-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Cetus X",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1103 11000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "C04 FPV Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/cetus-x-brushless-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Cetus X HD",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1103 11000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "Walksnail Avatar Mini HD VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Walksnail HD Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/cetus-x-hd-brushless-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "HX100 100mm",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1103 8000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "A01 25-200mW 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Customized EOSV2 Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/hx100-100mm-fpv-quad"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "HX100 SE",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1102 13500KV"
+      },
+      {
+        "slot": "camera",
+        "name": "C01 Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/hx100-se-fpv-quad"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "HX115 115mm",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1105 5000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "A01 25-200mW 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Caddx Kangaroo"
+      }
+    ],
+    "source": "https://betafpv.com/products/hx115-fpv-racing-drone"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "HX115 115mm HD",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1105 5000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "A01 25-200mW 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Caddx Baby Turtle Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/hx115-hd-micro-race-drone"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "HX115 LR",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1102-18000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "M02 25-350mW 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Caddx ANT camera"
+      },
+      {
+        "slot": "receiver",
+        "name": "Built-in ExpressLRS 2.4G Receiver"
+      }
+    ],
+    "source": "https://betafpv.com/products/hx115-lr-toothpick-drone"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "HX115 SE",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F4 1-2S 12A FC"
+      },
+      {
+        "slot": "motor",
+        "name": "1103"
+      }
+    ],
+    "source": "https://betafpv.com/products/hx115-se-fpv-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor65 (2022)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "0802SE"
+      },
+      {
+        "slot": "vtx",
+        "name": "M03 25-350mW VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "C03 FPV Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor65-brushless-whoop-quadcopter-1s"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor65 HD (1S)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F4 AIO 1S FC"
+      },
+      {
+        "slot": "motor",
+        "name": "0802SE 22000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "Betafpv Nano HD Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor65-hd-whoop-quadcopter-1s"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor65 Pro (2022)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "0802SE"
+      },
+      {
+        "slot": "vtx",
+        "name": "M03 25-350mW VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "C03 FPV Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor65-pro-brushless-whoop-quadcopter-1s"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor65 Pro II",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "Matrix 1S 5IN1 II FC"
+      },
+      {
+        "slot": "motor",
+        "name": "Racing 0802"
+      },
+      {
+        "slot": "vtx",
+        "name": "Onboard 25-400mW VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Air Camera"
+      },
+      {
+        "slot": "receiver",
+        "name": "Onboard Serial ELRS 2.4G"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor65-pro-ii-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor65 Pro II O4",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "Matrix 1S 3IN1 HD FC"
+      },
+      {
+        "slot": "motor",
+        "name": "0802 Freestyle Bushless"
+      },
+      {
+        "slot": "vtx",
+        "name": "DJI O4 Wide Air Unit"
+      },
+      {
+        "slot": "camera",
+        "name": "DJI O4 Wide Camera"
+      },
+      {
+        "slot": "receiver",
+        "name": "Onboard Serial ELRS 2.4G"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor65-pro-ii-o4-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor65 Pro O4",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "Matrix 1S 3IN1 HD FC"
+      },
+      {
+        "slot": "motor",
+        "name": "0802SE 19500KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "DJI O4 Air Unit"
+      },
+      {
+        "slot": "camera",
+        "name": "DJI O4 Camera"
+      },
+      {
+        "slot": "receiver",
+        "name": "Onboard Serial ELRS 2.4G"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor65-pro-o4-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor75 (2022)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "0802SE"
+      },
+      {
+        "slot": "vtx",
+        "name": "M03 25-350mW VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "C03 FPV Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor75-brushless-whoop-quadcopter-1s"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor75 Pro",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1102 21000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "C03 FPV Camera"
+      },
+      {
+        "slot": "receiver",
+        "name": "Integrated Serial ELRS 2.4G"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor75-pro-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor75 Pro (2022)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1102 22000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "M03"
+      },
+      {
+        "slot": "camera",
+        "name": "C03 FPV Camera"
+      },
+      {
+        "slot": "receiver",
+        "name": "Integrated Serial ELRS 2.4G"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor75-pro-brushless-whoop-quadcopter-2022"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor75 Pro II",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "Matrix 1S 5IN1 II FC"
+      },
+      {
+        "slot": "motor",
+        "name": "Freestyle 1102"
+      },
+      {
+        "slot": "vtx",
+        "name": "Onboard 25-400mW VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Air Camera"
+      },
+      {
+        "slot": "receiver",
+        "name": "Onboard Serial ELRS 2.4G"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor75-pro-ii-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor75 Pro II O4",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "Matrix 1S 3IN1 HD FC"
+      },
+      {
+        "slot": "motor",
+        "name": "Freestyle 1102"
+      },
+      {
+        "slot": "vtx",
+        "name": "DJI O4 Wide Air Unit"
+      },
+      {
+        "slot": "camera",
+        "name": "DJI O4 Wide Camera"
+      },
+      {
+        "slot": "receiver",
+        "name": "Onboard Serial ELRS 2.4G"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor75-pro-ii-o4-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor75 Pro O4",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "Matrix 1S 3IN1 HD FC"
+      },
+      {
+        "slot": "motor",
+        "name": "1102 22000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "DJI O4 Air Unit"
+      },
+      {
+        "slot": "camera",
+        "name": "DJI O4 Camera"
+      },
+      {
+        "slot": "receiver",
+        "name": "Onboard Serial ELRS 2.4G"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor75-pro-o4-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Meteor85 (2022)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F4 1S 12A FC"
+      },
+      {
+        "slot": "motor",
+        "name": "1103 11000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "M03 25-350mW VTX"
+      }
+    ],
+    "source": "https://betafpv.com/products/meteor85-brushless-whoop-quadcopter-2022"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Pavo Femto",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F4 2-3S 20A AIO FC"
+      },
+      {
+        "slot": "motor",
+        "name": "LAVA 1102"
+      },
+      {
+        "slot": "vtx",
+        "name": "DJI O4 Air Unit"
+      },
+      {
+        "slot": "camera",
+        "name": "DJI O4 Camera"
+      },
+      {
+        "slot": "receiver",
+        "name": "Onboard Serial ELRS 2.4G"
+      }
+    ],
+    "source": "https://betafpv.com/products/pavo-femto-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Pavo Pico II",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F4 2-3S 20A AIO FC"
+      },
+      {
+        "slot": "motor",
+        "name": "LAVA 1102"
+      }
+    ],
+    "source": "https://betafpv.com/products/pavo-pico-ii-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Pavo25 V2",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F722 35A AIO V2"
+      },
+      {
+        "slot": "motor",
+        "name": "1506"
+      }
+    ],
+    "source": "https://betafpv.com/products/pavo25-v2-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Pavo35",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "F722 35A AIO V2"
+      },
+      {
+        "slot": "motor",
+        "name": "LAVA Series 2006"
+      }
+    ],
+    "source": "https://betafpv.com/products/pavo35-brushless-whoop-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "Pavo360",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "Black 2204-2400KV"
+      },
+      {
+        "slot": "receiver",
+        "name": "PNP/TBS Crossfire receiver"
+      }
+    ],
+    "source": "https://betafpv.com/products/pavo360-fpv-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "TWIG ET5 5\"",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1506 3000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "A01 25-200mW 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Caddx Ratel Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/twig-et5-5-toothpick-quad"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "TWIG Mutant 4\"",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1506 3000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "A01 25-200mW 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Caddx Ratel Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/twig-mutant-4-toothpick-quad"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "TWIG XL",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1404 3800KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "A03 400mW 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Caddx Ratel 2"
+      }
+    ],
+    "source": "https://betafpv.com/products/twig-xl-fpv-quad"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "X-Knight 3\" (HD Digital VTX)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1404 3800KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "Caddx Vista"
+      }
+    ],
+    "source": "https://betafpv.com/products/x-knight-3-toothpick-quad-hd-digital-vtx"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "X-Knight 360",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "2004 3000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "M02 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Caddx ANT Nano Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/x-knight-360-invisible-fpv-quadcopter"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "X-Knight 360 (HD Digital VTX)",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "2004 3000KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "Caddx Nebula Nano HD System"
+      }
+    ],
+    "source": "https://betafpv.com/products/x-knight-360-fpv-quadcopter-hd-digital-vtx"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "X-Knight 4\"",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1505 3600KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "A01 25-200mW 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Caddx Ratel Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/x-knight-4inch-toothpick-quad"
+  },
+  {
+    "make": "BetaFPV",
+    "model": "X-Knight 5\"",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "1805 1550KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "M02 5.8G VTX"
+      },
+      {
+        "slot": "camera",
+        "name": "Caddx Baby Ratel Camera"
+      }
+    ],
+    "source": "https://betafpv.com/products/x-knight-5-fpv-toothpick-quad"
+  },
+  {
     "make": "Blade",
     "model": "Bell 206 Jet Ranger 235 CP",
     "type": "helicopter",
@@ -1988,6 +3328,36 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/BLH01400.html"
+  },
+  {
+    "make": "Diatone",
+    "model": "Roma F7 6S",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "flight controller",
+        "name": "MAMBA MK4 F722 APP"
+      },
+      {
+        "slot": "esc",
+        "name": "MAMBA F65 128K"
+      },
+      {
+        "slot": "motor",
+        "name": "MAMBA TOKA 2808 1100KV"
+      },
+      {
+        "slot": "vtx",
+        "name": "MAMBA Ultra 1600"
+      },
+      {
+        "slot": "camera",
+        "name": "RUNCAM PHOENIX2"
+      }
+    ],
+    "source": "https://www.diatone.us/products/roma-f7-6s-pnp-bnf-drone"
   },
   {
     "make": "E-flite",
@@ -3638,6 +5008,54 @@
     "source": "https://www.horizonhobby.com/product/LOS03029.html"
   },
   {
+    "make": "NewBeeDrone",
+    "model": "Hummingbird RaceSpec V2",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Double N MOS"
+      },
+      {
+        "slot": "motor",
+        "name": "HMB RS 0702 30000KV RaceSpec"
+      },
+      {
+        "slot": "vtx",
+        "name": "SmartMax"
+      },
+      {
+        "slot": "camera",
+        "name": "BeeEye V2"
+      },
+      {
+        "slot": "receiver",
+        "name": "UART-based ELRS with WiFi settings"
+      }
+    ],
+    "source": "https://newbeedrone.com/products/hummingbird-racespec-v2-bnf-25mw-400mw-smartmax-vtx-2-4g-elrs"
+  },
+  {
+    "make": "NewBeeDrone",
+    "model": "Hummingbird V4.1",
+    "type": "drone",
+    "aliases": [],
+    "version": "the version on sale in December 2026",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "Hummingbird 0702 V2 30000KV"
+      },
+      {
+        "slot": "camera",
+        "name": "BeeEye V2"
+      }
+    ],
+    "source": "https://newbeedrone.com/products/hummingbird-v4-bnf-whoop-with-smartmax-400mw-vtx-elrs2-4g"
+  },
+  {
     "make": "Pro Boat",
     "model": "Sonicwake 36 V3",
     "type": "boat",
@@ -3801,6 +5219,106 @@
       }
     ],
     "source": "https://traxxas.com/bigfoot-4x4-bl-2s-67134-4"
+  },
+  {
+    "make": "Traxxas",
+    "model": "Blast",
+    "type": "boat",
+    "aliases": [],
+    "version": "model 38104-8",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Nautica",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "motor",
+        "name": "Stinger 540 20-turn",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "servo",
+        "name": "2056",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQ 2.4GHz",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "receiver",
+        "name": "6519",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/blast-38104-8"
+  },
+  {
+    "make": "Traxxas",
+    "model": "DCB M41 Widebody",
+    "type": "boat",
+    "aliases": [],
+    "version": "model 57046-4",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Velineon VXL-6s Marine",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "motor",
+        "name": "Velineon 540XL",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "servo",
+        "name": "2056",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQi 2.4GHz",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "receiver",
+        "name": "6533",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/dcb-m41-widebody-57046-4"
+  },
+  {
+    "make": "Traxxas",
+    "model": "Disruptor VXL-4s",
+    "type": "boat",
+    "aliases": [],
+    "version": "model 106064-4",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Velineon VXL-4s Marine",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "motor",
+        "name": "2300Kv brushless",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "servo",
+        "name": "2056",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQ 2.4GHz",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/disruptor-vxl-4s-106064-4"
   },
   {
     "make": "Traxxas",
@@ -3991,6 +5509,46 @@
       }
     ],
     "source": "https://traxxas.com/jato-4x4-vxl-4s-90386-4"
+  },
+  {
+    "make": "Traxxas",
+    "model": "LaTrax Rally",
+    "type": "car",
+    "aliases": [],
+    "version": "model 75054-5",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "370 brushed",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "steering servo",
+        "name": "2065",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/118-latrax-rally-75054-5"
+  },
+  {
+    "make": "Traxxas",
+    "model": "LaTrax Teton",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 76054-5",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "370 brushed",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "steering servo",
+        "name": "2065",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/118-latrax-teton-76054-5"
   },
   {
     "make": "Traxxas",
@@ -4261,6 +5819,66 @@
       }
     ],
     "source": "https://traxxas.com/mini-xrt-vxl-3s-108076-1"
+  },
+  {
+    "make": "Traxxas",
+    "model": "Nitro Slash",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 44056-3",
+    "parts": [
+      {
+        "slot": "engine",
+        "name": "TRX 3.3 Racing",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "steering servo",
+        "name": "2055",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQi 2.4GHz",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "receiver",
+        "name": "6533",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/nitro-slash-44056-3"
+  },
+  {
+    "make": "Traxxas",
+    "model": "Revo 3.3",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 53097-3",
+    "parts": [
+      {
+        "slot": "engine",
+        "name": "TRX 3.3 Racing",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "steering servo",
+        "name": "2075",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQi 2.4GHz 3-channel",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "receiver",
+        "name": "6533",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/revo-33-53097-3"
   },
   {
     "make": "Traxxas",
@@ -4714,6 +6332,36 @@
   },
   {
     "make": "Traxxas",
+    "model": "Spartan SR",
+    "type": "boat",
+    "aliases": [],
+    "version": "model 103076-4",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Velineon VXL-6s Marine",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "servo",
+        "name": "2056",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQi 2.4GHz",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "receiver",
+        "name": "6533",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/spartan-sr-103076-4"
+  },
+  {
+    "make": "Traxxas",
     "model": "Stampede 2WD Brushless",
     "type": "truck",
     "aliases": ["stampede 2wd"],
@@ -4866,6 +6514,36 @@
       }
     ],
     "source": "https://traxxas.com/stampede-4x4-brushless-67454-4"
+  },
+  {
+    "make": "Traxxas",
+    "model": "T-Maxx 3.3",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 49077-3",
+    "parts": [
+      {
+        "slot": "engine",
+        "name": "TRX 3.3 Racing",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "steering servo",
+        "name": "2070",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQi 2.4GHz 3-channel",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "receiver",
+        "name": "6533",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/t-maxx-33-49077-3"
   },
   {
     "make": "Traxxas",
