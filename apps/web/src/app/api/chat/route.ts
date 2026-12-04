@@ -1,3 +1,8 @@
+import {
+  collectSources,
+  stripCitationMarks,
+  type WebSource,
+} from "@rc-fleets/core";
 import { RemoteGarageRepository } from "@rc-fleets/db";
 import { createSupabaseBackend } from "@rc-fleets/db/supabase";
 import { createClient } from "@supabase/supabase-js";
@@ -10,7 +15,7 @@ import {
 } from "ai";
 import { z } from "zod";
 import { buildSystemPrompt, buildTools } from "@/lib/assistant";
-import { ownModel, sharedModel } from "@/lib/assistant-model";
+import { ownModel, ownSearchTools, sharedModel } from "@/lib/assistant-model";
 import {
   chatRequestSchema,
   DEFAULT_DAILY_LIMIT,
@@ -236,9 +241,11 @@ export async function POST(request: Request): Promise<Response> {
       : serverDay;
 
   const proposals: ChatProposal[] = [];
-  let text: string;
-  try {
-    const result = await generateText({
+  // Web search only on the person's own key: it is billed to them. The
+  // shared key never searches, so the site's free usage costs nothing more.
+  const searchTools = own ? ownSearchTools(own) : {};
+  const run = (withSearch: boolean) =>
+    generateText({
       model: own ? ownModel(own) : sharedModel(sharedKey),
       instructions: buildSystemPrompt(
         garage,
@@ -246,15 +253,39 @@ export async function POST(request: Request): Promise<Response> {
         today,
         userId,
         input.utcOffset,
+        withSearch,
       ),
       messages,
-      tools: buildTools(garage, focus, proposals, userId, input.utcOffset),
-      // Enough for a lookup or a proposal and then the written reply.
-      stopWhen: stepCountIs(4),
+      tools: {
+        ...buildTools(garage, focus, proposals, userId, input.utcOffset),
+        ...(withSearch ? searchTools : {}),
+      },
+      // Enough for a lookup or a proposal and then the written reply. Their
+      // own key gets room for several searches and reading the results.
+      stopWhen: stepCountIs(own ? 8 : 4),
       // One quick second try covers a blip without a long wait.
       maxRetries: 1,
+      // Groq's search results only come back in the raw response.
+      include: { responseBody: withSearch && own?.provider === "groq" },
     });
-    text = result.text.trim();
+  let text: string;
+  let sources: WebSource[] = [];
+  try {
+    let result: Awaited<ReturnType<typeof run>>;
+    const searching = Object.keys(searchTools).length > 0;
+    try {
+      result = await run(searching);
+    } catch (error) {
+      // Some older models refuse search alongside the garage tools. Answer
+      // without search rather than not at all; the prompt then says so.
+      const cause = RetryError.isInstance(error) ? error.lastError : error;
+      const status = APICallError.isInstance(cause) ? cause.statusCode : null;
+      if (!searching || status !== 400) throw error;
+      proposals.length = 0;
+      result = await run(false);
+    }
+    text = stripCitationMarks(result.text);
+    sources = collectSources(result.steps);
   } catch (error) {
     const cause = RetryError.isInstance(error) ? error.lastError : error;
     const status = APICallError.isInstance(cause) ? cause.statusCode : null;
@@ -278,14 +309,24 @@ export async function POST(request: Request): Promise<Response> {
         : "I could not come up with an answer to that. Try asking another way.";
   }
 
-  const answered = await supabase.from("messages").insert({
+  const answer = {
     id: crypto.randomUUID(),
     thread_id: threadId,
     role: "assistant",
     content: text,
     proposal: proposals.length > 0 ? proposals : null,
     proposal_status: proposals.length > 0 ? "pending" : null,
-  });
+    // Left out when there are none, so a database without the column yet
+    // still saves ordinary replies.
+    ...(sources.length > 0 ? { sources } : {}),
+  };
+  let answered = await supabase.from("messages").insert(answer);
+  if (answered.error && sources.length > 0) {
+    // A database that has not had the sources column added yet still gets
+    // the reply. The links are lost, never the answer.
+    const { sources: _left, ...plain } = answer;
+    answered = await supabase.from("messages").insert(plain);
+  }
   if (answered.error) {
     await undo();
     return fail("failed", 500);

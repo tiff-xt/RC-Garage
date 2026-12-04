@@ -67,6 +67,11 @@ Turborepo and pnpm workspaces. Node 22+, pnpm 10. React 19.
   flags anything not found in the person's text, and nothing is saved until
   they confirm on the review screen. One import per account on the shared
   key, counted in `garage_imports`; unlimited with a key of their own.
+- **Web search is for own keys only.** `ownSearchTools()` in
+  `lib/assistant-model.ts` adds the provider's search tool when a person
+  uses their own key. Never give the shared key a search tool: it would
+  bill the site. Sources shown under a reply come from `collectSources()`
+  in `packages/core`, which reads the search results, not the model's text.
 - **The chat proposes, the service saves.** Tools in
   `apps/web/src/lib/assistant.ts` return proposals. `savesItself()` in
   `lib/chat-types.ts` decides which save at once with an Undo and which

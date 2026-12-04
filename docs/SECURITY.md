@@ -20,6 +20,11 @@ the owner can check in the Supabase and Vercel dashboards.
 - **Chat and import** run on the server with the person's own access token,
   so the same access rules apply there. A person's own AI key is sent with
   the request, used once and never stored.
+- **Web search runs only on a person's own key**, through their provider's
+  own search tool, so it is billed to them. The shared key is never given a
+  search tool. The links shown under a reply are taken from the provider's
+  search results by the server (web addresses only, at most six), never from
+  the model's text, and saved in `messages.sources`.
 - **Guests** keep everything in their own browser. Nothing is sent.
 
 ## Limits that hold whatever a browser sends

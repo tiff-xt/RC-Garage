@@ -1,5 +1,6 @@
 "use client";
 
+import { MessageSources } from "./message-sources";
 import { brand } from "@rc-fleets/core";
 import { Button, buttonStyles, cn, Skeleton } from "@rc-fleets/ui";
 import {
@@ -851,6 +852,7 @@ export function ChatPanel({
               {message.role === "user" ? "You: " : "Assistant: "}
             </span>
             {message.content}
+            <MessageSources sources={message.sources} />
             {message.proposals.length > 0 ? (
               <ProposalCard
                 message={message}

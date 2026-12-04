@@ -1,4 +1,4 @@
-import { localDay } from "@rc-fleets/core";
+import { localDay, webSourcesSchema, type WebSource } from "@rc-fleets/core";
 import { z } from "zod";
 import {
   chatProposalSchema,
@@ -35,6 +35,8 @@ export interface ChatMessage {
   /** Changes the assistant prepared with this reply. */
   proposals: ChatProposal[];
   proposalStatus: ProposalStatus | null;
+  /** Web pages the reply was built from, when their own key searched. */
+  sources: WebSource[];
 }
 
 const threadRows = z.array(
@@ -55,6 +57,8 @@ const messageRows = z.array(
     // instead of breaking the whole conversation.
     proposal: z.unknown(),
     proposal_status: proposalStatusSchema.nullable(),
+    // Absent on databases from before sources were kept.
+    sources: z.unknown().optional(),
   }),
 );
 
@@ -83,20 +87,32 @@ export async function listThreads(vehicleId?: string): Promise<ChatThread[]> {
 }
 
 export async function listMessages(threadId: string): Promise<ChatMessage[]> {
-  const { data, error } = await client()
-    .from("messages")
-    .select("id, role, content, proposal, proposal_status")
-    .eq("thread_id", threadId)
-    .order("created_at", { ascending: true });
+  const read = (columns: string) =>
+    client()
+      .from("messages")
+      .select(columns)
+      .eq("thread_id", threadId)
+      .order("created_at", { ascending: true });
+  let { data, error } = await read(
+    "id, role, content, proposal, proposal_status, sources",
+  );
+  // A database that has not had the sources column added yet.
+  if (error && /sources/.test(error.message)) {
+    ({ data, error } = await read(
+      "id, role, content, proposal, proposal_status",
+    ));
+  }
   if (error) throw new Error(`Could not load messages: ${error.message}`);
   return messageRows.parse(data).map((row) => {
     const proposals = z.array(chatProposalSchema).safeParse(row.proposal);
+    const sources = webSourcesSchema.safeParse(row.sources);
     return {
       id: row.id,
       role: row.role,
       content: row.content,
       proposals: proposals.success ? proposals.data : [],
       proposalStatus: row.proposal_status,
+      sources: sources.success ? sources.data : [],
     };
   });
 }
