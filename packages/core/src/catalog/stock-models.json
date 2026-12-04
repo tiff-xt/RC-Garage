@@ -4386,6 +4386,99 @@
     "source": "https://www.horizonhobby.com/product/EFL17750.html"
   },
   {
+    "make": "Element RC",
+    "model": "Enduro Bushido+",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model 40126",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "16T brushed"
+      },
+      {
+        "slot": "steering servo",
+        "name": "1523MG",
+        "brand": "Reedy"
+      },
+      {
+        "slot": "radio",
+        "name": "FS-G4P",
+        "brand": "FlySky"
+      }
+    ],
+    "source": "https://60years.associatedelectrics.com/enduro-bushido-trail-truck-rtr-blue/"
+  },
+  {
+    "make": "Element RC",
+    "model": "Enduro Knightrunner",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model 40115",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SC480X",
+        "brand": "Reedy"
+      },
+      {
+        "slot": "motor",
+        "name": "16T brushed"
+      },
+      {
+        "slot": "radio",
+        "name": "XP130"
+      }
+    ],
+    "source": "https://60years.associatedelectrics.com/enduro-trail-truck-knightrunner-blue-rtr/"
+  },
+  {
+    "make": "Element RC",
+    "model": "Enduro Sendero HD",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model 40105",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SC480X",
+        "brand": "Reedy"
+      },
+      {
+        "slot": "motor",
+        "name": "16T brushed"
+      },
+      {
+        "slot": "steering servo",
+        "name": "1523MG",
+        "brand": "Reedy"
+      },
+      {
+        "slot": "radio",
+        "name": "XP130"
+      }
+    ],
+    "source": "https://60years.associatedelectrics.com/enduro-trail-truck-sendero-hd-rtr/"
+  },
+  {
+    "make": "Element RC",
+    "model": "Enduro Trailwalker Portal Plus",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model 40131",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "RX-21 2-in-1 ESC and receiver"
+      },
+      {
+        "slot": "motor",
+        "name": "14T brushed"
+      }
+    ],
+    "source": "https://60years.associatedelectrics.com/enduro-trailwalker-portal-plus-rtr/"
+  },
+  {
     "make": "FMS",
     "model": "Avanti 90mm EDF Anniversary",
     "type": "plane",
