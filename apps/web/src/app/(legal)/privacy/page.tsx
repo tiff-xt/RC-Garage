@@ -71,6 +71,12 @@ export default function PrivacyPage() {
           Messages you send to the chat assistant, and the replies it gives.
         </li>
         <li>
+          When you add a rig without picking it from the list of known models,
+          the make, model and type you typed, so we can add that model to the
+          list. These are kept apart from your garage and deleted with your
+          account.
+        </li>
+        <li>
           If you choose to add your own AI key, we do not store it. It is saved
           in your browser, sent to us with each chat message so the reply can be
           made, and not kept or logged afterwards.
