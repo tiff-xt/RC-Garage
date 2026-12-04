@@ -15,14 +15,15 @@
   },
   "dependencies": {
     "@rc-fleets/core": "workspace:*",
+    "@supabase/supabase-js": "^2.120.0",
     "drizzle-orm": "^0.45.4",
-    "zod": "^4.6.7",
-    "@supabase/supabase-js": "^2.120.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@opentelemetry/api": "1.10.0",
     "@types/node": "^22.0.0",
     "drizzle-kit": "^0.31.11",
-    "@electric-sql/pglite": "^0.6.1",
     "vitest": "^5.1.2"
   }
 }

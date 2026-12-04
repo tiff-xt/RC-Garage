@@ -26,6 +26,10 @@ the owner can check in the Supabase and Vercel dashboards.
   search results by the server (web addresses only, at most six), never from
   the model's text, and saved in `messages.sources`.
 - **Guests** keep everything in their own browser. Nothing is sent.
+- **Error reports** (Sentry, when `NEXT_PUBLIC_SENTRY_DSN` is set) carry no
+  user details, request headers, bodies or variable values, and every
+  string in them is redacted for keys, tokens, passwords, emails and share
+  links first. See `docs/ERRORS.md`.
 
 ## Limits that hold whatever a browser sends
 
