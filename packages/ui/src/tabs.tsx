@@ -16,6 +16,8 @@ export interface TabsProps<Id extends string> {
   onChange: (id: Id) => void;
   /** Shared with TabPanel so each tab and its panel point at each other. */
   baseId: string;
+  /** "sm" sits level with small buttons and filter controls. */
+  size?: "sm" | "md";
   className?: string;
 }
 
@@ -30,6 +32,7 @@ export function Tabs<Id extends string>({
   active,
   onChange,
   baseId,
+  size = "md",
   className,
 }: TabsProps<Id>) {
   const refs = useRef(new Map<Id, HTMLButtonElement>());
@@ -86,7 +89,10 @@ export function Tabs<Id extends string>({
             onChange(tab.id);
           }}
           className={cn(
-            "flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-fg-muted transition-colors hover:text-fg",
+            "flex flex-1 items-center justify-center rounded-full font-semibold whitespace-nowrap text-fg-muted transition-colors hover:text-fg",
+            size === "sm"
+              ? "min-h-9 gap-1.5 px-3.5 text-sm"
+              : "min-h-11 gap-2 px-5 text-[0.9375rem]",
             active === tab.id && "bg-surface text-fg shadow-card",
           )}
         >
