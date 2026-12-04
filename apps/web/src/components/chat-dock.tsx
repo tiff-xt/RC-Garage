@@ -85,7 +85,7 @@ export function ChatDock({
               <li key={starter}>
                 <button
                   type="button"
-                  className="glass min-h-11 rounded-full border border-border-strong px-4 text-[0.9375rem] font-semibold shadow-card transition-colors hover:bg-surface-raised"
+                  className="glass min-h-11 rounded-full border border-control px-4 text-[0.9375rem] font-semibold shadow-card transition-colors hover:bg-surface-raised"
                   onBlur={handleBlur}
                   // Phones do not move focus to a tapped button, so without
                   // this the box would blur and the starters would vanish
@@ -108,7 +108,7 @@ export function ChatDock({
         <form
           onSubmit={handleSubmit}
           aria-label={title}
-          className="glass pointer-events-auto mx-auto flex w-full max-w-2xl items-center gap-1 rounded-full border border-border-strong p-1.5 shadow-card"
+          className="glass pointer-events-auto mx-auto flex w-full max-w-2xl items-center gap-1 rounded-full border border-control p-1.5 shadow-card transition-colors has-[input:focus-visible]:border-secondary has-[input:focus-visible]:inset-ring has-[input:focus-visible]:inset-ring-secondary"
         >
           {byHand ? (
             <Button
@@ -142,7 +142,7 @@ export function ChatDock({
             }}
             onBlur={handleBlur}
             placeholder={placeholder}
-            className="min-h-11 w-full min-w-0 rounded-full bg-transparent px-2 text-base text-fg placeholder:text-fg-muted"
+            className="min-h-11 w-full min-w-0 rounded-full bg-transparent px-2 text-base text-fg placeholder:text-fg-muted focus-visible:shadow-none"
           />
           <Button
             variant="ghost"
@@ -201,7 +201,7 @@ export function ChatDockTeaser({
 }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-3 sm:bottom-6 sm:px-6 lg:left-(--sidebar-w)">
-      <div className="glass pointer-events-auto mx-auto flex w-full max-w-2xl items-center gap-1 rounded-full border border-border-strong p-1.5 shadow-card">
+      <div className="glass pointer-events-auto mx-auto flex w-full max-w-2xl items-center gap-1 rounded-full border border-control p-1.5 shadow-card">
         {byHand ? (
           <Button
             variant="ghost"

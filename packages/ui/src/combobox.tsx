@@ -182,7 +182,7 @@ export function ComboboxField<Suggestion extends ComboboxSuggestion>({
             setActive(-1);
           }}
           onKeyDown={handleKeyDown}
-          className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface py-0 pr-10 pl-3 text-base text-fg placeholder:text-fg-muted"
+          className="min-h-11 w-full min-w-0 rounded-control border border-control bg-surface py-0 pr-10 pl-3 text-base text-fg placeholder:text-fg-muted"
           {...props}
         />
         <svg
@@ -210,7 +210,7 @@ export function ComboboxField<Suggestion extends ComboboxSuggestion>({
           onMouseDown={(event) => {
             event.preventDefault();
           }}
-          className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-control border border-border-strong bg-surface p-1 shadow-card"
+          className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-control border border-control bg-surface p-1 shadow-card"
         >
           {matches.map((suggestion, index) => (
             // Keyboard use goes through the input, which owns focus and points
@@ -242,7 +242,7 @@ export function ComboboxField<Suggestion extends ComboboxSuggestion>({
           ))}
         </div>
         {nothingMatches ? (
-          <p className="absolute inset-x-0 top-full z-20 mt-1 rounded-control border border-border-strong bg-surface px-3 py-2.5 text-sm text-fg-muted shadow-card">
+          <p className="absolute inset-x-0 top-full z-20 mt-1 rounded-control border border-control bg-surface px-3 py-2.5 text-sm text-fg-muted shadow-card">
             Not in the list. It will be saved as you typed it.
           </p>
         ) : null}

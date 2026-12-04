@@ -269,7 +269,7 @@ function ProposalCard({
         : "Saved";
 
   return (
-    <div className="mt-3 flex flex-col gap-3 rounded-card border border-border-strong bg-surface-raised/60 p-4 text-fg">
+    <div className="mt-3 flex flex-col gap-3 rounded-card border border-control bg-surface-raised/60 p-4 text-fg">
       <ul className="flex flex-col gap-1.5">
         {message.proposals.map((proposal) => (
           <li key={describeProposal(proposal)} className="font-semibold">
@@ -895,7 +895,7 @@ export function ChatPanel({
 
       <form
         onSubmit={handleSubmit}
-        className="flex items-end gap-1 rounded-[1.75rem] border border-border-strong bg-surface-raised/60 p-1.5 has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-secondary"
+        className="flex items-end gap-1 rounded-[1.75rem] border border-control bg-surface-raised/60 p-1.5 transition-colors has-[textarea:focus-visible]:border-secondary has-[textarea:focus-visible]:shadow-[inset_0_0_0_1px_var(--color-secondary)]"
       >
         <label htmlFor={inputId} className="sr-only">
           Message
@@ -916,8 +916,8 @@ export function ChatPanel({
           autoFocus={compact && !initialMessage}
           placeholder={vehicleName ? `Message about ${vehicleName}` : "Message"}
           // Grows with what is typed, up to about five lines.
-          // The pill around it shows the focus ring, so the box inside has none.
-          className="field-sizing-content max-h-36 min-h-11 w-full min-w-0 resize-none rounded-3xl bg-transparent px-3 py-2.5 text-base text-fg outline-none placeholder:text-fg-muted"
+          // The pill around it shows focus on its own edge, so the box inside has none.
+          className="field-sizing-content max-h-36 min-h-11 w-full min-w-0 resize-none rounded-3xl bg-transparent px-3 py-2.5 text-base text-fg shadow-none outline-none placeholder:text-fg-muted focus-visible:shadow-none"
         />
         <Button
           type="submit"
