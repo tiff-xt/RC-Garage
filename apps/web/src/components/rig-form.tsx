@@ -33,6 +33,7 @@ import {
   type FieldErrors,
   type FormStatusState,
 } from "@/lib/forms";
+import { noteUnlistedModel } from "@/lib/model-requests";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeOptions } from "@/lib/vehicle-types";
 import { FormStatus } from "./form-status";
@@ -103,6 +104,7 @@ export function RigFormFields({
   onCancel,
 }: RigFormFieldsProps) {
   const router = useRouter();
+  const accountMode = useGarage()?.mode === "account";
   const [rows, setRows] = useState<SpecRow[]>(() =>
     Object.entries(vehicle?.specs ?? {}).map(([name, value]) => ({
       key: crypto.randomUUID(),
@@ -204,6 +206,15 @@ export function RigFormFields({
             .catch(() => undefined);
         }
         track("Stock Parts Added", { parts: parts.length });
+      }
+      // A new rig typed in by hand, on an account: note the model so the
+      // list of known models can grow to cover it.
+      if (!vehicle && !stock && accountMode && fields.model.trim()) {
+        noteUnlistedModel({
+          make: fields.make,
+          model: fields.model,
+          type: fields.type,
+        });
       }
       if (onSaved) onSaved(saved);
       else router.push(`/garage/${saved.id}`);

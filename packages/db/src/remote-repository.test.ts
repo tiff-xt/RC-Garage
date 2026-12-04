@@ -1247,4 +1247,33 @@ describe("remote garage repository on the real database setup", () => {
     ).toHaveLength(1);
     expect(await left("vehicles", GREG)).toBe(1);
   });
+
+  it("notes unlisted models for their owner only", async () => {
+    const HAL = "00000000-0000-4000-8000-0000000000a1";
+    const IDA = "00000000-0000-4000-8000-0000000000a2";
+    await db.query("insert into auth.users (id) values ($1), ($2)", [HAL, IDA]);
+    await sqlAs(
+      HAL,
+      "insert into model_requests (make, model, type) values ('Redcat', 'Gen 8', 'crawler')",
+    );
+    // A row cannot be pinned on someone else.
+    await sqlAs(
+      HAL,
+      "insert into model_requests (owner_id, model, type) values ($1, 'X', 'car')",
+      [IDA],
+    );
+    expect(await sqlAs(HAL, "select model from model_requests")).toHaveLength(
+      2,
+    );
+    expect(await sqlAs(IDA, "select model from model_requests")).toEqual([]);
+    await expect(
+      sqlAs(
+        null,
+        "insert into model_requests (model, type) values ('Y', 'car')",
+      ),
+    ).rejects.toThrow(/permission denied/);
+    await expect(sqlAs(HAL, "delete from model_requests")).rejects.toThrow(
+      /permission denied/,
+    );
+  });
 });
