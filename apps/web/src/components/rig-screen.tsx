@@ -8,6 +8,7 @@ import {
   selectBatteries,
   selectGarageRows,
   selectProfile,
+  stockModelFor,
   type Component,
   type Item,
   type VehicleType,
@@ -52,6 +53,7 @@ import { KeepReplacedCheckbox } from "./keep-checkbox";
 import { SpareRow } from "./spares";
 import { AddEntryForm, InstallPartForm, LogRunForm } from "./rig-forms";
 import { FirstSteps } from "./first-steps";
+import { RigManuals } from "./rig-manuals";
 import { RigReminders } from "./rig-reminders";
 import { RigSetups } from "./rig-setups";
 import { RigTodos } from "./rig-todos";
@@ -181,6 +183,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   const specs = Object.entries(vehicle.specs);
   const makeModel = [vehicle.make, vehicle.model].filter(Boolean).join(" ");
   const latest = history[0];
+  const stock = stockModelFor(vehicle);
   // The first-steps list is for someone new. If the other rigs in the
   // garage already have a part, a run and a reminder between them, there
   // is nothing left to teach.
@@ -549,6 +552,7 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
               onDelete={setDeleting}
             />
           </Card>
+          {stock ? <RigManuals model={stock} /> : null}
           <RigCostCard vehicle={vehicle} components={garage.data.components} />
           <RigSetups vehicle={vehicle} />
           <RigGallery vehicleId={vehicle.id} vehicleName={vehicle.name} />

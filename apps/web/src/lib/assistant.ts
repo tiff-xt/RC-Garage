@@ -16,6 +16,7 @@ import {
   type HistoryEntry,
   type Item,
   type Vehicle,
+  stockModelFor,
 } from "@rc-fleets/core";
 import { tool } from "ai";
 import { z } from "zod";
@@ -137,6 +138,35 @@ function rigDetails(
   ].filter(Boolean);
 }
 
+/**
+ * What the maker says about a known model: the facts read from its manual
+ * and where its documents are. Empty when the rig is not a known model.
+ */
+function stockNotes(vehicle: Vehicle): string {
+  const stock = stockModelFor(vehicle);
+  if (!stock) return "";
+  const facts = (stock.facts ?? [])
+    .map(
+      (fact) =>
+        `- ${fact.label}: ${fact.value}${fact.page ? ` (manual page ${String(fact.page)})` : ""}`,
+    )
+    .join("\n");
+  const docs = [
+    stock.docs?.manual ? `manual ${stock.docs.manual}` : "",
+    stock.docs?.explodedView ? `exploded views ${stock.docs.explodedView}` : "",
+    stock.docs?.partsList ? `parts list ${stock.docs.partsList}` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return [
+    `This rig is a stock ${stock.make} ${stock.model} (${stock.version}). It may have been changed since.`,
+    facts ? `From ${stock.make}'s manual for it:\n${facts}` : "",
+    docs ? `${stock.make}'s documents for it: ${docs}.` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 function describeFocusRig(
   data: GarageData,
   vehicle: Vehicle,
@@ -159,6 +189,7 @@ function describeFocusRig(
   return [
     `This conversation was opened from the page of the rig "${vehicle.name}". Unless the person names another rig, they mean this one.`,
     ...rigDetails(data, vehicle, now, offset),
+    stockNotes(vehicle),
     history ? `Its most recent history, newest first:\n${history}` : "",
   ]
     .filter(Boolean)
@@ -288,9 +319,10 @@ Rules:
 - When maintenance that has a reminder was done, use propose_complete_reminder, not propose_log_entry: it logs the work and restarts the count.
 - For questions about when something happened or what changed in a stretch of time ("when did I last...", "what did I change last month"), read the history lines below. If the answer could lie further back than they go, or the person asks about a range of dates, call get_history. Batteries and spares added, changed or removed are in the history too, under Gear. An empty garage of rigs does not mean an empty history.
 - Work out dates from today's date above. "Last month" is the calendar month before this one. If nothing was logged in the stretch asked about, say so and mention the most recent entries there are.
-- For specs, cost, reminders, to-dos or setups of a rig other than the one this conversation is about, call get_rig_details first.
+- For specs, cost, reminders, to-dos, setups or the maker's manual facts of a rig other than the one this conversation is about, call get_rig_details first.
+- For how-to and maintenance questions about a rig (oil weights, gearing, sizes, intervals), answer with the actual information, in this order: what the person's own garage says; then what the maker's manual says for that model, when given, naming the page; then your general RC knowledge, saying plainly that it is general and not specific to their rig. Point them to the manual's link only when none of these has the answer, or when the job needs the manual's drawings.
 - Prices are in US dollars. Add them up only from the figures given, and say when some parts have no price.
-- Only state facts about their rigs that appear in the data or in a tool result. If the garage does not have the answer, say so.
+- Only state facts about their own rigs (what is fitted, what was done, when) that appear in the data or in a tool result. If the garage does not have the answer, say so.
 - Batteries, especially lithium ones, and electronics can cause fires and injury. Where it matters, tell the person to check the manufacturer's limits. Do not invent specifications.
 - Stay on RC and this garage. Politely decline anything else.
 
@@ -458,6 +490,7 @@ export function buildTools(
         return {
           rig: vehicle.name,
           details: rigDetails(data, vehicle, new Date(), offset),
+          maker: stockNotes(vehicle) || undefined,
         };
       },
     }),

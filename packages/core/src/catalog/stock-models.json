@@ -6309,7 +6309,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/4-tec-20-nissan-240sx-brushless-93424-4"
+    "source": "https://traxxas.com/4-tec-20-nissan-240sx-brushless-93424-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-93424-4/2/93424-4-OM-EN-R00.pdf",
+      "explodedView": "https://traxxas.com/4-tec-20-nissan-240sx-brushless-93424-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -6344,7 +6348,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/4-tec-drift-ford-mustang-105237-4"
+    "source": "https://traxxas.com/4-tec-drift-ford-mustang-105237-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-105237-4/2/105237-4-Mustang%20Drift%20Car-OM-EN-R03.pdf",
+      "explodedView": "https://traxxas.com/4-tec-drift-ford-mustang-105237-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -6384,7 +6392,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/bandit-xl-5-with-battery-24254-8"
+    "source": "https://traxxas.com/bandit-xl-5-with-battery-24254-8",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-24254-8/2/24254-36254-37254-8-om-en-r00.pdf",
+      "explodedView": "https://traxxas.com/bandit-xl-5-with-battery-24254-8"
+    }
   },
   {
     "make": "Traxxas",
@@ -6419,7 +6431,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/bigfoot-4x4-bl-2s-67134-4"
+    "source": "https://traxxas.com/bigfoot-4x4-bl-2s-67134-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-67134-4/2/67134-4-om-en-r00.pdf",
+      "explodedView": "https://traxxas.com/bigfoot-4x4-bl-2s-67134-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -6454,7 +6470,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/blast-38104-8"
+    "source": "https://traxxas.com/blast-38104-8",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-38104-8/2/38104-8_kc3141-r02-blast-operating-instructions-web.pdf",
+      "explodedView": "https://traxxas.com/blast-38104-8"
+    }
   },
   {
     "make": "Traxxas",
@@ -6489,7 +6509,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/dcb-m41-widebody-57046-4"
+    "source": "https://traxxas.com/dcb-m41-widebody-57046-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-57046-4/2/57046-4-OM-EN-R09-DCB%20M41.pdf",
+      "explodedView": "https://traxxas.com/dcb-m41-widebody-57046-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -6519,7 +6543,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/disruptor-vxl-4s-106064-4"
+    "source": "https://traxxas.com/disruptor-vxl-4s-106064-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-106064-4/2/106064-4-om-en-r00-disruptor.pdf",
+      "explodedView": "https://traxxas.com/disruptor-vxl-4s-106064-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -6559,7 +6587,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/drag-slash-ford-mustang-94346-74"
+    "source": "https://traxxas.com/drag-slash-ford-mustang-94346-74",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-94346-74/2/94346-74-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/drag-slash-ford-mustang-94346-74"
+    }
   },
   {
     "make": "Traxxas",
@@ -6594,7 +6626,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/ford-fiesta-st-rally-bl-2s-74154-4"
+    "source": "https://traxxas.com/ford-fiesta-st-rally-bl-2s-74154-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-74154-4/2/74154-4-om-en-r02.pdf",
+      "explodedView": "https://traxxas.com/ford-fiesta-st-rally-bl-2s-74154-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -6634,7 +6670,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/ford-raptor-r-4x4-ultimate-101177-4"
+    "source": "https://traxxas.com/ford-raptor-r-4x4-ultimate-101177-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-101177-4/2/101177-4-OM-EN-R04.pdf",
+      "explodedView": "https://traxxas.com/ford-raptor-r-4x4-ultimate-101177-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -6669,7 +6709,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/funco-pro-scale-replica-109076-4"
+    "source": "https://traxxas.com/funco-pro-scale-replica-109076-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-109076-4/2/109076-4-OM-EN-R03.pdf",
+      "explodedView": "https://traxxas.com/funco-pro-scale-replica-109076-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -6709,7 +6753,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/jato-4x4-vxl-4s-90386-4"
+    "source": "https://traxxas.com/jato-4x4-vxl-4s-90386-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-90386-4/2/90386-4-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/jato-4x4-vxl-4s-90386-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -6729,7 +6777,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/118-latrax-rally-75054-5"
+    "source": "https://traxxas.com/118-latrax-rally-75054-5",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-75054-5/2/75054-5_om-n-en-r03.pdf",
+      "explodedView": "https://traxxas.com/118-latrax-rally-75054-5"
+    }
   },
   {
     "make": "Traxxas",
@@ -6749,7 +6801,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/118-latrax-teton-76054-5"
+    "source": "https://traxxas.com/118-latrax-teton-76054-5",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-76054-5/2/76064-5_latrax_desert_prerunner_owners_manual-r05-en.pdf",
+      "explodedView": "https://traxxas.com/118-latrax-teton-76054-5"
+    }
   },
   {
     "make": "Traxxas",
@@ -6789,7 +6845,34 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/maxx-89086-4"
+    "source": "https://traxxas.com/maxx-89086-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-89086-4/2/89086-4-OM-EN-R07.pdf",
+      "explodedView": "https://traxxas.com/maxx-89086-4",
+      "partsList": "https://traxxas.com/media/productattach/C-89086-4/3/89086-4_parts.pdf"
+    },
+    "facts": [
+      {
+        "label": "Diff oil",
+        "value": "50,000W silicone, front and rear",
+        "page": 25
+      },
+      {
+        "label": "Center drive oil",
+        "value": "20MM weight (Traxxas 5040)",
+        "page": 26
+      },
+      {
+        "label": "Shock oil",
+        "value": "60W",
+        "page": 23
+      },
+      {
+        "label": "Stock gearing",
+        "value": "23T pinion, 50T spur",
+        "page": 25
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -6829,7 +6912,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/maxx-slash-102076-4"
+    "source": "https://traxxas.com/maxx-slash-102076-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-102076-4/2/102076-4-OM-EN-R05.pdf",
+      "explodedView": "https://traxxas.com/maxx-slash-102076-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -6869,7 +6956,12 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/maxx-ultimate-89087-4"
+    "source": "https://traxxas.com/maxx-ultimate-89087-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-89087-4/2/89087-4-OM-EN-R02.pdf",
+      "explodedView": "https://traxxas.com/maxx-ultimate-89087-4",
+      "partsList": "https://traxxas.com/media/productattach/C-89087-4/3/89087-4_parts.pdf"
+    }
   },
   {
     "make": "Traxxas",
@@ -6909,7 +7001,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/mini-maxx-vx3-107454-1"
+    "source": "https://traxxas.com/mini-maxx-vx3-107454-1",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-107454-1/2/107454-1-OM-EN-R00.pdf",
+      "explodedView": "https://traxxas.com/mini-maxx-vx3-107454-1"
+    }
   },
   {
     "make": "Traxxas",
@@ -6944,7 +7040,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/mini-rally-vxl-ford-rs200-108046-1"
+    "source": "https://traxxas.com/mini-rally-vxl-ford-rs200-108046-1",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-108046-1/2/108046-1-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/mini-rally-vxl-ford-rs200-108046-1"
+    }
   },
   {
     "make": "Traxxas",
@@ -6979,7 +7079,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/mini-slash-4x4-108164-1"
+    "source": "https://traxxas.com/mini-slash-4x4-108164-1",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-108164-1/2/108164-1-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/mini-slash-4x4-108164-1"
+    }
   },
   {
     "make": "Traxxas",
@@ -7019,7 +7123,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/mini-xrt-vxl-3s-108076-1"
+    "source": "https://traxxas.com/mini-xrt-vxl-3s-108076-1",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-108076-1/2/108076-1-OM-EN-R04.pdf",
+      "explodedView": "https://traxxas.com/mini-xrt-vxl-3s-108076-1"
+    }
   },
   {
     "make": "Traxxas",
@@ -7049,7 +7157,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/nitro-slash-44056-3"
+    "source": "https://traxxas.com/nitro-slash-44056-3",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-44056-3/2/44056-3-KC25013-R00_Nitro_Slash_Owners.pdf",
+      "explodedView": "https://traxxas.com/nitro-slash-44056-3"
+    }
   },
   {
     "make": "Traxxas",
@@ -7079,7 +7191,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/revo-33-53097-3"
+    "source": "https://traxxas.com/revo-33-53097-3",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-53097-3/2/KC25008-R01-53097-3-Revo33-Owners.pdf",
+      "explodedView": "https://traxxas.com/revo-33-53097-3"
+    }
   },
   {
     "make": "Traxxas",
@@ -7114,7 +7230,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/rustler-2wd-brushless-37454-4"
+    "source": "https://traxxas.com/rustler-2wd-brushless-37454-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-37454-4/2/37454-4-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/rustler-2wd-brushless-37454-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -7154,7 +7274,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/rustler-2wd-xl-5-wbattery-37254-8"
+    "source": "https://traxxas.com/rustler-2wd-xl-5-wbattery-37254-8",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-37254-8/2/24254-36254-37254-8-om-en-r00_2.pdf",
+      "explodedView": "https://traxxas.com/rustler-2wd-xl-5-wbattery-37254-8"
+    }
   },
   {
     "make": "Traxxas",
@@ -7184,7 +7308,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/rustler-4x4-brushless-67464-4"
+    "source": "https://traxxas.com/rustler-4x4-brushless-67464-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-67464-4/2/67464-4-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/rustler-4x4-brushless-67464-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -7224,7 +7352,39 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/rustler-4x4-vxl-67376-4"
+    "source": "https://traxxas.com/rustler-4x4-vxl-67376-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-67376-4/2/67376-4-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/rustler-4x4-vxl-67376-4",
+      "partsList": "https://traxxas.com/media/productattach/C-67376-4/3/67376-4_parts.pdf"
+    },
+    "facts": [
+      {
+        "label": "Front diff oil",
+        "value": "30,000W silicone",
+        "page": 29
+      },
+      {
+        "label": "Rear diff",
+        "value": "Factory grease",
+        "page": 29
+      },
+      {
+        "label": "Shock oil",
+        "value": "50W front, 30W rear",
+        "page": 25
+      },
+      {
+        "label": "Stock gearing",
+        "value": "11T pinion, 54T spur",
+        "page": 28
+      },
+      {
+        "label": "Slipper pads",
+        "value": "Replace at 1.8 mm or thinner",
+        "page": 26
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -7264,7 +7424,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/rustler-4x4-vxl-ultimate-67097-4"
+    "source": "https://traxxas.com/rustler-4x4-vxl-ultimate-67097-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-67097-4/2/67097-4-OM-EN-R02.pdf",
+      "explodedView": "https://traxxas.com/rustler-4x4-vxl-ultimate-67097-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -7299,7 +7463,28 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/slash-2wd-brushless-58434-4"
+    "source": "https://traxxas.com/slash-2wd-brushless-58434-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-58434-4/2/58434-4-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/slash-2wd-brushless-58434-4"
+    },
+    "facts": [
+      {
+        "label": "Shock oil",
+        "value": "20W silicone (factory)",
+        "page": 25
+      },
+      {
+        "label": "Slipper pads",
+        "value": "Replace at 1.8 mm or thinner",
+        "page": 27
+      },
+      {
+        "label": "Motor service",
+        "value": "Every 10 to 15 runs",
+        "page": 27
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -7339,7 +7524,39 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/slash-2wd-xl-5-with-battery-58234-8"
+    "source": "https://traxxas.com/slash-2wd-xl-5-with-battery-58234-8",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-58234-8/2/58234-8-om-en-r00.pdf",
+      "explodedView": "https://traxxas.com/slash-2wd-xl-5-with-battery-58234-8",
+      "partsList": "https://traxxas.com/media/productattach/C-58234-8/3/58234-8_parts.pdf"
+    },
+    "facts": [
+      {
+        "label": "Stock gearing",
+        "value": "16T pinion, 90T spur",
+        "page": 24
+      },
+      {
+        "label": "Included speed gearing",
+        "value": "23T pinion, 86T spur",
+        "page": 24
+      },
+      {
+        "label": "Shock oil",
+        "value": "10W to 50W silicone",
+        "page": 24
+      },
+      {
+        "label": "Slipper pads",
+        "value": "Replace at 1.8 mm or thinner",
+        "page": 26
+      },
+      {
+        "label": "Motor service",
+        "value": "Every 10 to 15 runs",
+        "page": 26
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -7369,7 +7586,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/slash-4x4-bl-2s-68154-4"
+    "source": "https://traxxas.com/slash-4x4-bl-2s-68154-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-68154-4/2/68154-4-OM-EN-R02.pdf",
+      "explodedView": "https://traxxas.com/slash-4x4-bl-2s-68154-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -7409,7 +7630,34 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/slash-4x4-brushless-68454-4"
+    "source": "https://traxxas.com/slash-4x4-brushless-68454-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-68454-4/2/68454-4-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/slash-4x4-brushless-68454-4",
+      "partsList": "https://traxxas.com/media/productattach/C-68454-4/3/68454-4_parts.pdf"
+    },
+    "facts": [
+      {
+        "label": "Rear diff",
+        "value": "Factory grease",
+        "page": 26
+      },
+      {
+        "label": "Shock oil",
+        "value": "30W front, 20W rear",
+        "page": 24
+      },
+      {
+        "label": "Slipper pads",
+        "value": "Replace at 1.8 mm or thinner",
+        "page": 28
+      },
+      {
+        "label": "Motor service",
+        "value": "Every 10 to 15 runs",
+        "page": 28
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -7449,7 +7697,34 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/slash-4x4-vxl-68386-4"
+    "source": "https://traxxas.com/slash-4x4-vxl-68386-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-68386-4/2/68386-4-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/slash-4x4-vxl-68386-4",
+      "partsList": "https://traxxas.com/media/productattach/C-68386-4/3/68386-4_parts.pdf"
+    },
+    "facts": [
+      {
+        "label": "Front diff oil",
+        "value": "30,000W silicone",
+        "page": 28
+      },
+      {
+        "label": "Shock oil",
+        "value": "50W front, 40W rear",
+        "page": 24
+      },
+      {
+        "label": "Stock gearing",
+        "value": "13T pinion, 54T spur",
+        "page": 26
+      },
+      {
+        "label": "Slipper pads",
+        "value": "Replace at 1.8 mm or thinner",
+        "page": 25
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -7489,7 +7764,12 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/slash-4x4-vxl-ultimate-68277-4"
+    "source": "https://traxxas.com/slash-4x4-vxl-ultimate-68277-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-68277-4/2/68277-4-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/slash-4x4-vxl-ultimate-68277-4",
+      "partsList": "https://traxxas.com/media/productattach/C-68277-4/3/68277-4_parts.pdf"
+    }
   },
   {
     "make": "Traxxas",
@@ -7529,7 +7809,34 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/sledge-95096-4"
+    "source": "https://traxxas.com/sledge-95096-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-95096-4/2/95096-4-OM-EN-R04.pdf",
+      "explodedView": "https://traxxas.com/sledge-95096-4",
+      "partsList": "https://traxxas.com/media/productattach/C-95096-4/3/95096-4_parts.pdf"
+    },
+    "facts": [
+      {
+        "label": "Diff oil",
+        "value": "50,000W silicone, front and rear",
+        "page": 25
+      },
+      {
+        "label": "Center drive oil",
+        "value": "20MM weight (Traxxas 5040)",
+        "page": 26
+      },
+      {
+        "label": "Shock oil",
+        "value": "60W front, 50W rear",
+        "page": 23
+      },
+      {
+        "label": "Stock gearing",
+        "value": "13T pinion, 52T spur",
+        "page": 24
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -7559,7 +7866,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/spartan-sr-103076-4"
+    "source": "https://traxxas.com/spartan-sr-103076-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-103076-4/2/103076-4-OM-EN-R03-Spartan%20SR.pdf",
+      "explodedView": "https://traxxas.com/spartan-sr-103076-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -7599,7 +7910,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/stampede-2wd-brushless-136454-4"
+    "source": "https://traxxas.com/stampede-2wd-brushless-136454-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-136454-4/2/136454-4-OM-EN-R00.pdf",
+      "explodedView": "https://traxxas.com/stampede-2wd-brushless-136454-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -7639,7 +7954,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/stampede-2wd-xl-5-wbattery-36254-8"
+    "source": "https://traxxas.com/stampede-2wd-xl-5-wbattery-36254-8",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-36254-8/2/24254-36254-37254-8-om-en-r00_1.pdf",
+      "explodedView": "https://traxxas.com/stampede-2wd-xl-5-wbattery-36254-8"
+    }
   },
   {
     "make": "Traxxas",
@@ -7674,7 +7993,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/stampede-4x4-bl-2s-67154-4"
+    "source": "https://traxxas.com/stampede-4x4-bl-2s-67154-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-67154-4/2/67154-4-om-en-r02.pdf",
+      "explodedView": "https://traxxas.com/stampede-4x4-bl-2s-67154-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -7714,7 +8037,38 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/stampede-4x4-brushless-67454-4"
+    "source": "https://traxxas.com/stampede-4x4-brushless-67454-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-67454-4/2/67454-4-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/stampede-4x4-brushless-67454-4"
+    },
+    "facts": [
+      {
+        "label": "Front diff oil",
+        "value": "30,000W silicone",
+        "page": 26
+      },
+      {
+        "label": "Rear diff",
+        "value": "Factory grease",
+        "page": 26
+      },
+      {
+        "label": "Shock oil",
+        "value": "40W front, 50W rear",
+        "page": 24
+      },
+      {
+        "label": "Stock gearing",
+        "value": "14T pinion, 54T spur",
+        "page": 24
+      },
+      {
+        "label": "Motor service",
+        "value": "Every 10 to 15 runs",
+        "page": 28
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -7744,7 +8098,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/t-maxx-33-49077-3"
+    "source": "https://traxxas.com/t-maxx-33-49077-3",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-49077-3/2/KC25005-R01-49077-3-T-Maxx-TQi-Owners.pdf",
+      "explodedView": "https://traxxas.com/t-maxx-33-49077-3"
+    }
   },
   {
     "make": "Traxxas",
@@ -7784,7 +8142,33 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/trx-4-ford-bronco-92076-4"
+    "source": "https://traxxas.com/trx-4-ford-bronco-92076-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-92076-4/2/92076-4-OM-EN-R03.pdf",
+      "explodedView": "https://traxxas.com/trx-4-ford-bronco-92076-4"
+    },
+    "facts": [
+      {
+        "label": "Shock oil",
+        "value": "30W silicone",
+        "page": 25
+      },
+      {
+        "label": "Stock gearing",
+        "value": "11T pinion, 45T spur",
+        "page": 27
+      },
+      {
+        "label": "Overall ratio",
+        "value": "25.85 high, 64.64 low",
+        "page": 27
+      },
+      {
+        "label": "Motor service",
+        "value": "Every 10 to 15 runs",
+        "page": 30
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -7824,7 +8208,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/trx-4-ford-f-150-high-trail-edition-92046-4"
+    "source": "https://traxxas.com/trx-4-ford-f-150-high-trail-edition-92046-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-92046-4/2/92046-4-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/trx-4-ford-f-150-high-trail-edition-92046-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -7859,7 +8247,34 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/trx-4-land-rover-defender-82256-4"
+    "source": "https://traxxas.com/trx-4-land-rover-defender-82256-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-82256-4/2/82256-4-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/trx-4-land-rover-defender-82256-4",
+      "partsList": "https://traxxas.com/media/productattach/C-82256-4/3/82256-4_parts.pdf"
+    },
+    "facts": [
+      {
+        "label": "Shock oil",
+        "value": "30W silicone",
+        "page": 25
+      },
+      {
+        "label": "Stock gearing",
+        "value": "11T pinion, 45T spur",
+        "page": 27
+      },
+      {
+        "label": "Overall ratio",
+        "value": "25.85 high, 64.64 low",
+        "page": 27
+      },
+      {
+        "label": "Motor service",
+        "value": "Every 10 to 15 runs",
+        "page": 30
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -7899,7 +8314,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/trx-4-sport-82224-4"
+    "source": "https://traxxas.com/trx-4-sport-82224-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-82224-4/2/82224-4-Owners-Manual-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/trx-4-sport-82224-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -7929,7 +8348,18 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/trx-4m-land-rover-defender-97054-1"
+    "source": "https://traxxas.com/trx-4m-land-rover-defender-97054-1",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-97054-1/2/97054-1-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/trx-4m-land-rover-defender-97054-1"
+    },
+    "facts": [
+      {
+        "label": "Shock oil",
+        "value": "20W silicone",
+        "page": 20
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -7969,7 +8399,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/trx-6-flatbed-hauler-wwinch-88086-84"
+    "source": "https://traxxas.com/trx-6-flatbed-hauler-wwinch-88086-84",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-88086-84/2/88086-84-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/trx-6-flatbed-hauler-wwinch-88086-84"
+    }
   },
   {
     "make": "Traxxas",
@@ -8004,7 +8438,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/txc-4m-extreme-crawler-120074-1"
+    "source": "https://traxxas.com/txc-4m-extreme-crawler-120074-1",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-120074-1/2/120074-1-OM-EN-R00.pdf",
+      "explodedView": "https://traxxas.com/txc-4m-extreme-crawler-120074-1"
+    }
   },
   {
     "make": "Traxxas",
@@ -8044,7 +8482,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/unlimited-desert-racer-85086-4"
+    "source": "https://traxxas.com/unlimited-desert-racer-85086-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-85086-4/2/85086-4-OM-EN-R05.pdf",
+      "explodedView": "https://traxxas.com/unlimited-desert-racer-85086-4"
+    }
   },
   {
     "make": "Traxxas",
@@ -8084,7 +8526,39 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/x-maxx-77096-4"
+    "source": "https://traxxas.com/x-maxx-77096-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-77096-4/2/77096-4-OM-EN-R05.pdf",
+      "explodedView": "https://traxxas.com/x-maxx-77096-4",
+      "partsList": "https://traxxas.com/media/productattach/C-77096-4/3/77096-4_parts.pdf"
+    },
+    "facts": [
+      {
+        "label": "Front diff oil",
+        "value": "10,000W silicone",
+        "page": 29
+      },
+      {
+        "label": "Rear diff oil",
+        "value": "30,000W silicone",
+        "page": 29
+      },
+      {
+        "label": "Center drive oil",
+        "value": "20MM weight (Traxxas 5040)",
+        "page": 26
+      },
+      {
+        "label": "Shock oil",
+        "value": "30W silicone",
+        "page": 25
+      },
+      {
+        "label": "Wheel nut wrench",
+        "value": "17 mm",
+        "page": 7
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -8124,7 +8598,12 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/x-maxx-ultimate-77097-4"
+    "source": "https://traxxas.com/x-maxx-ultimate-77097-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-77097-4/2/77097-4-OM-EN-R06.pdf",
+      "explodedView": "https://traxxas.com/x-maxx-ultimate-77097-4",
+      "partsList": "https://traxxas.com/media/productattach/C-77097-4/3/77097-4_parts.pdf"
+    }
   },
   {
     "make": "Traxxas",
@@ -8159,7 +8638,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/xo-1-supercar-64077-3"
+    "source": "https://traxxas.com/xo-1-supercar-64077-3",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-64077-3/2/64077-3-OM-EN-R01.pdf",
+      "explodedView": "https://traxxas.com/xo-1-supercar-64077-3"
+    }
   },
   {
     "make": "Traxxas",
@@ -8199,7 +8682,39 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/xrt-78086-4"
+    "source": "https://traxxas.com/xrt-78086-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-78086-4/2/78086-4-OM-EN-R06.pdf",
+      "explodedView": "https://traxxas.com/xrt-78086-4",
+      "partsList": "https://traxxas.com/media/productattach/C-78086-4/3/78086-4_parts.pdf"
+    },
+    "facts": [
+      {
+        "label": "Front diff oil",
+        "value": "10,000W silicone",
+        "page": 29
+      },
+      {
+        "label": "Rear diff oil",
+        "value": "30,000W silicone",
+        "page": 29
+      },
+      {
+        "label": "Center drive oil",
+        "value": "20MM weight (Traxxas 5040)",
+        "page": 26
+      },
+      {
+        "label": "Shock oil",
+        "value": "30W front, 40W rear",
+        "page": 25
+      },
+      {
+        "label": "Wheel nut wrench",
+        "value": "17 mm",
+        "page": 7
+      }
+    ]
   },
   {
     "make": "Traxxas",
@@ -8239,6 +8754,11 @@
         "brand": "Traxxas"
       }
     ],
-    "source": "https://traxxas.com/xrt-ultimate-78097-4"
+    "source": "https://traxxas.com/xrt-ultimate-78097-4",
+    "docs": {
+      "manual": "https://traxxas.com/media/productattach/C-78097-4/2/78097-4-OM-EN-R07.pdf",
+      "explodedView": "https://traxxas.com/xrt-ultimate-78097-4",
+      "partsList": "https://traxxas.com/media/productattach/C-78097-4/3/78097-4_parts.pdf"
+    }
   }
 ]

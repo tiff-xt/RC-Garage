@@ -32,6 +32,29 @@ export interface StockPart {
   brand?: string;
 }
 
+/** The maker's own documents for a model. Links only: nothing is copied. */
+export interface StockDocs {
+  /** The owner's or instruction manual. */
+  manual?: string;
+  /** Exploded views: drawings of how the parts go together. */
+  explodedView?: string;
+  /** The list of parts with their part numbers. */
+  partsList?: string;
+}
+
+/**
+ * A fact read from the maker's manual, such as a diff oil weight. Facts,
+ * not the manual's wording, so the assistant can answer from them.
+ */
+export interface StockFact {
+  /** What it is, such as "Front diff oil". */
+  label: string;
+  /** As the manual gives it, such as "30,000 cSt". */
+  value: string;
+  /** The manual's page it is on, so the person can check it. */
+  page?: number;
+}
+
 export interface StockModel {
   make: string;
   model: string;
@@ -43,11 +66,13 @@ export interface StockModel {
   parts: readonly StockPart[];
   /** The maker's page the parts were read from. */
   source: string;
+  docs?: StockDocs;
+  facts?: readonly StockFact[];
 }
 
-export const stockModels: readonly StockModel[] = stockModelData.map(
-  (model) => ({ ...model, type: vehicleTypeSchema.parse(model.type) }),
-);
+export const stockModels: readonly StockModel[] = (
+  stockModelData as readonly (Omit<StockModel, "type"> & { type: string })[]
+).map((model) => ({ ...model, type: vehicleTypeSchema.parse(model.type) }));
 
 /** "Traxxas Slash 4X4 VXL": how a model is shown and searched. */
 export function stockModelLabel(model: StockModel): string {
@@ -76,4 +101,17 @@ export function findStockModel(text: string): StockModel | null {
     stockModels.find((model) => squash(stockModelLabel(model)) === wanted) ??
     null
   );
+}
+
+/**
+ * The known model a rig is, going by its make and model. Rigs added from
+ * the "find your model" list match exactly, and so do rigs typed in with
+ * the same names.
+ */
+export function stockModelFor(vehicle: {
+  make: string | null;
+  model: string | null;
+}): StockModel | null {
+  if (!vehicle.model?.trim()) return null;
+  return findStockModel(`${vehicle.make ?? ""} ${vehicle.model}`);
 }
