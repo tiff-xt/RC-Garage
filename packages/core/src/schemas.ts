@@ -61,6 +61,11 @@ export const reminderSchema = z.object({
   /** When the job was last done. Starts as the moment the reminder was made. */
   lastDoneAt: timestamp,
   createdAt: timestamp,
+  /**
+   * Put off until this day: the job is not counted as due before it. Null
+   * when it has not been put off. Doing the job clears it.
+   */
+  snoozedUntil: day.nullable().default(null),
 });
 export type Reminder = z.infer<typeof reminderSchema>;
 export const maxReminders = 30;
@@ -72,6 +77,8 @@ export const todoSchema = z.object({
   done: z.boolean(),
   createdAt: timestamp,
   doneAt: timestamp.nullable(),
+  /** Put off until this day, and left out of what needs attention before it. */
+  snoozedUntil: day.nullable().default(null),
 });
 export type Todo = z.infer<typeof todoSchema>;
 export const maxTodos = 100;
@@ -381,6 +388,16 @@ export type AddTodoInput = z.infer<typeof addTodoInputSchema>;
 
 export const todoRefSchema = z.object({ vehicleId: id, todoId: id });
 export type TodoRef = z.infer<typeof todoRefSchema>;
+
+/** Puts a reminder or a to-do off until a day, or brings it back with null. */
+export const snoozeInputSchema = z.object({
+  vehicleId: id,
+  /** Exactly one of these two says which thing is meant. */
+  reminderId: id.optional(),
+  todoId: id.optional(),
+  until: day.nullable(),
+});
+export type SnoozeInput = z.infer<typeof snoozeInputSchema>;
 
 export const updateVehicleInputSchema = z
   .object({

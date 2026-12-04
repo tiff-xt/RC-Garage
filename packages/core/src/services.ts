@@ -20,6 +20,7 @@ import {
   maxSetups,
   maxTodos,
   reminderRefSchema,
+  snoozeInputSchema,
   removePartInputSchema,
   saveSetupInputSchema,
   setFavoriteInputSchema,
@@ -53,6 +54,7 @@ import {
   type Setup,
   type SetupRef,
   type Todo,
+  type SnoozeInput,
   type TodoRef,
   type UpdateBatteryInput,
   type UpdateEntryInput,
@@ -521,6 +523,7 @@ export function createGarageService(
             id: newId(),
             lastDoneAt: timestamp,
             createdAt: timestamp,
+            snoozedUntil: null,
           })),
           setups: original.setups.map((setup) => ({ ...setup, id: newId() })),
           createdAt: timestamp,
@@ -1049,6 +1052,7 @@ export function createGarageService(
           everyDays: data.everyDays ?? null,
           lastDoneAt: timestamp,
           createdAt: timestamp,
+          snoozedUntil: null,
         };
         await tx.updateVehicle({
           ...vehicle,
@@ -1076,7 +1080,9 @@ export function createGarageService(
         await tx.updateVehicle({
           ...vehicle,
           reminders: vehicle.reminders.map((r) =>
-            r.id === reminder.id ? { ...r, lastDoneAt: timestamp } : r,
+            r.id === reminder.id
+              ? { ...r, lastDoneAt: timestamp, snoozedUntil: null }
+              : r,
           ),
           updatedAt: timestamp,
         });
@@ -1207,6 +1213,7 @@ export function createGarageService(
           done: false,
           createdAt: timestamp,
           doneAt: null,
+          snoozedUntil: null,
         };
         await tx.updateVehicle({
           ...vehicle,
@@ -1230,6 +1237,7 @@ export function createGarageService(
           ...current,
           done: !current.done,
           doneAt: current.done ? null : timestamp,
+          snoozedUntil: null,
         };
         await tx.updateVehicle({
           ...vehicle,
@@ -1237,6 +1245,45 @@ export function createGarageService(
           updatedAt: timestamp,
         });
         return next;
+      });
+    },
+
+    /**
+     * Puts a reminder or a to-do off until a day, so it stops counting as
+     * needing attention before then. Null brings it straight back.
+     */
+    async snooze(input: SnoozeInput): Promise<void> {
+      const data = snoozeInputSchema.parse(input);
+      const timestamp = now().toISOString();
+
+      await repo.transaction(async (tx) => {
+        const vehicle = await requireVehicle(tx, data.vehicleId);
+        if (data.reminderId !== undefined) {
+          if (!vehicle.reminders.some((r) => r.id === data.reminderId)) {
+            throw new ReminderNotFoundError(data.reminderId);
+          }
+          await tx.updateVehicle({
+            ...vehicle,
+            reminders: vehicle.reminders.map((r) =>
+              r.id === data.reminderId ? { ...r, snoozedUntil: data.until } : r,
+            ),
+            updatedAt: timestamp,
+          });
+          return;
+        }
+        if (
+          data.todoId === undefined ||
+          !vehicle.todos.some((t) => t.id === data.todoId)
+        ) {
+          throw new TodoNotFoundError(data.todoId ?? "");
+        }
+        await tx.updateVehicle({
+          ...vehicle,
+          todos: vehicle.todos.map((t) =>
+            t.id === data.todoId ? { ...t, snoozedUntil: data.until } : t,
+          ),
+          updatedAt: timestamp,
+        });
       });
     },
 

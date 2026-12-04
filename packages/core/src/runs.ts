@@ -1,3 +1,4 @@
+import { localDay } from "./batteries";
 import type { Reminder, VehicleEvent, VehicleType } from "./schemas";
 
 /*
@@ -37,8 +38,10 @@ export function runSummary(type: VehicleType, packs: number): string {
 export interface ReminderStatus {
   packsSince: number;
   daysSince: number;
-  /** Enough runs or days have passed. */
+  /** Enough runs or days have passed, and it has not been put off. */
   due: boolean;
+  /** It would be due, but has been put off until a later day. */
+  snoozed: boolean;
   /** Within a fifth of an interval of being due. */
   soon: boolean;
   /** Plain progress, such as "12 of 15 packs, 40 of 90 days". */
@@ -46,6 +49,20 @@ export interface ReminderStatus {
 }
 
 const dayMs = 86_400_000;
+
+/**
+ * True while something has been put off: until the morning of the day it
+ * was put off to, where the person is.
+ */
+export function isSnoozed(
+  item: { snoozedUntil: string | null },
+  now: Date,
+): boolean {
+  return (
+    item.snoozedUntil !== null &&
+    item.snoozedUntil > localDay(now.toISOString())
+  );
+}
 
 /** Where a reminder stands, from the rig's history and the current time. */
 export function reminderStatus(
@@ -71,10 +88,13 @@ export function reminderStatus(
     due ||= daysSince >= reminder.everyDays;
     soon ||= daysSince >= reminder.everyDays * 0.8;
   }
+  // Put off by the person: it waits, however many runs go by meanwhile.
+  const snoozed = due && isSnoozed(reminder, now);
   return {
     packsSince,
     daysSince,
-    due,
+    due: due && !snoozed,
+    snoozed,
     soon: soon && !due,
     progress: parts.join(", "),
   };

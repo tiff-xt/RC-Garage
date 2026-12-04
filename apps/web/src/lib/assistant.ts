@@ -52,7 +52,13 @@ function reminderLines(data: GarageData, vehicle: Vehicle, now: Date) {
   const events = data.events.filter((e) => e.vehicleId === vehicle.id);
   return vehicle.reminders.map((reminder) => {
     const status = reminderStatus(reminder, events, now);
-    const state = status.due ? "DUE" : status.soon ? "due soon" : "not due";
+    const state = status.due
+      ? "DUE"
+      : status.snoozed
+        ? `snoozed by the person until ${reminder.snoozedUntil ?? "later"}`
+        : status.soon
+          ? "due soon"
+          : "not due";
     return {
       reminder,
       status,

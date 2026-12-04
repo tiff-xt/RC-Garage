@@ -1,5 +1,5 @@
 import type { GarageData, Vehicle, VehicleEvent, VehicleType } from "./schemas";
-import { dueReminderCount, packsIn } from "./runs";
+import { dueReminderCount, isSnoozed, packsIn } from "./runs";
 import { compareEventsNewestFirst } from "./selectors";
 
 /*
@@ -24,7 +24,7 @@ export interface GarageRow {
   lastRunAt: string | undefined;
   /** Maintenance reminders that are due now. Always 0 for a sold rig. */
   dueCount: number;
-  /** To-dos not yet ticked off. */
+  /** To-dos not yet ticked off, leaving out any that have been put off. */
   openTodoCount: number;
   /** A sold rig is kept as a record, shown apart from the active ones. */
   sold: boolean;
@@ -109,7 +109,9 @@ export function selectGarageRows(
             watched.get(vehicle.id) ?? [],
             now,
           ),
-      openTodoCount: vehicle.todos.filter((todo) => !todo.done).length,
+      openTodoCount: vehicle.todos.filter(
+        (todo) => !todo.done && !isSnoozed(todo, now),
+      ).length,
       sold: isSold(vehicle),
       favorite: vehicle.favorite && !isSold(vehicle),
       searchText: [

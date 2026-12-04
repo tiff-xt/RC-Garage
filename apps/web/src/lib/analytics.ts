@@ -52,6 +52,9 @@ export interface AnalyticsEvents {
   "Reminder Added": { by: "runs" | "days" | "both" };
   "Reminder Done": { wasDue: boolean };
   "Reminder Deleted": Record<string, never>;
+  /** `how` is "1 week", "1 month", "3 months" or "date". */
+  "Item Snoozed": { kind: "reminder" | "todo"; how: string };
+  "Snooze Ended": { kind: "reminder" | "todo" };
   "Todo Added": Record<string, never>;
   "Todo Ticked": { done: boolean };
   "Entry Edited": Record<string, never>;
