@@ -27,7 +27,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA4312V4.html"
+    "source": "https://www.horizonhobby.com/product/ARA4312V4.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4312V4-MANUAL-ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4312V4_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -62,7 +66,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA7612T1.html"
+    "source": "https://www.horizonhobby.com/product/ARA7612T1.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7612_MANUAL_MULTI.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -97,7 +104,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA7617V2.html"
+    "source": "https://www.horizonhobby.com/product/ARA7617V2.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7615V2-ARA7617V2-Manual-MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7617V2-Exploded-View-MULTI.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -132,7 +143,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA7618.html"
+    "source": "https://www.horizonhobby.com/product/ARA7618.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7618_Manual_MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7618-Parts-Explosion-MULTI.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -162,7 +177,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA3521.html"
+    "source": "https://www.horizonhobby.com/product/ARA3521.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA3521_MANUAL_ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA3521_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -192,7 +211,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA3230ST1.html"
+    "source": "https://www.horizonhobby.com/product/ARA3230ST1.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA3230T1_MANUAL_MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA3230S_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -222,7 +245,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA3530.html"
+    "source": "https://www.horizonhobby.com/product/ARA3530.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA3530-MANUAL-ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA3530-EXPLODED-VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -252,7 +279,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA4302V4.html"
+    "source": "https://www.horizonhobby.com/product/ARA4302V4.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4302V4-MANUAL-ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4302V4_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -282,7 +313,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA2102.html"
+    "source": "https://www.horizonhobby.com/product/ARA2102.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA2102_MANUAL_MULTI.PDF",
+      "partsList": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA2102_PARTS_TECH_PACK_ML.PDF"
+    }
   },
   {
     "make": "Arrma",
@@ -317,7 +352,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA4315V4.html"
+    "source": "https://www.horizonhobby.com/product/ARA4315V4.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4315V4_MANUAL_MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4315V4_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -352,7 +391,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA4315V3.html"
+    "source": "https://www.horizonhobby.com/product/ARA4315V3.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4315V3_Manual_MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4315V3_Exploded_View_MULTI.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -387,7 +430,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA7615V2.html"
+    "source": "https://www.horizonhobby.com/product/ARA7615V2.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7615V2-ARA7617V2-Manual-MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7615V2-Exploded-View-MULTI.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -417,7 +464,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA2315.html"
+    "source": "https://www.horizonhobby.com/product/ARA2315.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA2315_MANUAL_ML.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -452,7 +502,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA4408V2.html"
+    "source": "https://www.horizonhobby.com/product/ARA4408V2.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4408V2_Manual-MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4408V2_Exploded_View_MULTI.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -487,7 +541,28 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://horizonhobby.com/product/1-8-kraton-6s-4x4-rtr-brushless-speed-truck-blue-orange/ARA8608V6T1.html"
+    "source": "https://horizonhobby.com/product/1-8-kraton-6s-4x4-rtr-brushless-speed-truck-blue-orange/ARA8608V6T1.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA8608V6-MANUAL-ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA8608V6_EXPLODED_VIEW.pdf"
+    },
+    "facts": [
+      {
+        "label": "Front and rear diff oil",
+        "value": "80,000 cSt",
+        "page": 17
+      },
+      {
+        "label": "Center diff oil",
+        "value": "100,000 cSt",
+        "page": 19
+      },
+      {
+        "label": "Shock oil",
+        "value": "1,300 cSt front and rear",
+        "page": 21
+      }
+    ]
   },
   {
     "make": "Arrma",
@@ -522,7 +597,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA8708V6.html"
+    "source": "https://www.horizonhobby.com/product/ARA8708V6.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA8708V6_MANUAL_ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA8708V6_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -557,7 +636,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA110002T1.html"
+    "source": "https://www.horizonhobby.com/product/ARA110002T1.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA110002-Manual-MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA110002-Exploded-Views.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -627,7 +710,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA7816.html"
+    "source": "https://www.horizonhobby.com/product/ARA7816.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7816-EXPLODED-VIEW.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7816-TECHNICAL-PACK.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -652,7 +739,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA2508.html"
+    "source": "https://www.horizonhobby.com/product/ARA2508.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA2508_MANUAL_ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA2508_TECH_PACK.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -687,7 +778,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA4404.html"
+    "source": "https://www.horizonhobby.com/product/ARA4404.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4404_MANUAL_MULTI.PDF",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4404_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -722,7 +817,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA7604V3.html"
+    "source": "https://www.horizonhobby.com/product/ARA7604V3.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7604V3_MANUAL_ML.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -757,7 +855,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA7604V2.html"
+    "source": "https://www.horizonhobby.com/product/ARA7604V2.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARRMA-6SV5-Manual-MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7604V2-Exploded_View.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -792,7 +894,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA7704V3.html"
+    "source": "https://www.horizonhobby.com/product/ARA7704V3.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7704V3-MANUAL-ML.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -822,7 +927,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA2304.html"
+    "source": "https://www.horizonhobby.com/product/ARA2304.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA2304_MANUAL_ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA2304_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -857,7 +966,28 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA8611V6.html"
+    "source": "https://www.horizonhobby.com/product/ARA8611V6.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA8611V6-MANUAL-ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA8611V6_EXPLODED_VIEW.pdf"
+    },
+    "facts": [
+      {
+        "label": "Front and rear diff oil",
+        "value": "80,000 cSt",
+        "page": 17
+      },
+      {
+        "label": "Center diff oil",
+        "value": "100,000 cSt",
+        "page": 19
+      },
+      {
+        "label": "Shock oil",
+        "value": "1,300 cSt front and rear",
+        "page": 21
+      }
+    ]
   },
   {
     "make": "Arrma",
@@ -892,7 +1022,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA4410V2.html"
+    "source": "https://www.horizonhobby.com/product/ARA4410V2.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4410V2_Manual-MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4410V2_Exploded_View_MULTI.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -927,7 +1061,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA5810.html"
+    "source": "https://www.horizonhobby.com/product/ARA5810.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA5810-Manual-MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA5810-Parts_Explosion_MULTI.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -987,7 +1125,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA3537.html"
+    "source": "https://www.horizonhobby.com/product/ARA3537.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA3537_MANUAL_ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA3537_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -1022,7 +1164,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA4437.html"
+    "source": "https://www.horizonhobby.com/product/ARA4437.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4437_MANUAL_ML.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -1052,7 +1197,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA4303V4.html"
+    "source": "https://www.horizonhobby.com/product/ARA4303V4.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4303V4_MANUAL_ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4303V4_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -1087,7 +1236,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA8707.html"
+    "source": "https://www.horizonhobby.com/product/ARA8707.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA8707-Manual-MULTI.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -1122,7 +1274,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA7707V6.html"
+    "source": "https://www.horizonhobby.com/product/ARA7707V6.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA7707V6_MANUAL_MULTI.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -1152,7 +1307,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA4306V4.html"
+    "source": "https://www.horizonhobby.com/product/ARA4306V4.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4306V4_MANUAL_ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4306V4_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -1187,7 +1346,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA8606V5.html"
+    "source": "https://www.horizonhobby.com/product/ARA8606V5.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARRMA-6SV5-Manual-MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA8606V5-Exploded_View.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -1222,7 +1385,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA8406.html"
+    "source": "https://www.horizonhobby.com/product/ARA8406.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA8406_TLR_TUNED_TYPHON_MANUAL_MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA8406_TLR_TUNED_TYPHON_RTR_EXPLODED_VIEW_MULTI.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -1252,7 +1419,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA2306.html"
+    "source": "https://www.horizonhobby.com/product/ARA2306.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA2306_MANUAL_ML.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -1287,7 +1457,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA4319V3.html"
+    "source": "https://www.horizonhobby.com/product/ARA4319V3.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4319V3-Manual-MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/VENDETTA_3S_BLX_Exploded_View.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -1317,7 +1491,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA3505.html"
+    "source": "https://www.horizonhobby.com/product/ARA3505.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA3505-MANUAL-ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA3505_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Arrma",
@@ -1347,7 +1525,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/ARA4305V4.html"
+    "source": "https://www.horizonhobby.com/product/ARA4305V4.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4305V4_MANUAL_ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ARA4305V4_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Axial",
@@ -1377,7 +1559,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI00003.html"
+    "source": "https://www.horizonhobby.com/product/AXI00003.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI00003_MANUAL_EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI00003_EXPLODED_VIEW_MULTI.pdf"
+    }
   },
   {
     "make": "Axial",
@@ -1412,7 +1598,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI-1207.html"
+    "source": "https://www.horizonhobby.com/product/AXI-1207.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI-1207_MANUAL_ML.pdf"
+    }
   },
   {
     "make": "Axial",
@@ -1441,7 +1630,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI03005.html"
+    "source": "https://www.horizonhobby.com/product/AXI03005.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI03005-Manual-EN.pdf"
+    }
   },
   {
     "make": "Axial",
@@ -1476,7 +1668,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI-2062.html"
+    "source": "https://www.horizonhobby.com/product/AXI-2062.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI-2062-MANUAL-EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI-2062-EXPLODED-VIEW.pdf"
+    }
   },
   {
     "make": "Axial",
@@ -1511,7 +1707,23 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI-1375.html"
+    "source": "https://www.horizonhobby.com/product/AXI-1375.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI-1375_MANUAL_EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI-1375_EXPLODED_VIEW.pdf"
+    },
+    "facts": [
+      {
+        "label": "Stock gearing",
+        "value": "14T pinion, 56T 32P spur",
+        "page": 10
+      },
+      {
+        "label": "Overall ratio",
+        "value": "47.2 with portal axles",
+        "page": 10
+      }
+    ]
   },
   {
     "make": "Axial",
@@ -1586,7 +1798,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI-2036.html"
+    "source": "https://www.horizonhobby.com/product/AXI-2036.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI-2036-AXI-3071-MANUAL-ML.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI-2036-AXI-3071-MANUAL-EXPLODED-VIEW.pdf"
+    }
   },
   {
     "make": "Axial",
@@ -1620,7 +1836,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI-2037.html"
+    "source": "https://www.horizonhobby.com/product/AXI-2037.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI-2037_MANUAL_EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI-2037_MANUAL_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Axial",
@@ -1655,7 +1875,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI03008V2.html"
+    "source": "https://www.horizonhobby.com/product/AXI03008V2.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI03008V2-MANUAL-EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI03008V2-EXPLODED-VIEW.pdf"
+    }
   },
   {
     "make": "Axial",
@@ -1689,7 +1913,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI-2443.html"
+    "source": "https://www.horizonhobby.com/product/AXI-2443.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI-2443-MANUAL-EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI-2443-EXPLODED-VIEW.pdf"
+    }
   },
   {
     "make": "Axial",
@@ -1748,7 +1976,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI00007.html"
+    "source": "https://www.horizonhobby.com/product/AXI00007.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI00007_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "Axial",
@@ -1773,7 +2004,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI05000.html"
+    "source": "https://www.horizonhobby.com/product/AXI05000.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI05000-Manual-EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI05000-Parts-Explosion.pdf"
+    }
   },
   {
     "make": "Axial",
@@ -1803,7 +2038,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI-1543.html"
+    "source": "https://www.horizonhobby.com/product/AXI-1543.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI-1543_MANUAL_MULTI.pdf"
+    }
   },
   {
     "make": "Axial",
@@ -1828,7 +2066,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/AXI01002.html"
+    "source": "https://www.horizonhobby.com/product/AXI01002.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI01002_MANUAL_EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/AXI01002_EXPLODED_VIEW_MULTI.pdf"
+    }
   },
   {
     "make": "BetaFPV",
@@ -3193,7 +3435,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/BLH0600.html"
+    "source": "https://www.horizonhobby.com/product/BLH0600.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/BLH0600-BLH0650-MANUAL-EN.pdf"
+    }
   },
   {
     "make": "Blade",
@@ -3213,7 +3458,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/BLH01250.html"
+    "source": "https://www.horizonhobby.com/product/BLH01250.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/BLH01250%20Eclipse%20360%20BNF%20Basic%20Manual_EN.pdf"
+    }
   },
   {
     "make": "Blade",
@@ -3233,7 +3481,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/BLH01250B.html"
+    "source": "https://www.horizonhobby.com/product/BLH01250B.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/BLH01250B_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "Blade",
@@ -3257,7 +3508,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/BLH6150.html"
+    "source": "https://www.horizonhobby.com/product/BLH6150.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/BLH6150-manual-EN.pdf"
+    }
   },
   {
     "make": "Blade",
@@ -3277,7 +3531,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/BLH01550.html"
+    "source": "https://www.horizonhobby.com/product/BLH01550.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/BLH01550_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "Blade",
@@ -3302,7 +3559,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/BLH01600.html"
+    "source": "https://www.horizonhobby.com/product/BLH01600.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/BLH01600_BLH01650_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "Blade",
@@ -3327,7 +3587,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/BLH01400.html"
+    "source": "https://www.horizonhobby.com/product/BLH01400.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/BLH01400_BLH01450_MANUAL_ML.pdf"
+    }
   },
   {
     "make": "Diatone",
@@ -3377,7 +3640,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL02950.html"
+    "source": "https://www.horizonhobby.com/product/EFL02950.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL02950_EFL02975_MANUAL_ML.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3397,7 +3663,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL011500.html"
+    "source": "https://www.horizonhobby.com/product/EFL011500.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL01150-Manual-EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3417,7 +3686,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL-1493.html"
+    "source": "https://www.horizonhobby.com/product/EFL-1493.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL-1492_1493_1495_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3441,7 +3713,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL370001.html"
+    "source": "https://www.horizonhobby.com/product/EFL370001.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL370001_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3461,7 +3736,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL-3726.html"
+    "source": "https://www.horizonhobby.com/product/EFL-3726.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL-3726_EFL-3727_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3481,7 +3759,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL12750.html"
+    "source": "https://www.horizonhobby.com/product/EFL12750.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL12750-Manual-EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3499,7 +3780,10 @@
         "name": "AR637T"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL124500.html"
+    "source": "https://www.horizonhobby.com/product/EFL124500.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL124500-manual-EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3519,7 +3803,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL013550.html"
+    "source": "https://www.horizonhobby.com/product/EFL013550.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL013550_MANUAL_MULTI.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3539,7 +3826,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL15950.html"
+    "source": "https://www.horizonhobby.com/product/EFL15950.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL-Cirrus-1.5m-V2-Manual-EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3559,7 +3849,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL14850.html"
+    "source": "https://www.horizonhobby.com/product/EFL14850.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL-Commander-MPD-1.4m-Manual-EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3578,7 +3871,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL32250.html"
+    "source": "https://www.horizonhobby.com/product/EFL32250.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL32250-EFL32275-MANUAL-EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3597,7 +3893,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL01650.html"
+    "source": "https://www.horizonhobby.com/product/EFL01650.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL01650_MANUAL-MULTI.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3617,7 +3916,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL32050.html"
+    "source": "https://www.horizonhobby.com/product/EFL32050.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL32050_EFL32075_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3637,7 +3939,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL12550.html"
+    "source": "https://www.horizonhobby.com/product/EFL12550.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL12550-Manual-Eng.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3657,7 +3962,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL15750.html"
+    "source": "https://www.horizonhobby.com/product/EFL15750.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL15750_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3677,7 +3985,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL13350.html"
+    "source": "https://www.horizonhobby.com/product/EFL13350.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL13350_EFL13375_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3697,7 +4008,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL01950.html"
+    "source": "https://www.horizonhobby.com/product/EFL01950.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL01950_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3722,7 +4036,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL-13350.html"
+    "source": "https://www.horizonhobby.com/product/EFL-13350.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL-13350_EFL-13380_MANUAL_ML.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3742,7 +4059,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL05050.html"
+    "source": "https://www.horizonhobby.com/product/EFL05050.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL05050_EFL05075_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3767,7 +4087,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL178500.html"
+    "source": "https://www.horizonhobby.com/product/EFL178500.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL178500_Thunderbird_F16_70mm_Manual_MULTI.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3791,7 +4114,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL87950.html"
+    "source": "https://www.horizonhobby.com/product/EFL87950.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL87950_Manual_MULTI.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3811,7 +4137,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL18550.html"
+    "source": "https://www.horizonhobby.com/product/EFL18550.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/F4U-4-Corsair-1.2m-Manual-DE.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3831,7 +4160,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL020550.html"
+    "source": "https://www.horizonhobby.com/product/EFL020550.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL020550_MANUAL_DE.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3851,7 +4183,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL-3134.html"
+    "source": "https://www.horizonhobby.com/product/EFL-3134.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL-3134_EFL-3133_Manual_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3871,7 +4206,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL0950.html"
+    "source": "https://www.horizonhobby.com/product/EFL0950.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL0950_Manual_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3895,7 +4233,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL015001.html"
+    "source": "https://www.horizonhobby.com/product/EFL015001.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL015001_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3915,7 +4256,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL02450.html"
+    "source": "https://www.horizonhobby.com/product/EFL02450.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL02450-EFL02475-MANUAL-ML.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3934,7 +4278,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL36500.html"
+    "source": "https://www.horizonhobby.com/product/EFL36500.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL36500-Manual-EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3954,7 +4301,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL013850.html"
+    "source": "https://www.horizonhobby.com/product/EFL013850.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL013850-EFL013875-MANUAL-ML.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3974,7 +4324,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL08450.html"
+    "source": "https://www.horizonhobby.com/product/EFL08450.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL08450_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -3994,7 +4347,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL-3359.html"
+    "source": "https://www.horizonhobby.com/product/EFL-3359.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL-3359_EFL-3360_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4014,7 +4370,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL089500.html"
+    "source": "https://www.horizonhobby.com/product/EFL089500.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL089500_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4034,7 +4393,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL14950.html"
+    "source": "https://www.horizonhobby.com/product/EFL14950.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL14975-EFL14950-MANUAL-EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4054,7 +4416,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL10950.html"
+    "source": "https://www.horizonhobby.com/product/EFL10950.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL10950_EFL10975_MANUAL_MULTI.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4074,7 +4439,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL0350.html"
+    "source": "https://www.horizonhobby.com/product/EFL0350.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL0350_MANUAL_MULTI.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4094,7 +4462,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL08750.html"
+    "source": "https://www.horizonhobby.com/product/EFL08750.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL08750_EFL08775_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4114,7 +4485,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL10750.html"
+    "source": "https://www.horizonhobby.com/product/EFL10750.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL10750_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4134,7 +4508,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL20550.html"
+    "source": "https://www.horizonhobby.com/product/EFL20550.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL20550_EFL20575_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4154,7 +4531,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL02550.html"
+    "source": "https://www.horizonhobby.com/product/EFL02550.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL02550_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4173,7 +4553,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL08250.html"
+    "source": "https://www.horizonhobby.com/product/EFL08250.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL08250-Manual-EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4193,7 +4576,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL18350.html"
+    "source": "https://www.horizonhobby.com/product/EFL18350.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL18350_MANUAL_ML.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4213,7 +4599,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL-3352.html"
+    "source": "https://www.horizonhobby.com/product/EFL-3352.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL-3352_EFL-3353_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4233,7 +4622,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL105250B.html"
+    "source": "https://www.horizonhobby.com/product/EFL105250B.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL105250B-Manual_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4258,7 +4650,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL71750.html"
+    "source": "https://www.horizonhobby.com/product/EFL71750.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/270976.1%20EFL%20Turbo%20Timber%20SWS%202.0m%20Manual%20MULTI.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4278,7 +4673,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL23850.html"
+    "source": "https://www.horizonhobby.com/product/EFL23850.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL23850_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4298,7 +4696,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL14050.html"
+    "source": "https://www.horizonhobby.com/product/EFL14050.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL14050_INSTRUCTION_MANUAL_MULTI.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4318,7 +4719,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL120050.html"
+    "source": "https://www.horizonhobby.com/product/EFL120050.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL120050_EFL120075_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4338,7 +4742,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL07750.html"
+    "source": "https://www.horizonhobby.com/product/EFL07750.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL07750_EFL07775_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4363,7 +4770,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL077500.html"
+    "source": "https://www.horizonhobby.com/product/EFL077500.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/EFL077500_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "E-flite",
@@ -4383,7 +4793,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/EFL17750.html"
+    "source": "https://www.horizonhobby.com/product/EFL17750.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/Smart%20Viper%2090mm%20EDF%20Manual_EN.pdf"
+    }
   },
   {
     "make": "ECX",
@@ -4442,7 +4855,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://horizonhobby.com/product/1-10-ruckus-4wd-monster-truck-brushed-rtr-blue-yellow/ECX03042.html"
+    "source": "https://horizonhobby.com/product/1-10-ruckus-4wd-monster-truck-brushed-rtr-blue-yellow/ECX03042.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ECX03012_Manual_DE.pdf"
+    }
   },
   {
     "make": "ECX",
@@ -4467,7 +4883,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://horizonhobby.com/product/1-10-torment-2wd-sct-brushed-rtr/ECX03433.html"
+    "source": "https://horizonhobby.com/product/1-10-torment-2wd-sct-brushed-rtr/ECX03433.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/ECX03433-Manual-DE.pdf"
+    }
   },
   {
     "make": "Element RC",
@@ -4578,7 +4997,10 @@
         "name": "3670-KV1950"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/FMM150PRD.html"
+    "source": "https://www.horizonhobby.com/product/FMM150PRD.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/FMM150PRD_MANUAL_ML.pdf"
+    }
   },
   {
     "make": "FMS",
@@ -4614,7 +5036,10 @@
         "name": "3948-900Kv Outrunner"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/FMM134PVDX.html"
+    "source": "https://www.horizonhobby.com/product/FMM134PVDX.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/FMM134PVDX_MANUAL_MULTI.pdf"
+    }
   },
   {
     "make": "FMS",
@@ -4671,7 +5096,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/HAN-3448.html"
+    "source": "https://www.horizonhobby.com/product/HAN-3448.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/HAN-3447_HAN-3448_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "Hangar 9",
@@ -4690,7 +5118,10 @@
         "name": "4250-600Kv Outrunner"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/HAN3180.html"
+    "source": "https://www.horizonhobby.com/product/HAN3180.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/HAN3180_Manual_MULTI.pdf"
+    }
   },
   {
     "make": "Hangar 9",
@@ -4710,7 +5141,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/HAN5175.html"
+    "source": "https://www.horizonhobby.com/product/HAN5175.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/HAN5005_HAN5175_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "Hangar 9",
@@ -4729,7 +5163,10 @@
         "name": "50-Size Outrunner"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/HAN4775.html"
+    "source": "https://www.horizonhobby.com/product/HAN4775.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/HAN4775-Manual-MULTI.pdf"
+    }
   },
   {
     "make": "Hangar 9",
@@ -4754,7 +5191,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/HAN15075CB.html"
+    "source": "https://www.horizonhobby.com/product/HAN15075CB.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/HAN15075-HAN15040-MANUAL-EN.pdf"
+    }
   },
   {
     "make": "HobbyZone",
@@ -4779,7 +5219,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/HBZ380002.html"
+    "source": "https://www.horizonhobby.com/product/HBZ380002.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/HBZ380002_Manual_EN.pdf"
+    }
   },
   {
     "make": "HobbyZone",
@@ -4799,7 +5242,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/HBZ6100.html"
+    "source": "https://www.horizonhobby.com/product/HBZ6100.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/160202.3%20Apprentice%20STOL%20S%20RTF%20700mm%20Manual_DE.pdf"
+    }
   },
   {
     "make": "HobbyZone",
@@ -4823,7 +5269,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/HBZ320001.html"
+    "source": "https://www.horizonhobby.com/product/HBZ320001.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/HBZ320001_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "HPI Racing",
@@ -4951,7 +5400,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/LOS-2167.html"
+    "source": "https://www.horizonhobby.com/product/LOS-2167.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS-2167-LOS-2168-MANUAL-EN.pdf"
+    }
   },
   {
     "make": "Losi",
@@ -4986,7 +5438,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/LOS-1387.html"
+    "source": "https://www.horizonhobby.com/product/LOS-1387.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS-1387-LOS-2359-MANUAL-ML.pdf"
+    }
   },
   {
     "make": "Losi",
@@ -5016,7 +5471,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/LOS05022.html"
+    "source": "https://www.horizonhobby.com/product/LOS05022.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS05022_MANUAL_EN.pdf"
+    }
   },
   {
     "make": "Losi",
@@ -5040,7 +5498,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/LOS05025.html"
+    "source": "https://www.horizonhobby.com/product/LOS05025.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS05025_MANUAL_EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS05025_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Losi",
@@ -5075,7 +5537,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/LOS04019.html"
+    "source": "https://www.horizonhobby.com/product/LOS04019.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS04019_MANUAL_EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS04019_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Losi",
@@ -5110,7 +5576,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/LOS04018.html"
+    "source": "https://www.horizonhobby.com/product/LOS04018.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS04018_MANUAL_MULTI.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS04018_EXPLODED_VIEW_MULTI.pdf"
+    }
   },
   {
     "make": "Losi",
@@ -5145,7 +5615,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/LOS04020.html"
+    "source": "https://www.horizonhobby.com/product/LOS04020.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS04020_MANUAL_EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS04020_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "Losi",
@@ -5170,7 +5644,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/LOS05020.html"
+    "source": "https://www.horizonhobby.com/product/LOS05020.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS05020-Manual-EN.pdf"
+    }
   },
   {
     "make": "Losi",
@@ -5200,7 +5677,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/LOS04028.html"
+    "source": "https://www.horizonhobby.com/product/LOS04028.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS04028_MANUAL_MULTI.pdf"
+    }
   },
   {
     "make": "Losi",
@@ -5220,7 +5700,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/LOS01016.html"
+    "source": "https://www.horizonhobby.com/product/LOS01016.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS01016-Manual-EN.pdf"
+    }
   },
   {
     "make": "Losi",
@@ -5240,7 +5723,10 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/LOS01015.html"
+    "source": "https://www.horizonhobby.com/product/LOS01015.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS01015-Manual-DE.pdf"
+    }
   },
   {
     "make": "Losi",
@@ -5275,7 +5761,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/LOS03029.html"
+    "source": "https://www.horizonhobby.com/product/LOS03029.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS03029_MANUAL_EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/LOS03029_EXPLODED_VIEW.pdf"
+    }
   },
   {
     "make": "NewBeeDrone",
@@ -5348,7 +5838,11 @@
         "brand": "Spektrum"
       }
     ],
-    "source": "https://www.horizonhobby.com/product/PRB-2171.html"
+    "source": "https://www.horizonhobby.com/product/PRB-2171.html",
+    "docs": {
+      "manual": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/PRB-2171-MANUAL-EN.pdf",
+      "explodedView": "https://www.horizonhobby.com/on/demandware.static/-/Sites-horizon-master/default/Manuals/PRB-2171-EXPLODED-VIEW.pdf"
+    }
   },
   {
     "make": "Redcat",
