@@ -4,6 +4,7 @@ import { Button, buttonStyles, Dialog } from "@rc-fleets/ui";
 import { IconMessages, IconPlus, IconSend2 } from "@tabler/icons-react";
 import Link from "next/link";
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -11,6 +12,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { track } from "@/lib/analytics";
+import { onFocusDock } from "@/lib/dock";
 import { ChatDemo } from "./chat-demo";
 import { ChatPanel } from "./chat-panel";
 
@@ -52,6 +54,15 @@ export function ChatDock({
   const [focused, setFocused] = useState(false);
   const inputId = useId();
   const dockRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // A button elsewhere on the page can point people here.
+  useEffect(
+    () =>
+      onFocusDock(() => {
+        inputRef.current?.focus();
+      }),
+    [],
+  );
   const title = vehicleName ? `Ask about ${vehicleName}` : "Ask the assistant";
   // Starters show while the box is in use and still empty: the moment
   // someone is wondering what they can say.
@@ -129,6 +140,7 @@ export function ChatDock({
               : "Tell the assistant what you own or changed, or ask a question"}
           </label>
           <input
+            ref={inputRef}
             id={inputId}
             type="text"
             autoComplete="off"

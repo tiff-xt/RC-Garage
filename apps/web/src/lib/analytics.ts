@@ -85,6 +85,7 @@ export interface AnalyticsEvents {
   "History Filtered": { by: "search" | "rig" | "kind" | "when" };
   "Photo Details Saved": { hasCaption: boolean };
   "Import Opened": { from: "garage" | "empty garage" };
+  "Chat Focused": { from: "empty garage" };
   /** `source` is how the list came in. Nothing from the list is sent. */
   "Import Read": {
     source: "paste" | "file";

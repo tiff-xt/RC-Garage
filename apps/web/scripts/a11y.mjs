@@ -87,7 +87,10 @@ async function run(browser, view) {
   // An empty garage first, then a rig added from a known model, so the
   // pages have content: stock parts, a reminder and a run.
   await page.goto(`${BASE}/garage`);
-  const addFirst = page.getByRole("button", { name: "Add your first rig" });
+  const addFirst = page
+    .getByRole("main")
+    .getByRole("button", { name: "Add a rig", exact: true })
+    .first();
   await addFirst.waitFor();
   await scan(page, at("empty garage"));
   await addFirst.click();
