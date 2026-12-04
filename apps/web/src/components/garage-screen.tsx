@@ -11,7 +11,7 @@ import {
   cn,
   Button,
   Dialog,
-  DisplayHeading,
+  PageHeader,
   FilterSelect,
   LogoMark,
   SectionHeading,
@@ -192,20 +192,20 @@ export function GarageScreen({
 
   return (
     <div className={cn("flex flex-col gap-5", assistantEnabled && "pb-20")}>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <DisplayHeading>Garage</DisplayHeading>
-          {rows.length > 0 ? (
-            <p className="text-fg-muted">
-              {activeCount === 1 ? "1 rig" : `${activeCount} rigs`}
-              {soldCount > 0 ? `, ${soldCount} sold` : ""}
-              {", "}
-              {entryCount === 1
-                ? "1 entry in the log"
-                : `${entryCount} entries in the log`}
-            </p>
-          ) : null}
-        </div>
+      <PageHeader
+        title="Garage"
+        subtitle={
+          rows.length > 0
+            ? `${activeCount === 1 ? "1 rig" : `${activeCount} rigs`}${
+                soldCount > 0 ? `, ${soldCount} sold` : ""
+              }, ${
+                entryCount === 1
+                  ? "1 entry in the log"
+                  : `${entryCount} entries in the log`
+              }`
+            : undefined
+        }
+      >
         {rows.length > 0 ? (
           <Button
             onClick={() => {
@@ -216,7 +216,7 @@ export function GarageScreen({
             Add rig
           </Button>
         ) : null}
-      </div>
+      </PageHeader>
 
       {attention ? <NeedsAttention attention={attention} /> : null}
 

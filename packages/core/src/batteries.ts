@@ -54,3 +54,14 @@ export const batteryConnectors = [
 export function formatResistance(milliohms: number): string {
   return `${Number(milliohms.toFixed(2))} mΩ`;
 }
+
+/**
+ * The calendar day of a moment, as yyyy-mm-dd, where the person is. A plain
+ * cut of the ISO text would give the day in UTC, which is already tomorrow
+ * on an evening in the Americas.
+ */
+export function localDay(iso: string): string {
+  const date = new Date(iso);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}

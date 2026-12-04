@@ -6,7 +6,7 @@ import {
   buttonStyles,
   Card,
   Dialog,
-  DisplayHeading,
+  PageHeader,
   SectionHeading,
   toast,
 } from "@rc-fleets/ui";
@@ -155,8 +155,8 @@ export function SettingsScreen() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-8">
-      <DisplayHeading>Settings</DisplayHeading>
+    <div className="flex max-w-2xl flex-col gap-5">
+      <PageHeader title="Settings" />
 
       <AccountCard />
 

@@ -18,6 +18,7 @@ import {
   useState,
   type SyntheticEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import {
   chatErrorMessage,
@@ -340,6 +341,40 @@ const mine =
 const theirs = "w-full self-start break-words whitespace-pre-wrap";
 
 /**
+ * The Chat page's two panes: earlier chats down the side and the open one
+ * beside them. On small screens only one shows at a time.
+ */
+function PageLayout({
+  list,
+  listOpen,
+  children,
+}: {
+  list: ReactNode;
+  /** On small screens, show the list instead of the conversation. */
+  listOpen?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
+      <aside
+        aria-label="Chats"
+        className={cn("flex-col", listOpen ? "flex" : "hidden lg:flex")}
+      >
+        {list}
+      </aside>
+      <div
+        className={cn(
+          "min-w-0 rounded-card border border-border bg-surface p-4 sm:p-5",
+          listOpen && "hidden lg:block",
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
  * Conversations with the assistant: a list of earlier ones and the one that
  * is open. The same panel serves the Chat page and the Ask dialog on a rig.
  */
@@ -526,7 +561,7 @@ export function ChatPanel({
   });
 
   // First load: carry on the latest conversation about this rig, or show
-  // the list on the Chat page. With no earlier chats, start a new one.
+  // the list. With no earlier chats, start a new one.
   useEffect(() => {
     let cancelled = false;
     listThreads(vehicleId)
@@ -539,8 +574,9 @@ export function ChatPanel({
           void showThread(latest.id).then(() => {
             if (!cancelled) sendFirst(latest.id);
           });
-        } else if (!sendFirst(null) && latest) {
-          // Nothing to send and earlier chats exist: show the list.
+        } else if (!sendFirst(null) && latest && compact) {
+          // Nothing to send and earlier chats exist: show the list. The
+          // Chat page keeps the list beside a new chat instead.
           setView({ kind: "list" });
         }
       })
@@ -553,7 +589,7 @@ export function ChatPanel({
     return () => {
       cancelled = true;
     };
-  }, [vehicleId]);
+  }, [vehicleId, compact]);
 
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -583,17 +619,24 @@ export function ChatPanel({
 
   const known = threads ?? [];
 
-  if (view.kind === "list") {
-    return (
-      <div className="flex flex-col gap-4">
-        <Button className="self-start" onClick={handleNew}>
-          <IconPlus aria-hidden className="size-5" />
+  // Earlier chats, newest first, with the way to start another.
+  const listPane = (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-fg-muted">
+          {vehicleName ? `Chats about ${vehicleName}` : "Your chats"}
+        </h2>
+        <Button size="sm" variant="secondary" onClick={handleNew}>
+          <IconPlus aria-hidden className="size-4" />
           New chat
         </Button>
-        <p role="status" className={problem ? "text-danger-text" : "sr-only"}>
-          {problem}
+      </div>
+      {known.length === 0 ? (
+        <p className="text-sm text-fg-muted">
+          Nothing here yet. Your chats are kept so you can pick one up again.
         </p>
-        <ul className="flex flex-col gap-2">
+      ) : (
+        <ul className="flex flex-col gap-0.5">
           {known.map((thread) => {
             const rig = thread.vehicleId
               ? rigNames.get(thread.vehicleId)
@@ -601,19 +644,26 @@ export function ChatPanel({
             return (
               <li
                 key={thread.id}
-                className="flex items-center gap-1 rounded-control bg-surface-raised/60 pr-1.5"
+                className={cn(
+                  "flex items-center gap-1 rounded-control pr-1 transition-colors hover:bg-surface-raised",
+                  view.kind === "thread" &&
+                    view.threadId === thread.id &&
+                    "bg-surface-raised",
+                )}
               >
                 {confirmingDelete === thread.id ? (
-                  <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 py-2 pl-4">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 py-1.5 pl-3 text-sm">
                     <p className="font-semibold">Delete this chat?</p>
                     <div className="flex gap-2">
                       <Button
+                        size="sm"
                         variant="danger"
                         onClick={() => void handleDelete(thread.id)}
                       >
-                        Delete chat
+                        Delete
                       </Button>
                       <Button
+                        size="sm"
                         variant="ghost"
                         onClick={() => {
                           setConfirmingDelete(null);
@@ -630,12 +680,17 @@ export function ChatPanel({
                       onClick={() => {
                         handleOpen(thread.id);
                       }}
-                      className="flex min-h-11 min-w-0 flex-1 flex-col rounded-control py-2.5 pl-4 text-left"
+                      aria-current={
+                        view.kind === "thread" && view.threadId === thread.id
+                          ? "true"
+                          : undefined
+                      }
+                      className="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-control py-1.5 pl-3 text-left text-sm"
                     >
                       <span className="truncate font-semibold">
                         {thread.title}
                       </span>
-                      <span className="text-sm text-fg-muted">
+                      <span className="text-xs text-fg-muted">
                         {rig ? `${rig}, ` : ""}
                         <time dateTime={thread.updatedAt}>
                           {formatDate(thread.updatedAt)}
@@ -643,14 +698,15 @@ export function ChatPanel({
                       </span>
                     </button>
                     <Button
+                      size="sm"
                       variant="ghost"
-                      className="w-11 shrink-0 rounded-full px-0 text-danger-text hover:bg-danger-text/10"
+                      className="w-8 shrink-0 px-0 text-fg-muted hover:text-danger-text"
                       aria-label={`Delete chat: ${thread.title}`}
                       onClick={() => {
                         setConfirmingDelete(thread.id);
                       }}
                     >
-                      <IconTrash aria-hidden className="size-5" />
+                      <IconTrash aria-hidden className="size-4" />
                     </Button>
                   </>
                 )}
@@ -658,7 +714,37 @@ export function ChatPanel({
             );
           })}
         </ul>
-      </div>
+      )}
+    </div>
+  );
+
+  if (view.kind === "list") {
+    const status = (
+      <p role="status" className={problem ? "text-danger-text" : "sr-only"}>
+        {problem}
+      </p>
+    );
+    if (compact) {
+      return (
+        <div className="flex flex-col gap-3">
+          {listPane}
+          {status}
+        </div>
+      );
+    }
+    return (
+      <PageLayout list={listPane} listOpen>
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-fg-muted">
+            Pick a chat to carry on, or start a new one.
+          </p>
+          <Button onClick={handleNew}>
+            <IconPlus aria-hidden className="size-5" />
+            New chat
+          </Button>
+          {status}
+        </div>
+      </PageLayout>
     );
   }
 
@@ -681,10 +767,16 @@ export function ChatPanel({
           "How do I pick a pinion for more top speed?",
         ];
 
-  return (
+  const conversation = (
     <div className="flex flex-col gap-3">
       {known.length > 0 ? (
-        <div className="-my-1 flex flex-wrap items-center justify-between gap-2">
+        <div
+          className={cn(
+            "-my-1 flex flex-wrap items-center justify-between gap-2",
+            // On the Chat page at this width the list is always beside it.
+            !compact && "lg:hidden",
+          )}
+        >
           <Button
             variant="ghost"
             className="-ml-3 text-fg-muted"
@@ -733,10 +825,9 @@ export function ChatPanel({
                   <button
                     type="button"
                     onClick={() => {
-                      setDraft(example);
-                      document.getElementById(inputId)?.focus();
+                      if (!sending) void handleSend(example);
                     }}
-                    className="min-h-11 w-full rounded-full border border-border px-4 py-2 text-[0.9375rem] transition-colors hover:bg-surface-raised"
+                    className="min-h-10 w-full rounded-full bg-surface-raised px-4 py-2 text-[0.9375rem] font-medium transition-colors hover:bg-border-strong/25"
                   >
                     {example}
                   </button>
@@ -843,4 +934,7 @@ export function ChatPanel({
       </p>
     </div>
   );
+
+  if (compact) return conversation;
+  return <PageLayout list={listPane}>{conversation}</PageLayout>;
 }
