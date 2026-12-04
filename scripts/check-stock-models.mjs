@@ -206,12 +206,47 @@ await politely(
 const section = (title, lines, note) =>
   lines.length > 0 ? `## ${title}\n\n${note}\n\n${lines.join("\n")}\n` : "";
 
+// Document links: a manual or parts list that has moved is reported. A
+// link is only "broken" when the site answers that it is not there; a
+// site that refuses this job says nothing about the document.
+const brokenDocs = [];
+const docJobs = models.flatMap((model) =>
+  Object.entries(model.docs ?? {})
+    .filter(([, url]) => url && url !== model.source)
+    .map(([kind, url]) => ({ url, kind, model })),
+);
+await politely(
+  docJobs,
+  async ({ url, kind, model }) => {
+    try {
+      const response = await fetch(url, {
+        headers: { "user-agent": agent, range: "bytes=0-1023" },
+        redirect: "follow",
+        signal: AbortSignal.timeout(15_000),
+      });
+      await response.body?.cancel();
+      if (response.status === 404 || response.status === 410) {
+        brokenDocs.push(`- **${model.make} ${model.model}** ${kind}: ${url}`);
+      }
+      return response.ok;
+    } catch {
+      return false;
+    }
+  },
+  () => undefined,
+);
+
 const report = [
   `Checked ${String(checked)} of ${String(models.length)} models against their pages.\n`,
   section(
     "Parts that are no longer on the page",
     changed,
     "Open each page and correct the model in `packages/core/src/catalog/stock-models.json`. If the maker has replaced the model, add the new one as its own entry and leave this one for people who own it.",
+  ),
+  section(
+    "Document links that no longer work",
+    brokenDocs,
+    "Find the new address on the model's page and update `docs` in `packages/core/src/catalog/stock-models.json`.",
   ),
   section(
     "On sale and not in the list",
@@ -227,7 +262,7 @@ const report = [
   .filter(Boolean)
   .join("\n");
 
-const findings = changed.length + fresh.length;
+const findings = changed.length + fresh.length + brokenDocs.length;
 console.log(report);
 if (process.argv[2]) writeFileSync(process.argv[2], report);
 if (process.env.GITHUB_OUTPUT) {
