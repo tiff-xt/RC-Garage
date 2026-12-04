@@ -23,7 +23,8 @@ export interface ChatDockProps {
   /** The rig this page is about. Leave out on pages about the whole garage. */
   vehicleId?: string;
   vehicleName?: string;
-  byHand: ByHand;
+  /** The by-hand form behind the plus button. Leave out where there is none. */
+  byHand?: ByHand;
   /** Things to say, offered while the box is empty and in use. */
   starters: string[];
   placeholder: string;
@@ -109,14 +110,18 @@ export function ChatDock({
           aria-label={title}
           className="glass pointer-events-auto mx-auto flex w-full max-w-2xl items-center gap-1 rounded-full border border-border-strong p-1.5 shadow-card"
         >
-          <Button
-            variant="ghost"
-            className="w-11 shrink-0 rounded-full px-0"
-            aria-label={byHand.label}
-            onClick={byHand.onClick}
-          >
-            <IconPlus aria-hidden className="size-5" />
-          </Button>
+          {byHand ? (
+            <Button
+              variant="ghost"
+              className="w-11 shrink-0 rounded-full px-0"
+              aria-label={byHand.label}
+              onClick={byHand.onClick}
+            >
+              <IconPlus aria-hidden className="size-5" />
+            </Button>
+          ) : (
+            <span aria-hidden className="w-2 shrink-0" />
+          )}
           <label htmlFor={inputId} className="sr-only">
             {vehicleName
               ? `Tell the assistant what you did to ${vehicleName}, or ask a question`
@@ -190,21 +195,25 @@ export function ChatDockTeaser({
   byHand,
   invite,
 }: {
-  byHand: ByHand;
+  byHand?: ByHand;
   /** What an account's chat would do here, such as "to log by chat". */
   invite: string;
 }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-3 sm:bottom-6 sm:px-6 lg:left-(--sidebar-w)">
       <div className="glass pointer-events-auto mx-auto flex w-full max-w-2xl items-center gap-1 rounded-full border border-border-strong p-1.5 shadow-card">
-        <Button
-          variant="ghost"
-          className="w-11 shrink-0 rounded-full px-0"
-          aria-label={byHand.label}
-          onClick={byHand.onClick}
-        >
-          <IconPlus aria-hidden className="size-5" />
-        </Button>
+        {byHand ? (
+          <Button
+            variant="ghost"
+            className="w-11 shrink-0 rounded-full px-0"
+            aria-label={byHand.label}
+            onClick={byHand.onClick}
+          >
+            <IconPlus aria-hidden className="size-5" />
+          </Button>
+        ) : (
+          <span aria-hidden className="w-2 shrink-0" />
+        )}
         <Link
           href="/signup"
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-2 text-[0.9375rem] text-fg-muted hover:text-fg"
