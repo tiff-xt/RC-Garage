@@ -158,7 +158,11 @@ parts bin. Errors say what went wrong and how to fix it.
 - Merging to `main` deploys to production and applies migrations.
 - Feature switches are environment variables, documented in `docs/`:
   `NEXT_PUBLIC_SOCIAL_LOGINS`, `NEXT_PUBLIC_OFFLINE`,
-  `NEXT_PUBLIC_OFFLINE_SYNC`, `GROQ_API_KEY`.
+  `NEXT_PUBLIC_OFFLINE_SYNC`, `GROQ_API_KEY`, `NEXT_PUBLIC_SENTRY_DSN`.
+- **Error reports** go to Sentry (see `docs/ERRORS.md`). Errors only, no
+  tracing or replays. Every report passes through `redactReport` in
+  `packages/core`. Do not turn on tracing, replays or any data collection
+  without the owner agreeing: it uses quota and can send personal data.
 
 ## Stock models and starter reminders
 

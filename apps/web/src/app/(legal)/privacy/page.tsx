@@ -144,6 +144,13 @@ export default function PrivacyPage() {
           no garage content and no email addresses.
         </li>
         <li>
+          Sentry, which receives reports when something on the site breaks: the
+          error, the page it happened on, and your browser and device type. We
+          remove keys, passwords, email addresses and share links from these
+          reports before they are sent, and they do not include your garage or
+          chat messages.
+        </li>
+        <li>
           {/*
             Based on Groq's published data page
             (console.groq.com/docs/your-data). Re-read it before launch and

@@ -4,6 +4,7 @@ import {
   type WebSource,
 } from "@rc-fleets/core";
 import { RemoteGarageRepository } from "@rc-fleets/db";
+import * as Sentry from "@sentry/nextjs";
 import { createSupabaseBackend } from "@rc-fleets/db/supabase";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -290,6 +291,9 @@ export async function POST(request: Request): Promise<Response> {
     const cause = RetryError.isInstance(error) ? error.lastError : error;
     const status = APICallError.isInstance(cause) ? cause.statusCode : null;
     await undo();
+    // A provider saying no is expected and shown to the person. Anything
+    // else is a bug worth knowing about.
+    if (!APICallError.isInstance(cause)) Sentry.captureException(cause);
     if (own) {
       // Their key, their account: tell them what their provider said.
       if (status === 401 || status === 403)

@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { Button, buttonStyles, DisplayHeading } from "@rc-fleets/ui";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -20,6 +21,7 @@ export default function PageError({
   useEffect(() => {
     // For whoever opens the browser console to report it.
     console.error(error);
+    Sentry.captureException(error);
   }, [error]);
 
   return (
