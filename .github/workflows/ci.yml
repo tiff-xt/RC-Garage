@@ -8,6 +8,8 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A healthy run takes about three minutes. Stop a stuck one early.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -18,6 +20,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       # Scans every page and the main dialogs with axe-core, at phone and
-      # desktop sizes in both themes. Uses the build from the step above.
-      - run: pnpm --filter @rc-fleets/web exec playwright install --with-deps chromium
+      # desktop sizes in both themes. Uses the build from the step above and
+      # the Chrome that comes with the runner, so nothing is downloaded.
       - run: pnpm a11y
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
