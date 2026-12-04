@@ -7,8 +7,6 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import chatDark from "@/assets/screens/chat-dark.png";
-import chatLight from "@/assets/screens/chat-light.png";
 import garageDark from "@/assets/screens/garage-dark.png";
 import garageLight from "@/assets/screens/garage-light.png";
 import gearDark from "@/assets/screens/gear-dark.png";
@@ -16,7 +14,8 @@ import gearLight from "@/assets/screens/gear-light.png";
 import upkeepDark from "@/assets/screens/upkeep-dark.png";
 import upkeepLight from "@/assets/screens/upkeep-light.png";
 import { ChatDemo } from "@/components/chat-demo";
-import { ScreenTour, type TourScreen } from "@/components/screen-tour";
+import { RunStory } from "@/components/run-story";
+import { ScreenGrid, type TourScreen } from "@/components/screen-tour";
 import { Workbench } from "@/components/workbench";
 import { DEFAULT_DAILY_LIMIT } from "@/lib/chat-types";
 import { vehicleTypeIcons, vehicleTypeLabels } from "@/lib/vehicle-types";
@@ -77,15 +76,9 @@ const logbook: { month: string; lines: LogLine[] }[] = [
   },
 ];
 
-// Real screenshots of the app, taken on a phone-sized screen.
+// Real screenshots of the app, taken on a phone-sized screen. The chat is
+// shown by the run story above them.
 const screens: TourScreen[] = [
-  {
-    light: chatLight,
-    dark: chatDark,
-    title: "Say it, and it is logged",
-    body: "Tell the assistant what you did the way you would text a friend. It prepares the entry, with the packs and the battery you used.",
-    alt: "The chat on a rig's page. The message says: I ran 3 packs today with 6S #1. The assistant has prepared a card reading: Log a run on Kraton 6S, 3 packs, using 6S #1, with a Save to history button.",
-  },
   {
     light: garageLight,
     dark: garageDark,
@@ -297,14 +290,19 @@ export default function LandingPage() {
         <div className={`${container} flex flex-col gap-12 py-14 sm:py-20`}>
           <div className="flex flex-col gap-4">
             <h2 id="screens-heading" className={sectionTitle}>
-              The real thing
+              From the track to the log
             </h2>
             <p className="max-w-xl text-lg text-fg-muted">
-              Screenshots of the app itself, on a phone. On a laptop at the
-              bench the same screens get more room.
+              One run, start to finish, in the app itself.
             </p>
           </div>
-          <ScreenTour screens={screens} />
+          <RunStory />
+          <div className="flex flex-col gap-10 border-t-2 border-line pt-14">
+            <h3 className="font-display text-3xl leading-tight font-bold tracking-wide uppercase italic">
+              More of the app
+            </h3>
+            <ScreenGrid screens={screens} />
+          </div>
         </div>
       </section>
 

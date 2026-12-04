@@ -1,8 +1,5 @@
-"use client";
-
-import { cn } from "@rc-fleets/ui";
 import Image, { type StaticImageData } from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 export interface TourScreen {
   light: StaticImageData;
@@ -52,22 +49,10 @@ function PhoneFrame({ children }: { children: ReactNode }) {
   );
 }
 
-function Shot({
-  screen,
-  className,
-  hidden,
-}: {
-  screen: TourScreen;
-  className?: string;
-  hidden?: boolean;
-}) {
-  const shared = {
-    alt: hidden ? "" : screen.alt,
-    sizes: "19rem",
-    "aria-hidden": hidden ? true : undefined,
-  } as const;
+function Shot({ screen }: { screen: TourScreen }) {
+  const shared = { alt: screen.alt, sizes: "19rem" } as const;
   return (
-    <div className={className}>
+    <div>
       <Image
         src={screen.light}
         {...shared}
@@ -83,86 +68,25 @@ function Shot({
 }
 
 /**
- * Real screenshots, one at a time. On wide screens a phone stays put while
- * the captions scroll past, and the screen changes to match the caption in
- * the middle of the window. On small screens each caption simply sits above
- * its own screenshot.
+ * Real screenshots side by side, each with its caption above. Three across
+ * on wide screens, one under another on phones.
  */
-export function ScreenTour({ screens }: { screens: TourScreen[] }) {
-  const [active, setActive] = useState(0);
-  const steps = useRef<(HTMLLIElement | null)[]>([]);
-
-  useEffect(() => {
-    // A thin band across the middle of the window decides which step is on.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const index = steps.current.indexOf(entry.target as HTMLLIElement);
-          if (index >= 0) setActive(index);
-        }
-      },
-      { rootMargin: "-50% 0px -50% 0px" },
-    );
-    for (const step of steps.current) {
-      if (step) observer.observe(step);
-    }
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
+export function ScreenGrid({ screens }: { screens: TourScreen[] }) {
   return (
-    <div className="grid gap-x-16 lg:grid-cols-2">
-      <ol className="flex flex-col gap-14 lg:gap-0">
-        {screens.map((screen, index) => (
-          <li
-            key={screen.title}
-            ref={(element) => {
-              steps.current[index] = element;
-            }}
-            className="flex flex-col gap-6 lg:min-h-[70vh] lg:justify-center"
-          >
-            <div
-              className={cn(
-                "flex flex-col gap-2 border-l-4 pl-5 transition-colors duration-300 motion-reduce:transition-none",
-                // The red line marks the caption the phone is showing. Text
-                // stays at full strength so it is readable before its turn.
-                index === active ? "border-brand" : "border-line",
-              )}
-            >
-              <h3 className="font-display text-3xl leading-tight font-semibold tracking-wide uppercase">
-                {screen.title}
-              </h3>
-              <p className="max-w-md text-lg text-fg-muted">{screen.body}</p>
-            </div>
-            <div className="lg:hidden">
-              <PhoneFrame>
-                <Shot screen={screen} />
-              </PhoneFrame>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <div className="hidden lg:block">
-        <div className="sticky top-[max(5rem,calc(50vh-20rem))] py-6">
+    <ul className="grid gap-14 md:grid-cols-3 md:gap-8">
+      {screens.map((screen) => (
+        <li key={screen.title} className="flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <h4 className="font-display text-2xl leading-tight font-semibold tracking-wide uppercase">
+              {screen.title}
+            </h4>
+            <p className="text-fg-muted">{screen.body}</p>
+          </div>
           <PhoneFrame>
-            {screens.map((screen, index) => (
-              <Shot
-                key={screen.title}
-                screen={screen}
-                hidden={index !== active}
-                className={cn(
-                  "transition-opacity duration-500 motion-reduce:transition-none",
-                  index > 0 && "absolute inset-0",
-                  index === active ? "opacity-100" : "opacity-0",
-                )}
-              />
-            ))}
+            <Shot screen={screen} />
           </PhoneFrame>
-        </div>
-      </div>
-    </div>
+        </li>
+      ))}
+    </ul>
   );
 }
