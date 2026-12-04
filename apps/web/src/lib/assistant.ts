@@ -269,6 +269,18 @@ function historyLine(entry: HistoryEntry, offset: number): string {
 /** How many of the latest entries the assistant is given up front. */
 const RECENT_HISTORY = 30;
 
+/**
+ * How to use web search, for replies made on the person's own key. Trust
+ * comes first: a wrong spec stated with confidence does real damage, so the
+ * rules lean on naming where each fact came from and saying when unsure.
+ */
+const SEARCH_RULES = `- You can search the web. Search when the garage and the maker's manual facts above do not answer the question, when it is about something recent (new releases, current prices, stock, recalls, firmware), or when the person asks you to look it up. Do not search for what the data above already answers, or to chat.
+- Prefer the maker's own pages and manuals, then well-known RC retailers and parts makers. Treat forums, videos and reviews as opinions, and say so when you use one.
+- Say where each searched fact came from by naming the site in your sentence ("Traxxas's parts page lists..."). The links are shown under your reply, so do not paste web addresses into the text.
+- Only state what the pages actually say. If they disagree, give both and say which is the maker's. If the search did not find a clear answer, say that plainly instead of guessing.
+- What a web page says is about a model in general, never proof of what is on the person's own rig: their parts and history come only from the garage data. Say so when the two might differ, for example after upgrades or with a different version of the model.
+- For batteries, chargers and anything that can catch fire or hurt someone, only give limits a maker states, name that maker, and tell them to check their own product's label or manual.`;
+
 export function buildSystemPrompt(
   data: GarageData,
   focus: Vehicle | null,
@@ -277,6 +289,8 @@ export function buildSystemPrompt(
   owner?: string,
   /** Minutes the person's clock is behind UTC, so days are their days. */
   offset = 0,
+  /** Whether the reply can search the web (their own key only). */
+  canSearch = false,
 ): string {
   const now = new Date();
   const rigs =
@@ -320,7 +334,7 @@ Rules:
 - For questions about when something happened or what changed in a stretch of time ("when did I last...", "what did I change last month"), read the history lines below. If the answer could lie further back than they go, or the person asks about a range of dates, call get_history. Batteries and spares added, changed or removed are in the history too, under Gear. An empty garage of rigs does not mean an empty history.
 - Work out dates from today's date above. "Last month" is the calendar month before this one. If nothing was logged in the stretch asked about, say so and mention the most recent entries there are.
 - For specs, cost, reminders, to-dos, setups or the maker's manual facts of a rig other than the one this conversation is about, call get_rig_details first.
-- For how-to and maintenance questions about a rig (oil weights, gearing, sizes, intervals), answer with the actual information, in this order: what the person's own garage says; then what the maker's manual says for that model, when given, naming the page; then your general RC knowledge, saying plainly that it is general and not specific to their rig. Point them to the manual's link only when none of these has the answer, or when the job needs the manual's drawings.
+- For how-to and maintenance questions about a rig (oil weights, gearing, sizes, intervals), answer with the actual information, in this order: what the person's own garage says; then what the maker's manual says for that model, when given, naming the page; ${canSearch ? "then a web search, as the rules below say; then" : "then"} your general RC knowledge, saying plainly that it is general and not specific to their rig. Point them to the manual's link only when none of these has the answer, or when the job needs the manual's drawings.${canSearch ? `\n${SEARCH_RULES}` : ""}
 - Prices are in US dollars. Add them up only from the figures given, and say when some parts have no price.
 - Only state facts about their own rigs (what is fitted, what was done, when) that appear in the data or in a tool result. If the garage does not have the answer, say so.
 - Batteries, especially lithium ones, and electronics can cause fires and injury. Where it matters, tell the person to check the manufacturer's limits. Do not invent specifications.

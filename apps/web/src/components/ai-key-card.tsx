@@ -86,7 +86,10 @@ export function AiKeyCard() {
       <p className="text-fg-muted">
         Chat comes with free messages each day. To go past them, add a key from
         your own AI account. Replies are then made, and billed if your plan
-        charges, on that account.
+        charges, on that account. With your own key the assistant can also
+        search the web when your garage and the maker&rsquo;s manual don&rsquo;t
+        have the answer, and lists the pages it used. Each search counts toward
+        your AI account&rsquo;s usage. On Groq this needs a gpt-oss model.
       </p>
 
       {saved && !replacing ? (

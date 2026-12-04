@@ -162,7 +162,9 @@ export default function PrivacyPage() {
           (Groq, OpenAI, Anthropic or Google) instead. Your chat messages, any
           list you import and the relevant parts of your garage are sent to that
           service under your own account with it, and its terms and privacy
-          policy apply to how it handles them.
+          policy apply to how it handles them. When the assistant searches the
+          web on your key, that service runs the search; the search words it
+          writes can include details from your question.
         </li>
       </ul>
       <p>
