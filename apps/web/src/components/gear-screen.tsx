@@ -16,8 +16,9 @@ import {
 } from "@rc-fleets/core";
 import {
   Button,
-  ChipGroup,
+  cn,
   Dialog,
+  FilterSelect,
   PageHeader,
   TabPanel,
   Tabs,
@@ -32,15 +33,16 @@ import {
   type ReactNode,
 } from "react";
 import { track } from "@/lib/analytics";
+import { compactControl } from "@/lib/compact-control";
+import { formatDay } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { BatteryForm } from "./batteries";
+import { ChatDock, ChatDockTeaser } from "./chat-dock";
 import { GarageLoading } from "./garage-states";
 import { BatteryTable, SpareTable } from "./gear-tables";
 import { FitSpareDialog, SpareForm } from "./spares";
 
-/** Search and filters appear once a list is long enough to need them. */
-const FILTERS_FROM = 7;
 /** Rows drawn at first, and added by each "Show more". */
 const PAGE_SIZE = 50;
 
@@ -106,7 +108,7 @@ function ShowMore({
   );
 }
 
-/** Search on the left, the add button on the right, on one line. */
+/** Search, then any filters, then the add button, on one line where it fits. */
 function Toolbar({
   searchLabel,
   placeholder,
@@ -114,7 +116,7 @@ function Toolbar({
   onQuery,
   addLabel,
   onAdd,
-  showSearch,
+  children,
 }: {
   searchLabel: string;
   placeholder: string;
@@ -122,34 +124,50 @@ function Toolbar({
   onQuery: (query: string) => void;
   addLabel: string;
   onAdd: () => void;
-  showSearch: boolean;
+  /** Filter controls, between the search box and the add button. */
+  children?: ReactNode;
 }) {
   const inputId = useId();
   return (
-    <div className="flex items-center gap-2">
-      {showSearch ? (
-        <search className="min-w-0 flex-1">
-          <label htmlFor={inputId} className="sr-only">
-            {searchLabel}
-          </label>
-          <input
-            id={inputId}
-            type="search"
-            autoComplete="off"
-            placeholder={placeholder}
-            value={query}
-            onChange={(event) => {
-              onQuery(event.target.value);
-            }}
-            className="min-h-8 w-full rounded-control border border-border-strong bg-surface px-3 text-sm text-fg placeholder:text-fg-muted"
-          />
-        </search>
-      ) : null}
-      <Button size="sm" className="shrink-0" onClick={onAdd}>
+    <div className="flex flex-wrap items-center gap-2">
+      <search className="min-w-40 flex-1">
+        <label htmlFor={inputId} className="sr-only">
+          {searchLabel}
+        </label>
+        <input
+          id={inputId}
+          type="search"
+          autoComplete="off"
+          placeholder={placeholder}
+          value={query}
+          onChange={(event) => {
+            onQuery(event.target.value);
+          }}
+          className={cn(compactControl, "w-full px-3")}
+        />
+      </search>
+      {children}
+      <Button size="sm" className="min-h-9 shrink-0" onClick={onAdd}>
         <IconPlus aria-hidden className="size-4" />
         {addLabel}
       </Button>
     </div>
+  );
+}
+
+/** A row of headline figures above a table. */
+function Figures({ items }: { items: { label: string; value: string }[] }) {
+  return (
+    <dl className="flex flex-wrap gap-x-8 gap-y-2">
+      {items.map((item) => (
+        <div key={item.label} className="flex flex-col">
+          <dt className="text-xs text-fg-muted">{item.label}</dt>
+          <dd className="text-lg leading-tight font-semibold tabular-nums">
+            {item.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -217,19 +235,33 @@ function BatteriesTab({
     );
   }
 
-  const showFilters = batteries.length >= FILTERS_FROM;
+  const dated = batteries.filter((battery) => battery.lastUsedOn !== null);
+  const lastUsed = dated.reduce(
+    (latest, battery) =>
+      battery.lastUsedOn !== null && battery.lastUsedOn > latest
+        ? battery.lastUsedOn
+        : latest,
+    "",
+  );
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm text-fg-muted">
-        {stats.batteriesInUse} in use
-        {stats.batteriesRetired > 0
-          ? `, ${stats.batteriesRetired} retired`
-          : ""}
-        {`, ${stats.cycles.toLocaleString("en-US")} ${stats.cycles === 1 ? "cycle" : "cycles"} between them`}
-      </p>
+    <div className="flex flex-col gap-4">
+      <Figures
+        items={[
+          { label: "In use", value: String(stats.batteriesInUse) },
+          { label: "Retired", value: String(stats.batteriesRetired) },
+          {
+            label: "Cycles in total",
+            value: stats.cycles.toLocaleString("en-US"),
+          },
+          {
+            label: "Last used",
+            value: lastUsed ? formatDay(lastUsed) : "Not yet",
+          },
+        ]}
+      />
       <Toolbar
         searchLabel="Search batteries"
-        placeholder="Search name, brand, size or notes"
+        placeholder="Search name, brand, size, plug or notes"
         query={query}
         onQuery={(next) => {
           setQuery(next);
@@ -237,36 +269,32 @@ function BatteriesTab({
         }}
         addLabel="Add a battery"
         onAdd={onAdd}
-        showSearch={showFilters}
-      />
-      {showFilters ? (
-        <ChipGroup
+      >
+        <FilterSelect
           label="Filter batteries"
           value={group}
-          onChange={(next) => {
-            setGroup(next);
+          onChange={(event) => {
+            setGroup(event.target.value);
             setShown(PAGE_SIZE);
             track("Gear Filtered", { tab: "batteries", by: "group" });
           }}
           options={[
-            { value: "all", label: "All", count: batteries.length },
+            { value: "all", label: "All batteries" },
             ...sizes.map((size) => ({
               value: String(size.cells),
-              label: `${size.cells}S`,
-              count: size.count,
+              label: `${String(size.cells)}S (${String(size.count)})`,
             })),
             ...(stats.batteriesRetired > 0
               ? [
                   {
                     value: "retired",
-                    label: "Retired",
-                    count: stats.batteriesRetired,
+                    label: `Retired (${String(stats.batteriesRetired)})`,
                   },
                 ]
               : []),
           ]}
         />
-      ) : null}
+      </Toolbar>
       <FilterSummary
         shown={visible.length}
         total={batteries.length}
@@ -334,24 +362,22 @@ function SparesTab({
     );
   }
 
-  const showFilters = spares.length >= FILTERS_FROM;
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm text-fg-muted">
-        {stats.spares === 1 ? "1 spare" : `${stats.spares} spares`}
-        {stats.sparePieces > stats.spares
-          ? ` (${stats.sparePieces} pieces)`
-          : ""}
-        {stats.sparesValue > 0
-          ? `, ${formatMoney(stats.sparesValue)} in priced parts`
-          : ""}
-        {stats.unpricedSpares > 0
-          ? `, ${stats.unpricedSpares} with no price`
-          : ""}
-      </p>
+    <div className="flex flex-col gap-4">
+      <Figures
+        items={[
+          { label: "Spares", value: String(stats.spares) },
+          { label: "Pieces", value: String(stats.sparePieces) },
+          {
+            label: "Value of priced parts",
+            value: formatMoney(stats.sparesValue),
+          },
+          { label: "With no price", value: String(stats.unpricedSpares) },
+        ]}
+      />
       <Toolbar
         searchLabel="Search spares"
-        placeholder="Search name, brand, kind or rig"
+        placeholder="Search name, brand, kind, part number or rig"
         query={query}
         onQuery={(next) => {
           setQuery(next);
@@ -359,27 +385,24 @@ function SparesTab({
         }}
         addLabel="Add a spare"
         onAdd={onAdd}
-        showSearch={showFilters}
-      />
-      {showFilters ? (
-        <ChipGroup
+      >
+        <FilterSelect
           label="Filter spares by kind"
           value={slot}
-          onChange={(next) => {
-            setSlot(next);
+          onChange={(event) => {
+            setSlot(event.target.value);
             setShown(PAGE_SIZE);
             track("Gear Filtered", { tab: "spares", by: "kind" });
           }}
           options={[
-            { value: "all", label: "All", count: spares.length },
+            { value: "all", label: "All kinds" },
             ...kinds.map((kind) => ({
               value: kind.slot,
-              label: kind.slot,
-              count: kind.count,
+              label: `${kind.slot} (${String(kind.count)})`,
             })),
           ]}
         />
-      ) : null}
+      </Toolbar>
       <FilterSummary
         shown={visible.length}
         total={spares.length}
@@ -415,7 +438,12 @@ function SparesTab({
  * spare parts. Each kind has its own tab with search, filters and sorting,
  * so the page stays easy to move around however much there is.
  */
-export function GearScreen() {
+export function GearScreen({
+  assistantEnabled,
+}: {
+  /** Whether the assistant is switched on for this deployment. */
+  assistantEnabled?: boolean;
+}) {
   const garage = useGarage();
   const baseId = useId();
   const [tab, setTab] = useState<GearTab>("batteries");
@@ -450,6 +478,22 @@ export function GearScreen() {
   if (!garage) return <GarageLoading />;
   const vehicles = selectVehicles(garage.data, garage.ownerId);
 
+  // The plus on the chat bar adds to whichever tab is showing.
+  const addByHand =
+    tab === "batteries"
+      ? {
+          label: "Add a battery by hand",
+          onClick: () => {
+            setBattery("new");
+          },
+        }
+      : {
+          label: "Add a spare by hand",
+          onClick: () => {
+            setSpare("new");
+          },
+        };
+
   const batteryDone = (message: string) => {
     setBattery(null);
     setDeleting(null);
@@ -463,9 +507,10 @@ export function GearScreen() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={cn("flex flex-col gap-5", assistantEnabled && "pb-20")}>
       <PageHeader title="Gear">
         <Tabs
+          size="sm"
           label="Kinds of gear"
           baseId={baseId}
           active={tab}
@@ -475,7 +520,7 @@ export function GearScreen() {
               id: "batteries",
               label: (
                 <>
-                  <IconBattery3 aria-hidden className="size-5" />
+                  <IconBattery3 aria-hidden className="size-4" />
                   Batteries
                   <span className="font-normal text-fg-muted">
                     {batteries.length}
@@ -487,7 +532,7 @@ export function GearScreen() {
               id: "spares",
               label: (
                 <>
-                  <IconPackage aria-hidden className="size-5" />
+                  <IconPackage aria-hidden className="size-4" />
                   Parts bin
                   <span className="font-normal text-fg-muted">
                     {spares.length}
@@ -524,6 +569,20 @@ export function GearScreen() {
           />
         </TabPanel>
       </div>
+
+      {assistantEnabled && garage.mode === "account" ? (
+        <ChatDock
+          byHand={addByHand}
+          placeholder="Ask about your gear"
+          starters={[
+            "Which battery has the most cycles?",
+            "Which packs have I not used lately?",
+            "What spares do I have?",
+          ]}
+        />
+      ) : assistantEnabled && garage.mode === "guest" ? (
+        <ChatDockTeaser byHand={addByHand} invite="to ask about your gear" />
+      ) : null}
 
       <Dialog
         open={battery !== null && deleting === null}
