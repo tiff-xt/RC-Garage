@@ -314,7 +314,7 @@ export function RigFormFields({
                       :
                     </span>{" "}
                     <span className="font-semibold">
-                      {part.brand} {part.name}
+                      {[part.brand, part.name].filter(Boolean).join(" ")}
                     </span>
                   </span>
                 </label>

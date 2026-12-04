@@ -20,7 +20,21 @@ describe("stock models", () => {
   it("lists each model once, in order by make and model", () => {
     const labels = stockModels.map(stockModelLabel);
     expect(new Set(labels).size).toBe(labels.length);
-    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b)));
+    expect(labels).toEqual(
+      [...labels].sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1)),
+    );
+    // Enough to be useful: the popular Traxxas and Arrma rigs at least.
+    expect(labels.length).toBeGreaterThanOrEqual(75);
+    for (const wanted of [
+      "Traxxas XRT",
+      "Arrma Kraton 6S BLX",
+      "Arrma Kraton 8S BLX",
+      "Arrma Typhon 6S BLX",
+      "Arrma Typhon 223S BLX",
+      "Arrma Outcast 8S BLX",
+    ]) {
+      expect(labels, wanted).toContain(wanted);
+    }
   });
 
   it("only uses part kinds that exist for that kind of rig", () => {
