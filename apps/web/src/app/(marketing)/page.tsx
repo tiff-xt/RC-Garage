@@ -1,4 +1,9 @@
-import { brand, vehicleTypes } from "@rc-fleets/core";
+import {
+  brand,
+  specTemplates,
+  vehicleTypes,
+  type VehicleType,
+} from "@rc-fleets/core";
 import { Badge, buttonStyles } from "@rc-fleets/ui";
 import {
   IconHistory,
@@ -101,6 +106,28 @@ const screens: TourScreen[] = [
     alt: "The Gear page listing three batteries with their internal resistance and cycle counts, and a button to add a cycle to each.",
   },
 ];
+
+// A few specs each kind of rig tracks, taken from the suggestions the app
+// offers, so the page never lists one the app does not.
+const typeExamples: Record<VehicleType, readonly string[]> = {
+  car: ["Pinion", "Ride height", "Camber"],
+  truck: ["Spur", "Center diff oil", "Tires"],
+  crawler: ["Tire foams", "Wheel weight", "Wheelbase"],
+  drone: ["Props", "PID profile", "VTX channel"],
+  plane: ["Center of gravity", "Control throws", "Expo"],
+  helicopter: ["Head speed", "Main blades", "Governor"],
+  boat: ["Prop", "Strut angle", "Trim tabs"],
+  other: [],
+};
+
+function typeSpecs(type: VehicleType): string {
+  const names = typeExamples[type].filter((name) =>
+    specTemplates[type].includes(name),
+  );
+  return names.length > 0
+    ? names.join(", ")
+    : "Name your own specs, plus the battery";
+}
 
 const chatPoints = [
   {
@@ -321,22 +348,31 @@ export default function LandingPage() {
               and tire foams while a quad tracks props and motor KV.
             </p>
           </div>
-          <ul className="flex flex-wrap gap-2">
+          {/* A spec sheet, not a row of buttons: each kind of rig with a
+              few of the specs it tracks. Nothing here is clickable. */}
+          <dl className="grid grid-cols-2 gap-px overflow-hidden border-y border-line bg-line sm:grid-cols-4">
             {vehicleTypes.map((type) => {
               const TypeIcon = vehicleTypeIcons[type];
               return (
-                <li
+                <div
                   key={type}
-                  className="flex items-center gap-2 rounded-control border border-border-strong px-3 py-2 font-semibold"
+                  className="flex flex-col gap-1 bg-surface py-4 pr-4 pl-4 max-sm:[&:nth-child(odd)]:pl-0 sm:[&:nth-child(4n+1)]:pl-0"
                 >
-                  <TypeIcon aria-hidden className="size-5" stroke={1.5} />
-                  {type === "other"
-                    ? "Anything else"
-                    : `${vehicleTypeLabels[type]}s`}
-                </li>
+                  <dt className="flex items-center gap-2 font-semibold">
+                    <TypeIcon
+                      aria-hidden
+                      className="size-5 shrink-0 text-fg-muted"
+                      stroke={1.5}
+                    />
+                    {type === "other"
+                      ? "Anything else"
+                      : `${vehicleTypeLabels[type]}s`}
+                  </dt>
+                  <dd className="text-sm text-fg-muted">{typeSpecs(type)}</dd>
+                </div>
               );
             })}
-          </ul>
+          </dl>
         </div>
       </section>
 
