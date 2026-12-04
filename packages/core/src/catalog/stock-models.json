@@ -4386,6 +4386,183 @@
     "source": "https://www.horizonhobby.com/product/EFL17750.html"
   },
   {
+    "make": "ECX",
+    "model": "AMP Crush",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ECX03048",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "2-in-1 ESC and receiver",
+        "brand": "ECX"
+      },
+      {
+        "slot": "motor",
+        "name": "20T brushed",
+        "brand": "Dynamite"
+      }
+    ],
+    "source": "https://horizonhobby.com/1-10-amp-crush-mt-2wd-orange-rtr-ecx03048t2"
+  },
+  {
+    "make": "ECX",
+    "model": "Barrage Gen2 1.55",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model ECX01013",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "60A brushed (DYNS2210)",
+        "brand": "Dynamite"
+      },
+      {
+        "slot": "steering servo",
+        "name": "S602",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://horizonhobby.com/barrage-20-brushed-blue--1-12-4wd-rtr-ecx01013t1"
+  },
+  {
+    "make": "ECX",
+    "model": "Ruckus 4WD",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ECX03042",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "550 15T brushed"
+      },
+      {
+        "slot": "radio",
+        "name": "DX2E",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://horizonhobby.com/product/1-10-ruckus-4wd-monster-truck-brushed-rtr-blue-yellow/ECX03042.html"
+  },
+  {
+    "make": "ECX",
+    "model": "Torment 2WD",
+    "type": "truck",
+    "aliases": [],
+    "version": "model ECX03433",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "15T brushed",
+        "brand": "Dynamite"
+      },
+      {
+        "slot": "radio",
+        "name": "STX2",
+        "brand": "Spektrum"
+      },
+      {
+        "slot": "receiver",
+        "name": "SRX200",
+        "brand": "Spektrum"
+      }
+    ],
+    "source": "https://horizonhobby.com/product/1-10-torment-2wd-sct-brushed-rtr/ECX03433.html"
+  },
+  {
+    "make": "Element RC",
+    "model": "Enduro Bushido+",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model 40126",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "16T brushed"
+      },
+      {
+        "slot": "steering servo",
+        "name": "1523MG",
+        "brand": "Reedy"
+      },
+      {
+        "slot": "radio",
+        "name": "FS-G4P",
+        "brand": "FlySky"
+      }
+    ],
+    "source": "https://60years.associatedelectrics.com/enduro-bushido-trail-truck-rtr-blue/"
+  },
+  {
+    "make": "Element RC",
+    "model": "Enduro Knightrunner",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model 40115",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SC480X",
+        "brand": "Reedy"
+      },
+      {
+        "slot": "motor",
+        "name": "16T brushed"
+      },
+      {
+        "slot": "radio",
+        "name": "XP130"
+      }
+    ],
+    "source": "https://60years.associatedelectrics.com/enduro-trail-truck-knightrunner-blue-rtr/"
+  },
+  {
+    "make": "Element RC",
+    "model": "Enduro Sendero HD",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model 40105",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SC480X",
+        "brand": "Reedy"
+      },
+      {
+        "slot": "motor",
+        "name": "16T brushed"
+      },
+      {
+        "slot": "steering servo",
+        "name": "1523MG",
+        "brand": "Reedy"
+      },
+      {
+        "slot": "radio",
+        "name": "XP130"
+      }
+    ],
+    "source": "https://60years.associatedelectrics.com/enduro-trail-truck-sendero-hd-rtr/"
+  },
+  {
+    "make": "Element RC",
+    "model": "Enduro Trailwalker Portal Plus",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model 40131",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "RX-21 2-in-1 ESC and receiver"
+      },
+      {
+        "slot": "motor",
+        "name": "14T brushed"
+      }
+    ],
+    "source": "https://60years.associatedelectrics.com/enduro-trailwalker-portal-plus-rtr/"
+  },
+  {
     "make": "FMS",
     "model": "Avanti 90mm EDF Anniversary",
     "type": "plane",
@@ -4647,6 +4824,99 @@
       }
     ],
     "source": "https://www.horizonhobby.com/product/HBZ320001.html"
+  },
+  {
+    "make": "HPI Racing",
+    "model": "Jumpshot MT V2",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 160260",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SC-3SWP2",
+        "brand": "HPI Racing"
+      },
+      {
+        "slot": "motor",
+        "name": "550 12T brushed"
+      }
+    ],
+    "source": "https://www.hpiracing.com/en/kit/160260"
+  },
+  {
+    "make": "HPI Racing",
+    "model": "Savage XL 5.9 GTXL-6",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 160586",
+    "parts": [
+      {
+        "slot": "engine",
+        "name": "Nitro Star F5.9",
+        "brand": "HPI Racing"
+      },
+      {
+        "slot": "radio",
+        "name": "TF-51",
+        "brand": "HPI Racing"
+      },
+      {
+        "slot": "receiver",
+        "name": "RF-51N",
+        "brand": "HPI Racing"
+      }
+    ],
+    "source": "https://www.hpiracing.com/en/kit/160586"
+  },
+  {
+    "make": "HPI Racing",
+    "model": "Savage XL Flux V2",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 160103",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "ELH-6S 150A",
+        "brand": "HPI Racing"
+      },
+      {
+        "slot": "motor",
+        "name": "MLH-2200Kv",
+        "brand": "HPI Racing"
+      }
+    ],
+    "source": "https://www.hpiracing.com/en/kit/160103"
+  },
+  {
+    "make": "HPI Racing",
+    "model": "Venture18 Toyota Land Cruiser LC250",
+    "type": "crawler",
+    "aliases": [],
+    "version": "model 161450",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "SRL-706 3-in-1 ESC and receiver",
+        "brand": "HPI Racing"
+      },
+      {
+        "slot": "motor",
+        "name": "180 55T brushed"
+      },
+      {
+        "slot": "steering servo",
+        "name": "SD-01WR",
+        "brand": "HPI Racing"
+      },
+      {
+        "slot": "radio",
+        "name": "TF-706",
+        "brand": "HPI Racing"
+      }
+    ],
+    "source": "https://www.hpiracing.com/en/kit/161450"
   },
   {
     "make": "Losi",
@@ -5740,6 +6010,276 @@
       }
     ],
     "source": "https://60years.associatedelectrics.com/sr10m-dirt-oval-rtr-blue/"
+  },
+  {
+    "make": "Team Corally",
+    "model": "Jambo XP 6S",
+    "type": "truck",
+    "aliases": [],
+    "version": "the 2021 version",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "TOROX 185",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "motor",
+        "name": "Kuron 825 2050Kv",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "steering servo",
+        "name": "CRHV-7225",
+        "brand": "Varioprop"
+      },
+      {
+        "slot": "radio",
+        "name": "S2R",
+        "brand": "Varioprop"
+      }
+    ],
+    "source": "https://world.corally.com/jambo-2021"
+  },
+  {
+    "make": "Team Corally",
+    "model": "Kronos XP 6S",
+    "type": "truck",
+    "aliases": [],
+    "version": "the 2021 version",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "TOROX 185",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "motor",
+        "name": "Kuron 825 2050Kv",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "steering servo",
+        "name": "CRHV-7225",
+        "brand": "Varioprop"
+      },
+      {
+        "slot": "radio",
+        "name": "S2R",
+        "brand": "Varioprop"
+      }
+    ],
+    "source": "https://world.corally.com/kronos-2021"
+  },
+  {
+    "make": "Team Corally",
+    "model": "Muraco XP 6S",
+    "type": "car",
+    "aliases": [],
+    "version": "the 2021 version",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "TOROX 185",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "motor",
+        "name": "Kuron 825 2050Kv",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "steering servo",
+        "name": "CRHV-7225",
+        "brand": "Varioprop"
+      },
+      {
+        "slot": "radio",
+        "name": "S2R",
+        "brand": "Varioprop"
+      }
+    ],
+    "source": "https://world.corally.com/muraco-2021"
+  },
+  {
+    "make": "Team Corally",
+    "model": "Punisher XP 6S",
+    "type": "truck",
+    "aliases": [],
+    "version": "the 2021 version",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "TOROX 185",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "motor",
+        "name": "Kuron 825 2050Kv",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "steering servo",
+        "name": "CRHV-7225",
+        "brand": "Varioprop"
+      },
+      {
+        "slot": "radio",
+        "name": "S2R",
+        "brand": "Varioprop"
+      }
+    ],
+    "source": "https://world.corally.com/punisher-2021"
+  },
+  {
+    "make": "Team Corally",
+    "model": "Python XP 6S",
+    "type": "car",
+    "aliases": [],
+    "version": "the 2021 version",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "TOROX 185",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "motor",
+        "name": "Kuron 825 2050Kv",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "steering servo",
+        "name": "CRHV-7225",
+        "brand": "Varioprop"
+      },
+      {
+        "slot": "radio",
+        "name": "S2R",
+        "brand": "Varioprop"
+      }
+    ],
+    "source": "https://world.corally.com/python-2021"
+  },
+  {
+    "make": "Team Corally",
+    "model": "Radix4 XP",
+    "type": "car",
+    "aliases": [],
+    "version": "the 2021 version",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "TOROX 135",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "motor",
+        "name": "Kuron 725 2150Kv",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "steering servo",
+        "name": "CR-7220-MG",
+        "brand": "Varioprop"
+      },
+      {
+        "slot": "radio",
+        "name": "S2R",
+        "brand": "Varioprop"
+      }
+    ],
+    "source": "https://world.corally.com/radix4-2021"
+  },
+  {
+    "make": "Team Corally",
+    "model": "Radix6 XP",
+    "type": "car",
+    "aliases": [],
+    "version": "the 2021 version",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "TOROX 185",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "motor",
+        "name": "Kuron 825 2050Kv",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "steering servo",
+        "name": "CRHV-7225",
+        "brand": "Varioprop"
+      },
+      {
+        "slot": "radio",
+        "name": "S2R",
+        "brand": "Varioprop"
+      }
+    ],
+    "source": "https://world.corally.com/radix6-2021"
+  },
+  {
+    "make": "Team Corally",
+    "model": "Shogun XP 6S",
+    "type": "truck",
+    "aliases": [],
+    "version": "the 2021 version",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "TOROX 185",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "motor",
+        "name": "Kuron 825 2050Kv",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "steering servo",
+        "name": "CRHV-7225",
+        "brand": "Varioprop"
+      },
+      {
+        "slot": "radio",
+        "name": "S2R",
+        "brand": "Varioprop"
+      }
+    ],
+    "source": "https://world.corally.com/shogun-2021"
+  },
+  {
+    "make": "Team Corally",
+    "model": "Sketer XP",
+    "type": "truck",
+    "aliases": [],
+    "version": "the 2022 version",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "TOROX 135",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "motor",
+        "name": "Kuron 725 2150Kv",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "radio",
+        "name": "CT2R",
+        "brand": "Team Corally"
+      },
+      {
+        "slot": "receiver",
+        "name": "R-323",
+        "brand": "Team Corally"
+      }
+    ],
+    "source": "https://world.corally.com/sketer-2022"
   },
   {
     "make": "Traxxas",
