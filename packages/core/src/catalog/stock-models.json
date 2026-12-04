@@ -5222,6 +5222,106 @@
   },
   {
     "make": "Traxxas",
+    "model": "Blast",
+    "type": "boat",
+    "aliases": [],
+    "version": "model 38104-8",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Nautica",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "motor",
+        "name": "Stinger 540 20-turn",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "servo",
+        "name": "2056",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQ 2.4GHz",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "receiver",
+        "name": "6519",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/blast-38104-8"
+  },
+  {
+    "make": "Traxxas",
+    "model": "DCB M41 Widebody",
+    "type": "boat",
+    "aliases": [],
+    "version": "model 57046-4",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Velineon VXL-6s Marine",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "motor",
+        "name": "Velineon 540XL",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "servo",
+        "name": "2056",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQi 2.4GHz",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "receiver",
+        "name": "6533",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/dcb-m41-widebody-57046-4"
+  },
+  {
+    "make": "Traxxas",
+    "model": "Disruptor VXL-4s",
+    "type": "boat",
+    "aliases": [],
+    "version": "model 106064-4",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Velineon VXL-4s Marine",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "motor",
+        "name": "2300Kv brushless",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "servo",
+        "name": "2056",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQ 2.4GHz",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/disruptor-vxl-4s-106064-4"
+  },
+  {
+    "make": "Traxxas",
     "model": "Drag Slash",
     "type": "car",
     "aliases": [],
@@ -5409,6 +5509,46 @@
       }
     ],
     "source": "https://traxxas.com/jato-4x4-vxl-4s-90386-4"
+  },
+  {
+    "make": "Traxxas",
+    "model": "LaTrax Rally",
+    "type": "car",
+    "aliases": [],
+    "version": "model 75054-5",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "370 brushed",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "steering servo",
+        "name": "2065",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/118-latrax-rally-75054-5"
+  },
+  {
+    "make": "Traxxas",
+    "model": "LaTrax Teton",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 76054-5",
+    "parts": [
+      {
+        "slot": "motor",
+        "name": "370 brushed",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "steering servo",
+        "name": "2065",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/118-latrax-teton-76054-5"
   },
   {
     "make": "Traxxas",
@@ -5679,6 +5819,66 @@
       }
     ],
     "source": "https://traxxas.com/mini-xrt-vxl-3s-108076-1"
+  },
+  {
+    "make": "Traxxas",
+    "model": "Nitro Slash",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 44056-3",
+    "parts": [
+      {
+        "slot": "engine",
+        "name": "TRX 3.3 Racing",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "steering servo",
+        "name": "2055",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQi 2.4GHz",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "receiver",
+        "name": "6533",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/nitro-slash-44056-3"
+  },
+  {
+    "make": "Traxxas",
+    "model": "Revo 3.3",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 53097-3",
+    "parts": [
+      {
+        "slot": "engine",
+        "name": "TRX 3.3 Racing",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "steering servo",
+        "name": "2075",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQi 2.4GHz 3-channel",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "receiver",
+        "name": "6533",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/revo-33-53097-3"
   },
   {
     "make": "Traxxas",
@@ -6132,6 +6332,36 @@
   },
   {
     "make": "Traxxas",
+    "model": "Spartan SR",
+    "type": "boat",
+    "aliases": [],
+    "version": "model 103076-4",
+    "parts": [
+      {
+        "slot": "esc",
+        "name": "Velineon VXL-6s Marine",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "servo",
+        "name": "2056",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQi 2.4GHz",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "receiver",
+        "name": "6533",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/spartan-sr-103076-4"
+  },
+  {
+    "make": "Traxxas",
     "model": "Stampede 2WD Brushless",
     "type": "truck",
     "aliases": ["stampede 2wd"],
@@ -6284,6 +6514,36 @@
       }
     ],
     "source": "https://traxxas.com/stampede-4x4-brushless-67454-4"
+  },
+  {
+    "make": "Traxxas",
+    "model": "T-Maxx 3.3",
+    "type": "truck",
+    "aliases": [],
+    "version": "model 49077-3",
+    "parts": [
+      {
+        "slot": "engine",
+        "name": "TRX 3.3 Racing",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "steering servo",
+        "name": "2070",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "radio",
+        "name": "TQi 2.4GHz 3-channel",
+        "brand": "Traxxas"
+      },
+      {
+        "slot": "receiver",
+        "name": "6533",
+        "brand": "Traxxas"
+      }
+    ],
+    "source": "https://traxxas.com/t-maxx-33-49077-3"
   },
   {
     "make": "Traxxas",
