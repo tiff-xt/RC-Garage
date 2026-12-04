@@ -1,7 +1,7 @@
 "use client";
 
 import { brand } from "@rc-fleets/core";
-import { Button, buttonStyles, cn } from "@rc-fleets/ui";
+import { Button, buttonStyles, cn, Skeleton } from "@rc-fleets/ui";
 import {
   IconArrowLeft,
   IconCircleCheck,
@@ -611,9 +611,15 @@ export function ChatPanel({
   // With a message already on its way, skip the loading line and show it.
   if (threads === null && !sending) {
     return (
-      <p role="status" className="py-10 text-center text-fg-muted">
-        Loading your chats…
-      </p>
+      <div className="flex flex-col gap-3 py-2">
+        <p role="status" className="sr-only">
+          Loading your chats
+        </p>
+        <Skeleton className="h-5 w-1/3" />
+        <Skeleton className="h-11" />
+        <Skeleton className="h-11" />
+        <Skeleton className="h-11 w-2/3" />
+      </div>
     );
   }
 

@@ -8,6 +8,7 @@ import {
   Dialog,
   DisplayHeading,
   SectionHeading,
+  Skeleton,
 } from "@rc-fleets/ui";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import Link from "next/link";
@@ -101,9 +102,15 @@ export function SharedRigView({ token }: { token: string }) {
 
   if (loaded.state === "loading") {
     return (
-      <p role="status" className="py-16 text-center text-fg-muted">
-        Loading the rig…
-      </p>
+      <div className="mx-auto flex max-w-2xl flex-col gap-4">
+        <p role="status" className="sr-only">
+          Loading the rig
+        </p>
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-12 w-2/3" />
+        <Skeleton className="h-56 rounded-card" />
+        <Skeleton className="h-32 rounded-card" />
+      </div>
     );
   }
 

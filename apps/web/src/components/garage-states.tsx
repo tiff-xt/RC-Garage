@@ -1,12 +1,18 @@
 import { buttonStyles, DisplayHeading } from "@rc-fleets/ui";
 import Link from "next/link";
 
-/** Shown for the moment before the garage has been read from the browser. */
+/**
+ * Shown for the moment before the garage has been read. The door drawn by
+ * the app layout covers the page meanwhile, so this only holds the space
+ * and tells screen readers what is happening.
+ */
 export function GarageLoading() {
   return (
-    <p role="status" className="py-16 text-center text-fg-muted">
-      Loading your garage…
-    </p>
+    <div className="min-h-[60dvh]">
+      <p role="status" className="sr-only">
+        Loading your garage
+      </p>
+    </div>
   );
 }
 
