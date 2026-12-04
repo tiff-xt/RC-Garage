@@ -1,5 +1,5 @@
 import { isSold } from "./garage-index";
-import { reminderStatus, type ReminderStatus } from "./runs";
+import { isSnoozed, reminderStatus, type ReminderStatus } from "./runs";
 import type {
   GarageData,
   Reminder,
@@ -10,7 +10,8 @@ import type {
 
 /*
  * What needs doing across the whole garage: maintenance that has come due
- * and to-dos not yet ticked off. Sold rigs are left out.
+ * and to-dos not yet ticked off. Sold rigs are left out, and so is anything
+ * the person has put off until a later day.
  */
 
 export interface DueJob {
@@ -63,7 +64,7 @@ export function selectAttention(
       .sort((a, b) => a.reminder.title.localeCompare(b.reminder.title));
     due.push(...jobs);
     for (const todo of vehicle.todos) {
-      if (!todo.done) todos.push({ vehicle, todo });
+      if (!todo.done && !isSnoozed(todo, now)) todos.push({ vehicle, todo });
     }
   }
   return { due, todos };

@@ -5,6 +5,7 @@ import {
   type Reminder,
   type Vehicle,
   type VehicleEvent,
+  isSnoozed,
 } from "@rc-fleets/core";
 import {
   Badge,
@@ -17,6 +18,7 @@ import {
 import { IconCheck, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useState, type SyntheticEvent } from "react";
 import { track } from "@/lib/analytics";
+import { formatDay } from "@/lib/dates";
 import { fieldErrorsFrom, textValue, type FieldErrors } from "@/lib/forms";
 import { garageService } from "@/lib/use-garage";
 
@@ -115,6 +117,7 @@ function ReminderRow({
   onDone: (message: string) => void;
 }) {
   const status = reminderStatus(reminder, history, new Date());
+  const snoozed = isSnoozed(reminder, new Date());
   const ref = { vehicleId, reminderId: reminder.id };
 
   return (
@@ -124,13 +127,31 @@ function ReminderRow({
           {reminder.title}
           {status.due ? (
             <Badge className="bg-brand text-on-brand">Due</Badge>
+          ) : snoozed && reminder.snoozedUntil ? (
+            <Badge>Snoozed until {formatDay(reminder.snoozedUntil)}</Badge>
           ) : status.soon ? (
             <Badge>Soon</Badge>
           ) : null}
         </span>
         <span className="text-xs text-fg-muted">{status.progress}</span>
       </div>
-      <div className="flex shrink-0">
+      <div className="flex shrink-0 items-center">
+        {snoozed ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              track("Snooze Ended", { kind: "reminder" });
+              void garageService()
+                .snooze({ ...ref, until: null })
+                .then(() => {
+                  onDone(`Back on the list: ${reminder.title}.`);
+                });
+            }}
+          >
+            Unsnooze
+          </Button>
+        ) : null}
         <Button
           variant="ghost"
           size="sm"

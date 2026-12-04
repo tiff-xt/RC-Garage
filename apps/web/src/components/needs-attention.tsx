@@ -2,11 +2,12 @@
 
 import type { Attention } from "@rc-fleets/core";
 import { Badge, Button, SectionHeading, toast } from "@rc-fleets/ui";
-import { IconCheck } from "@tabler/icons-react";
+import { IconCheck, IconClockPause } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState } from "react";
 import { track } from "@/lib/analytics";
 import { garageService } from "@/lib/use-garage";
+import { SnoozeDialog, type SnoozeTarget } from "./snooze-dialog";
 
 /** Rows shown before the rest are folded behind a button. */
 const FOLD = 6;
@@ -23,8 +24,19 @@ const rigClass =
  */
 export function NeedsAttention({ attention }: { attention: Attention }) {
   const [showAll, setShowAll] = useState(false);
+  const [snoozing, setSnoozing] = useState<SnoozeTarget | null>(null);
   const total = attention.due.length + attention.todos.length;
-  if (total === 0) return null;
+  // The dialog outlives the last row, so its closing toast can still show.
+  if (total === 0) {
+    return (
+      <SnoozeDialog
+        target={snoozing}
+        onClose={() => {
+          setSnoozing(null);
+        }}
+      />
+    );
+  }
 
   const dueShown = showAll ? attention.due : attention.due.slice(0, FOLD);
   const todosShown = showAll
@@ -86,6 +98,23 @@ export function NeedsAttention({ attention }: { attention: Attention }) {
               <IconCheck aria-hidden className="size-4" />
               Done
             </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="w-8 px-0 text-fg-muted hover:text-fg"
+              aria-label={`Snooze or remove: ${reminder.title} on ${vehicle.name}`}
+              onClick={() => {
+                setSnoozing({
+                  kind: "reminder",
+                  vehicleId: vehicle.id,
+                  id: reminder.id,
+                  label: reminder.title,
+                  rigName: vehicle.name,
+                });
+              }}
+            >
+              <IconClockPause aria-hidden className="size-4" />
+            </Button>
           </li>
         ))}
         {todosShown.map(({ vehicle, todo }) => (
@@ -109,6 +138,23 @@ export function NeedsAttention({ attention }: { attention: Attention }) {
             <Link href={`/garage/${vehicle.id}`} className={rigClass}>
               {vehicle.name}
             </Link>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="w-8 px-0 text-fg-muted hover:text-fg"
+              aria-label={`Snooze or remove: ${todo.text} on ${vehicle.name}`}
+              onClick={() => {
+                setSnoozing({
+                  kind: "todo",
+                  vehicleId: vehicle.id,
+                  id: todo.id,
+                  label: todo.text,
+                  rigName: vehicle.name,
+                });
+              }}
+            >
+              <IconClockPause aria-hidden className="size-4" />
+            </Button>
           </li>
         ))}
       </ul>
@@ -125,6 +171,12 @@ export function NeedsAttention({ attention }: { attention: Attention }) {
           {showAll ? "Show fewer" : `Show ${hidden} more`}
         </Button>
       ) : null}
+      <SnoozeDialog
+        target={snoozing}
+        onClose={() => {
+          setSnoozing(null);
+        }}
+      />
     </section>
   );
 }

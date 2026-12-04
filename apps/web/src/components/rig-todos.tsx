@@ -1,7 +1,8 @@
 "use client";
 
-import type { Vehicle } from "@rc-fleets/core";
+import { isSnoozed, type Vehicle } from "@rc-fleets/core";
 import {
+  Badge,
   Button,
   Card,
   cn,
@@ -11,6 +12,8 @@ import {
 } from "@rc-fleets/ui";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { useState, type SyntheticEvent } from "react";
+import { track } from "@/lib/analytics";
+import { formatDay } from "@/lib/dates";
 import { fieldErrorsFrom, textValue } from "@/lib/forms";
 import { garageService } from "@/lib/use-garage";
 
@@ -84,7 +87,33 @@ export function RigTodos({ vehicle }: { vehicle: Vehicle }) {
                 >
                   {todo.text}
                 </span>
+                {!todo.done &&
+                todo.snoozedUntil &&
+                isSnoozed(todo, new Date()) ? (
+                  <Badge>Snoozed until {formatDay(todo.snoozedUntil)}</Badge>
+                ) : null}
               </label>
+              {!todo.done && isSnoozed(todo, new Date()) ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="shrink-0"
+                  onClick={() => {
+                    track("Snooze Ended", { kind: "todo" });
+                    void garageService()
+                      .snooze({
+                        vehicleId: vehicle.id,
+                        todoId: todo.id,
+                        until: null,
+                      })
+                      .then(() => {
+                        toast(`Back on the list: ${todo.text}.`);
+                      });
+                  }}
+                >
+                  Unsnooze
+                </Button>
+              ) : null}
               <Button
                 variant="ghost"
                 size="sm"
