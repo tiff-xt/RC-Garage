@@ -3,4 +3,4 @@
  * button. The label is given separately and may be visually hidden.
  */
 export const compactControl =
-  "min-h-9 rounded-control border border-border-strong bg-surface text-sm text-fg placeholder:text-fg-muted";
+  "min-h-9 rounded-control border border-control bg-surface text-sm text-fg placeholder:text-fg-muted";

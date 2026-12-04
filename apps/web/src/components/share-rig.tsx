@@ -110,7 +110,7 @@ export function ShareRig({ vehicleId, vehicleName }: ShareRigProps) {
                 onFocus={(event) => {
                   event.currentTarget.select();
                 }}
-                className="min-h-11 w-full min-w-0 rounded-control border border-border-strong bg-surface px-3 text-base text-fg"
+                className="min-h-11 w-full min-w-0 rounded-control border border-control bg-surface px-3 text-base text-fg"
               />
             </div>
             <Button className="self-start" onClick={() => void handleCopy()}>
