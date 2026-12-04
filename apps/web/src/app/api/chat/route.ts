@@ -87,30 +87,58 @@ export async function POST(request: Request): Promise<Response> {
   const own = input.ownKey;
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);
-  // Counted from a list that can only be added to. Counting the messages
-  // themselves would let deleting a chat hand the day's allowance back.
-  let usage = await supabase
-    .from("chat_usage")
-    .select("id", { count: "exact", head: true })
-    .eq("own_key", false)
-    .gte("created_at", startOfDay.toISOString());
-  // Before that list exists, fall back to counting messages, so chat keeps
-  // working while the database catches up.
-  const ledger = !usage.error;
-  if (usage.error) {
-    const countToday = () =>
-      supabase
-        .from("messages")
-        .select("id", { count: "exact", head: true })
-        .eq("role", "user")
-        .gte("created_at", startOfDay.toISOString());
-    usage = await countToday().eq("own_key", false);
-    if (usage.error) usage = await countToday();
-  }
-  if (usage.error) return fail("failed", 500);
-  const usedToday = usage.count ?? 0;
-  if (!own && usedToday >= dailyLimit) {
-    return fail("daily_limit", 429, dailyLimit);
+  const since = startOfDay.toISOString();
+  const usesToday = async () => {
+    const counted = await supabase.rpc("chat_uses_since", { since });
+    // When the call fails there is no number, and that reads as null.
+    const value: unknown = counted.data;
+    return typeof value === "number" ? value : null;
+  };
+
+  // A place is claimed before the model is called, and counted after the
+  // claim. Counting first would let a burst of messages sent together all
+  // pass before any of them was counted. The list can only be added to, so
+  // deleting a chat does not hand the day's allowance back either.
+  let usedToday = 0;
+  let claim: string | null = null;
+  let ledger = true;
+  const before = own ? 0 : await usesToday();
+  if (before === null) {
+    // Before the database has the counting function, fall back to the
+    // older count, so chat keeps working while the database catches up.
+    let usage = await supabase
+      .from("chat_usage")
+      .select("id", { count: "exact", head: true })
+      .eq("own_key", false)
+      .gte("created_at", since);
+    ledger = !usage.error;
+    if (usage.error) {
+      const countToday = () =>
+        supabase
+          .from("messages")
+          .select("id", { count: "exact", head: true })
+          .eq("role", "user")
+          .gte("created_at", since);
+      usage = await countToday().eq("own_key", false);
+      if (usage.error) usage = await countToday();
+    }
+    if (usage.error) return fail("failed", 500);
+    usedToday = usage.count ?? 0;
+    if (usedToday >= dailyLimit) return fail("daily_limit", 429, dailyLimit);
+    usedToday += 1;
+  } else if (!own) {
+    // Already at the limit: say so without adding another claim.
+    if (before >= dailyLimit) return fail("daily_limit", 429, dailyLimit);
+    claim = crypto.randomUUID();
+    const claimed = await supabase
+      .from("chat_usage")
+      .insert({ id: claim, own_key: false, pending: true });
+    if (claimed.error) return fail("failed", 500);
+    const after = await usesToday();
+    if (after === null) return fail("failed", 500);
+    // The count now includes this message's own claim.
+    if (after > dailyLimit) return fail("daily_limit", 429, dailyLimit);
+    usedToday = after;
   }
 
   // Find the conversation, or start one.
@@ -271,14 +299,20 @@ export async function POST(request: Request): Promise<Response> {
   // An answered message counts against the day, whatever happens to the
   // chat afterwards. One that got no answer was taken back out above.
   if (ledger) {
-    await supabase.from("chat_usage").insert({ own_key: Boolean(own) });
+    await supabase
+      .from("chat_usage")
+      .insert(
+        claim
+          ? { own_key: false, reservation: claim }
+          : { own_key: Boolean(own) },
+      );
   }
 
   return reply(
     {
       ok: true,
       threadId,
-      remainingToday: own ? null : dailyLimit - usedToday - 1,
+      remainingToday: own ? null : Math.max(0, dailyLimit - usedToday),
     },
     200,
   );

@@ -35,6 +35,18 @@ Added in `20261204110000_hardening.sql`:
 - Free-form columns have size limits.
 - Feedback, which needs no account, is capped at 100 an hour in total.
 
+- Chat and import on the shared key claim a place before the model is
+  called and count after the claim (`chat_uses_since`, `import_uses`), so
+  many requests sent together cannot all pass the count. A claim with no
+  answer stops counting after two minutes. Usage rows are stamped with the
+  real time and owner by a trigger, whatever the browser sends.
+- Photo files are limited to 400 in a person's storage folder, on top of 12
+  photo records for each rig.
+- Each chat message sends at most 60 rigs, 80 batteries and 80 spares to the
+  model, so one huge garage cannot use up the shared allowance.
+- `pnpm` tests in `packages/db` cover each of these. Run the attack by hand
+  with many requests at once after changing either route.
+
 ## Headers
 
 `apps/web/next.config.ts` sends headers that stop the site being framed by
@@ -74,8 +86,10 @@ never turn into a bill.
 
 ## Known gaps
 
-- Deleting an account is done by emailing the address in Settings, not by a
-  button.
+- Deleting an account also removes its usage counts, so signing up again
+  starts a fresh free allowance. That is the same allowance any new sign-up
+  gets, so the limit on it is how hard new accounts are to create: keep
+  email confirmation on in Supabase Auth.
 - No bot check on sign-up or feedback beyond the limits above.
 - No error reporting service. Errors show a "Something went wrong" page;
   nothing tells the owner they happened.

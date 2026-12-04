@@ -168,21 +168,58 @@ function describeFocusRig(
 const spareLine = (spare: Item) =>
   `${spare.slot ?? "part"}: ${spare.quantity > 1 ? `${spare.quantity} x ` : ""}${partLabel(spare)}${spare.partNumber ? `, part number ${spare.partNumber}` : ""}${spare.origin ? ` (came off ${spare.origin})` : ""}${spare.price === null ? "" : ` ${money(spare.price)}${spare.quantity > 1 ? " each" : ""}`}`;
 
+/*
+ * Every message carries the garage to the model, and the model is paid for
+ * by the word. These keep one very large garage from using up the shared
+ * allowance: long lists are cut with a note of how many were left out, and
+ * each line is kept to a sensible length.
+ */
+const MAX_RIGS_SHOWN = 60;
+const MAX_GEAR_SHOWN = 80;
+const MAX_LINE = 400;
+
+const MAX_RIG_LINE = 1500;
+
+const clipLine = (line: string, length = MAX_LINE) =>
+  line.length > length ? `${line.slice(0, length)}…` : line;
+
+function clipList(
+  lines: string[],
+  max: number,
+  what: string,
+  length = MAX_LINE,
+): string {
+  const shown = lines.slice(0, max).map((line) => clipLine(line, length));
+  const left = lines.length - shown.length;
+  if (left > 0) {
+    shown.push(
+      `(and ${String(left)} more ${what} not shown here. Say so if asked about one that is missing.)`,
+    );
+  }
+  return shown.join("\n");
+}
+
 /** Gear that belongs to the person rather than to one rig. */
 function describeGear(data: GarageData, ownerId: string | undefined): string {
   const batteries = ownerId ? selectBatteries(data.items, ownerId) : [];
   const spares = data.items.filter((item) => item.kind === "spare");
   return [
     batteries.length > 0
-      ? `Batteries:\n${batteries
-          .map(
+      ? `Batteries:\n${clipList(
+          batteries.map(
             (battery) =>
               `- ${battery.name}${batterySpec(battery) ? ` (${batterySpec(battery)})` : ""}${battery.brand ? `, ${battery.brand}` : ""}${battery.connector ? `, ${battery.connector} plug` : ""}: ${battery.cycles} ${battery.cycles === 1 ? "cycle" : "cycles"}${battery.internalResistance === null ? "" : `, internal resistance ${formatResistance(battery.internalResistance)} per cell${battery.irMeasuredOn ? ` measured ${battery.irMeasuredOn}` : ""}`}${battery.lastUsedOn ? `, last used ${battery.lastUsedOn}` : ""}${battery.purchasedOn ? `, bought ${battery.purchasedOn}` : ""}${isRetired(battery) ? ", retired" : ""}${battery.notes ? `. Notes: ${battery.notes}` : ""}`,
-          )
-          .join("\n")}`
+          ),
+          MAX_GEAR_SHOWN,
+          "batteries",
+        )}`
       : "No batteries recorded.",
     spares.length > 0
-      ? `Parts bin (spares not on a rig):\n${spares.map((spare) => `- ${spareLine(spare)}`).join("\n")}`
+      ? `Parts bin (spares not on a rig):\n${clipList(
+          spares.map((spare) => `- ${spareLine(spare)}`),
+          MAX_GEAR_SHOWN,
+          "spares",
+        )}`
       : "The parts bin is empty.",
   ].join("\n");
 }
@@ -213,9 +250,12 @@ export function buildSystemPrompt(
   const now = new Date();
   const rigs =
     data.vehicles.length > 0
-      ? data.vehicles
-          .map((vehicle) => describeRig(data, vehicle, now))
-          .join("\n")
+      ? clipList(
+          data.vehicles.map((vehicle) => describeRig(data, vehicle, now)),
+          MAX_RIGS_SHOWN,
+          "rigs",
+          MAX_RIG_LINE,
+        )
       : "The garage is empty.";
   const ownerId =
     owner ??
@@ -227,7 +267,7 @@ export function buildSystemPrompt(
     history.length > 0
       ? `The latest ${String(Math.min(history.length, RECENT_HISTORY))} of ${String(history.length)} history entries across every rig and the gear, newest first. Each line is the date, the rig or Gear in brackets, and what happened:\n${history
           .slice(0, RECENT_HISTORY)
-          .map((entry) => historyLine(entry, offset))
+          .map((entry) => clipLine(historyLine(entry, offset)))
           .join("\n")}`
       : "Nothing has been logged in the history yet.";
 

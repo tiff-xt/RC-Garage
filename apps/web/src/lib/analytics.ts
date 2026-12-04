@@ -87,6 +87,7 @@ export interface AnalyticsEvents {
   "Import Failed": { reason: string };
   "Import Saved": { rigs: number; of: number };
   "Backup Downloaded": Record<string, never>;
+  "Account Deleted": Record<string, never>;
   "Backup Loaded": { rigs: number };
   "Guest Garage Moved": { rigs: number };
   "Feedback Opened": { from: "menu" | "prompt" };

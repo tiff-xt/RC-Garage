@@ -1075,4 +1075,176 @@ describe("remote garage repository on the real database setup", () => {
       irMeasuredOn: null,
     });
   });
+
+  it("counts chat use so that a burst cannot outrun it, and it cannot be undone", async () => {
+    const DAVE = "00000000-0000-4000-8000-00000000000d";
+    const ERIN = "00000000-0000-4000-8000-00000000000e";
+    await db.query("insert into auth.users (id) values ($1), ($2)", [
+      DAVE,
+      ERIN,
+    ]);
+    const since = "2000-01-01T00:00:00Z";
+    const used = async (who: string) =>
+      (
+        await sqlAs<{ used: number }>(
+          who,
+          "select chat_uses_since($1) as used",
+          [since],
+        )
+      )[0]?.used;
+    const claim = async (who: string) =>
+      (
+        await sqlAs<{ id: string }>(
+          who,
+          "insert into chat_usage (own_key, pending) values (false, true) returning id",
+        )
+      )[0]?.id;
+
+    // Three claims at once all count straight away.
+    const [first] = await Promise.all([claim(DAVE), claim(DAVE), claim(DAVE)]);
+    expect(await used(DAVE)).toBe(3);
+    // Answering one does not count it twice.
+    await sqlAs(
+      DAVE,
+      "insert into chat_usage (own_key, reservation) values (false, $1)",
+      [first],
+    );
+    expect(await used(DAVE)).toBe(3);
+    // A reply on the person's own key is not counted.
+    await sqlAs(DAVE, "insert into chat_usage (own_key) values (true)");
+    expect(await used(DAVE)).toBe(3);
+
+    // A claim cannot be cancelled by pointing an uncounted row at it.
+    const second = await claim(DAVE);
+    await sqlAs(
+      DAVE,
+      "insert into chat_usage (own_key, reservation) values (true, $1)",
+      [second],
+    );
+    await sqlAs(
+      DAVE,
+      "insert into chat_usage (own_key, pending, reservation) values (false, true, $1)",
+      [second],
+    );
+    expect(await used(DAVE)).toBe(5);
+    await db.query("delete from chat_usage where id = $1 or reservation = $1", [
+      second,
+    ]);
+    expect(await used(DAVE)).toBe(3);
+
+    // A claim that never got an answer stops counting after two minutes.
+    await db.query("alter table chat_usage disable trigger chat_usage_stamp");
+    await db.query(
+      "insert into chat_usage (owner_id, own_key, pending, created_at) values ($1, false, true, now() - interval '3 minutes')",
+      [DAVE],
+    );
+    await db.query("alter table chat_usage enable trigger chat_usage_stamp");
+    expect(await used(DAVE)).toBe(3);
+
+    // Imports are counted the same way.
+    const importsUsed = async () =>
+      (await sqlAs<{ used: number }>(DAVE, "select import_uses() as used"))[0]
+        ?.used;
+    const held = (
+      await sqlAs<{ id: string }>(
+        DAVE,
+        "insert into garage_imports (own_key, pending) values (false, true) returning id",
+      )
+    )[0]?.id;
+    expect(await importsUsed()).toBe(1);
+    await sqlAs(
+      DAVE,
+      "insert into garage_imports (own_key, rigs, reservation) values (true, 3, $1)",
+      [held],
+    );
+    expect(await importsUsed()).toBe(1);
+    await sqlAs(
+      DAVE,
+      "insert into garage_imports (own_key, rigs, reservation) values (false, 3, $1)",
+      [held],
+    );
+    expect(await importsUsed()).toBe(1);
+
+    // The count is each person's own.
+    expect(await used(ERIN)).toBe(0);
+    expect(await sqlAs(ERIN, "select * from chat_usage")).toEqual([]);
+
+    // It cannot be deleted, changed, back-dated or pinned on someone else.
+    await expect(sqlAs(DAVE, "delete from chat_usage")).rejects.toThrow(
+      /permission denied/,
+    );
+    await expect(
+      sqlAs(DAVE, "update chat_usage set pending = false"),
+    ).rejects.toThrow(/permission denied/);
+    await sqlAs(
+      DAVE,
+      "insert into chat_usage (own_key, created_at) values (false, '1999-01-01')",
+    );
+    expect(await used(DAVE)).toBe(4);
+    await sqlAs(
+      DAVE,
+      "insert into chat_usage (own_key, owner_id) values (false, $1)",
+      [ERIN],
+    );
+    expect(await used(ERIN)).toBe(0);
+    expect(await used(DAVE)).toBe(5);
+  });
+
+  it("stops photo files piling up past the limit", async () => {
+    const DAVE = "00000000-0000-4000-8000-0000000000d1";
+    const ERIN = "00000000-0000-4000-8000-0000000000e1";
+    await db.query("insert into auth.users (id) values ($1), ($2)", [
+      DAVE,
+      ERIN,
+    ]);
+    const insertFile =
+      "insert into storage.objects (bucket_id, name) values ('rig-photos', $1)";
+    await sqlAs(
+      DAVE,
+      `insert into storage.objects (bucket_id, name)
+       select 'rig-photos', $1 || '/loose/' || n || '.webp'
+       from generate_series(1, 399) n`,
+      [DAVE],
+    );
+    await sqlAs(DAVE, insertFile, [`${DAVE}/loose/400.webp`]);
+    await expect(
+      sqlAs(DAVE, insertFile, [`${DAVE}/loose/401.webp`]),
+    ).rejects.toThrow(/row-level security/);
+    // Someone else's limit is their own.
+    await sqlAs(ERIN, insertFile, [`${ERIN}/loose/1.webp`]);
+  });
+
+  it("lets a person delete their own account, and only their own", async () => {
+    const FRAN = "00000000-0000-4000-8000-0000000000f1";
+    const GREG = "00000000-0000-4000-8000-0000000000f2";
+    await db.query("insert into auth.users (id) values ($1), ($2)", [
+      FRAN,
+      GREG,
+    ]);
+    const fran = serviceFor(FRAN).service;
+    const greg = serviceFor(GREG).service;
+    await fran.createVehicle({ ownerId: FRAN, name: "Going", type: "truck" });
+    await greg.createVehicle({ ownerId: GREG, name: "Staying", type: "truck" });
+    await sqlAs(FRAN, "insert into chat_usage (own_key) values (false)");
+
+    // Nobody signed in can use it.
+    await expect(sqlAs(null, "select delete_my_account()")).rejects.toThrow(
+      /permission denied/,
+    );
+
+    await sqlAs(FRAN, "select delete_my_account()");
+    const left = async (table: string, owner: string) =>
+      (await db.query(`select 1 from ${table} where owner_id = $1`, [owner]))
+        .rows.length;
+    expect(
+      (await db.query("select 1 from auth.users where id = $1", [FRAN])).rows,
+    ).toEqual([]);
+    expect(await left("vehicles", FRAN)).toBe(0);
+    expect(await left("chat_usage", FRAN)).toBe(0);
+    // The other person is untouched.
+    expect(
+      (await db.query("select 1 from auth.users where id = $1", [GREG])).rows,
+    ).toHaveLength(1);
+    expect(await left("vehicles", GREG)).toBe(1);
+  });
 });

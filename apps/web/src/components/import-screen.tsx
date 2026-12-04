@@ -55,6 +55,8 @@ const problems: Record<ImportErrorCode, string> = {
   invalid: "That list could not be sent. Check it is not empty and try again.",
   free_used:
     "You have used your free import. Add your own AI key in Settings to import more.",
+  in_progress:
+    "An import was started moments ago. Wait two minutes, then try again. This did not use up your free import.",
   nothing_found:
     "No rigs were found in that list. Check it names your vehicles, then try again. This did not use up your free import.",
   busy: "The assistant is busy right now. Wait a minute and try again. This did not use up your free import.",

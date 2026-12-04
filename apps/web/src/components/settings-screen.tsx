@@ -8,6 +8,7 @@ import {
   Dialog,
   PageHeader,
   SectionHeading,
+  TextField,
   toast,
 } from "@rc-fleets/ui";
 import {
@@ -19,6 +20,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ChangeEvent } from "react";
+import { deleteAccount } from "@/lib/account";
 import { track } from "@/lib/analytics";
 import { getAuthClient } from "@/lib/auth";
 import { todayInputValue } from "@/lib/dates";
@@ -29,6 +31,114 @@ import { clearGarage, garageService, useGarage } from "@/lib/use-garage";
 import { AiKeyCard } from "./ai-key-card";
 import { FormStatus } from "./form-status";
 import { GarageLoading } from "./garage-states";
+
+/** The word a person types to show they mean it. */
+const CONFIRM_WORD = "delete";
+
+function DeleteAccount({ userId }: { userId: string }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [working, setWorking] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const ready = typed.trim().toLowerCase() === CONFIRM_WORD;
+
+  function close() {
+    if (working) return;
+    setOpen(false);
+    setTyped("");
+    setFailed(false);
+  }
+
+  async function handleDelete() {
+    if (!ready || working) return;
+    setWorking(true);
+    setFailed(false);
+    const done = await deleteAccount(userId);
+    setWorking(false);
+    if (!done) {
+      setFailed(true);
+      return;
+    }
+    track("Account Deleted");
+    toast("Account deleted.");
+    router.push("/");
+  }
+
+  return (
+    <>
+      <div className="flex flex-col gap-3 border-t border-border pt-4">
+        <p className="text-sm text-fg-muted">
+          Deleting your account removes your login and everything saved to it:
+          rigs, history, gear, photos and chats.
+        </p>
+        <Button
+          variant="danger"
+          size="sm"
+          className="self-start"
+          onClick={() => {
+            setOpen(true);
+          }}
+        >
+          <IconTrash aria-hidden className="size-4" />
+          Delete account
+        </Button>
+      </div>
+
+      <Dialog open={open} onClose={close} title="Delete your account?">
+        <p>
+          This permanently deletes your login and every rig, history entry,
+          battery, spare, photo and chat saved to it. It cannot be undone, and
+          we cannot get it back for you.
+        </p>
+        <p className="text-fg-muted">
+          Want a copy first? Close this and use Download backup below.
+        </p>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleDelete();
+          }}
+        >
+          <TextField
+            label={`Type ${CONFIRM_WORD} to confirm`}
+            value={typed}
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            onChange={(event) => {
+              setTyped(event.target.value);
+            }}
+          />
+          <FormStatus
+            status={
+              failed
+                ? {
+                    tone: "error",
+                    message:
+                      "Your account could not be deleted. Your photos may already be removed; everything else is untouched. Try again, or email us.",
+                  }
+                : null
+            }
+          />
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="submit"
+              variant="danger"
+              aria-disabled={!ready || working}
+            >
+              {working ? "Deleting…" : "Delete my account"}
+            </Button>
+            <Button type="button" variant="ghost" onClick={close}>
+              Keep my account
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </>
+  );
+}
 
 function AccountCard() {
   const session = useSession();
@@ -56,10 +166,7 @@ function AccountCard() {
           <IconLogout aria-hidden className="size-5" />
           Log out
         </Button>
-        <p className="text-sm text-fg-muted">
-          To delete your account and everything in it, email us from the address
-          above.
-        </p>
+        <DeleteAccount userId={session.userId} />
       </Card>
     );
   }

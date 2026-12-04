@@ -78,15 +78,50 @@ export async function POST(request: Request): Promise<Response> {
   const input = parsed.data;
   const own = input.ownKey;
 
-  // The free allowance. If the count cannot be read, say no: an import that
-  // cannot be counted must not run on the shared key.
-  if (!own) {
-    const used = await supabase
+  // Tells a used-up allowance apart from an import that is still being
+  // read, or one that failed in the last two minutes.
+  const refusal = async (): Promise<ImportErrorCode> => {
+    const finished = await supabase
       .from("garage_imports")
       .select("id", { count: "exact", head: true })
-      .eq("own_key", false);
-    if (used.error) return fail("failed", 500);
-    if ((used.count ?? 0) >= FREE_IMPORTS) return fail("free_used", 429);
+      .eq("own_key", false)
+      .eq("pending", false);
+    return (finished.count ?? 0) >= FREE_IMPORTS ? "free_used" : "in_progress";
+  };
+
+  // The free allowance. A place is claimed before the model is called and
+  // counted after the claim, so several imports sent together cannot all
+  // slip past the count. If the count cannot be read, say no: an import
+  // that cannot be counted must not run on the shared key.
+  let claim: string | null = null;
+  if (!own) {
+    const uses = async () => {
+      const counted = await supabase.rpc("import_uses");
+      // When the call fails there is no number, and that reads as null.
+      const value: unknown = counted.data;
+      return typeof value === "number" ? value : null;
+    };
+    const before = await uses();
+    if (before === null) {
+      // Before the database has the counting function, fall back to the
+      // older count, so importing keeps working while it catches up.
+      const used = await supabase
+        .from("garage_imports")
+        .select("id", { count: "exact", head: true })
+        .eq("own_key", false);
+      if (used.error) return fail("failed", 500);
+      if ((used.count ?? 0) >= FREE_IMPORTS) return fail("free_used", 429);
+    } else {
+      if (before >= FREE_IMPORTS) return fail(await refusal(), 429);
+      claim = crypto.randomUUID();
+      const claimed = await supabase
+        .from("garage_imports")
+        .insert({ id: claim, own_key: false, pending: true });
+      if (claimed.error) return fail("failed", 500);
+      const after = await uses();
+      if (after === null) return fail("failed", 500);
+      if (after > FREE_IMPORTS) return fail("in_progress", 429);
+    }
   }
 
   // Names already in the garage, to mark rigs that would be added twice.
@@ -148,7 +183,11 @@ export async function POST(request: Request): Promise<Response> {
 
   const recorded = await supabase
     .from("garage_imports")
-    .insert({ own_key: Boolean(own), rigs: rigs.length });
+    .insert(
+      claim
+        ? { own_key: false, rigs: rigs.length, reservation: claim }
+        : { own_key: Boolean(own), rigs: rigs.length },
+    );
   // On the shared key, an import that cannot be recorded is not handed
   // over: otherwise the limit would not hold.
   if (recorded.error && !own) return fail("failed", 500);
