@@ -106,11 +106,14 @@
   --shadow-card: var(--rcg-shadow);
 
   /* Motion. Every animation answers something the person just did, apart
-     from the one bay-door reveal on the landing page. */
+     from the bay door: the reveal on the landing page, and the same door
+     over the app while a garage loads. */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-log-in: log-in 0.45s var(--ease-out-quint) both;
   --animate-pop-in: pop-in 0.2s var(--ease-out-quint) both;
   --animate-door-up: door-up 1s 0.25s cubic-bezier(0.7, 0, 0.2, 1) both;
+  --animate-door-open: door-up 0.55s cubic-bezier(0.7, 0, 0.2, 1) both;
+  --animate-door-sheen: door-sheen 2.2s ease-in-out infinite;
 
   @keyframes log-in {
     from {
@@ -127,6 +130,15 @@
   @keyframes door-up {
     to {
       transform: translateY(-101%);
+    }
+  }
+  /* A band of light drifting down the slats while the door is shut. */
+  @keyframes door-sheen {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(400%);
     }
   }
 }

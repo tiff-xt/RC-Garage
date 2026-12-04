@@ -82,3 +82,20 @@ export function PageHeader({ title, subtitle, children }: PageHeaderProps) {
     </div>
   );
 }
+
+/**
+ * A grey block standing in for content that is on its way. It pulses gently
+ * and is hidden from screen readers: pair it with a `role="status"` line
+ * that says what is loading.
+ */
+export function Skeleton({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "block animate-pulse rounded-control bg-surface-raised motion-reduce:animate-none",
+        className,
+      )}
+    />
+  );
+}

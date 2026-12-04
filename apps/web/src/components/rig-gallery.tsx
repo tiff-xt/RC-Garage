@@ -7,6 +7,7 @@ import {
   cn,
   Dialog,
   SectionHeading,
+  Skeleton,
   TextField,
   toast,
 } from "@rc-fleets/ui";
@@ -211,9 +212,14 @@ function GalleryForOwner({
       </div>
 
       {photos === null ? (
-        <p role="status" className="text-fg-muted">
-          Loading photos…
-        </p>
+        <div className="grid grid-cols-3 gap-2">
+          <p role="status" className="sr-only">
+            Loading photos
+          </p>
+          <Skeleton className="aspect-square" />
+          <Skeleton className="aspect-square" />
+          <Skeleton className="aspect-square" />
+        </div>
       ) : count === 0 ? (
         <p className="text-fg-muted">
           No photos yet. Add a few of {vehicleName} to make this page yours.
