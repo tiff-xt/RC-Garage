@@ -1,0 +1,44 @@
+name: Stock models check
+
+# Once a month, compare the stock model list with the makers' pages.
+#
+# Why monthly: the parts a model ships with do not change, but makers bring
+# out new models a few times a year, and a month is soon enough to add one.
+# It costs nothing: the repository is public, and the job reads about a
+# hundred pages, slowly, then stops.
+#
+# It never edits the list. If it finds something it opens an issue for a
+# person to read.
+on:
+  schedule:
+    - cron: "23 14 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: check
+        run: node scripts/check-stock-models.mjs report.md
+      - name: Open an issue when there is something to do
+        if: steps.check.outputs.findings != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Stock models: $(date -u +'%B %Y') check found changes" \
+            --body-file report.md
+      - name: Say so when most pages could not be read
+        if: steps.check.outputs.checked == '0'
+        run: |
+          echo "::warning::No model page could be read. The makers' sites may be refusing this job."
