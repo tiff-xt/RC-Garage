@@ -1,6 +1,6 @@
 import type { GarageRow } from "@rc-fleets/core";
-import { Badge, cn } from "@rc-fleets/ui";
-import { IconCheck } from "@tabler/icons-react";
+import { Badge, Button, cn } from "@rc-fleets/ui";
+import { IconCheck, IconFlag } from "@tabler/icons-react";
 import Link from "next/link";
 import { memo } from "react";
 import { formatDate, formatDay } from "@/lib/dates";
@@ -17,6 +17,11 @@ export interface VehicleCardProps {
    * ticks and unticks itself when pressed, and does not open the rig.
    */
   selection?: { selected: boolean; onToggle: (vehicleId: string) => void };
+  /**
+   * Opens the run form for this rig without leaving the garage. Logging a
+   * run is the thing done most often, so it is one tap from the list.
+   */
+  onLogRun?: ((vehicleId: string) => void) | undefined;
 }
 
 /**
@@ -31,6 +36,7 @@ export const VehicleCard = memo(function VehicleCard({
   row,
   coverUrl,
   selection,
+  onLogRun,
 }: VehicleCardProps) {
   const { vehicle, latestEvent, partCount, sold } = row;
   const when = row.lastRunAt ?? latestEvent?.occurredAt;
@@ -136,35 +142,54 @@ export const VehicleCard = memo(function VehicleCard({
           ) : null}
         </p>
       ) : null}
-      <dl className="mt-auto flex justify-between gap-3 border-t border-border pt-2 text-sm [&_dd]:font-semibold [&_dd]:tabular-nums [&_dd]:whitespace-nowrap [&_dt]:text-xs [&_dt]:text-fg-muted">
-        <div>
-          <dt>Packs</dt>
-          <dd>{row.packs}</dd>
-        </div>
-        <div>
-          <dt>Parts</dt>
-          <dd>{partCount}</dd>
-        </div>
-        {vehicle.soldOn ? (
+      <div className="mt-auto flex items-end gap-3 border-t border-border pt-2">
+        <dl className="flex min-w-0 flex-1 justify-between gap-3 text-sm [&_dd]:font-semibold [&_dd]:tabular-nums [&_dd]:whitespace-nowrap [&_dt]:text-xs [&_dt]:text-fg-muted">
           <div>
-            <dt>Sold</dt>
-            <dd>
-              <time dateTime={vehicle.soldOn}>{formatDay(vehicle.soldOn)}</time>
-            </dd>
+            <dt>Packs</dt>
+            <dd>{row.packs}</dd>
           </div>
-        ) : (
           <div>
-            <dt>{row.lastRunAt ? "Last run" : "Last change"}</dt>
-            <dd>
-              {when ? (
-                <time dateTime={when}>{formatDate(when)}</time>
-              ) : (
-                "None yet"
-              )}
-            </dd>
+            <dt>Parts</dt>
+            <dd>{partCount}</dd>
           </div>
-        )}
-      </dl>
+          {vehicle.soldOn ? (
+            <div>
+              <dt>Sold</dt>
+              <dd>
+                <time dateTime={vehicle.soldOn}>
+                  {formatDay(vehicle.soldOn)}
+                </time>
+              </dd>
+            </div>
+          ) : (
+            <div>
+              <dt>{row.lastRunAt ? "Last run" : "Last change"}</dt>
+              <dd>
+                {when ? (
+                  <time dateTime={when}>{formatDate(when)}</time>
+                ) : (
+                  "None yet"
+                )}
+              </dd>
+            </div>
+          )}
+        </dl>
+        {onLogRun && !sold && !selection ? (
+          // Above the card-wide link, so it can be pressed on its own.
+          <Button
+            size="sm"
+            variant="secondary"
+            className="relative z-10 shrink-0"
+            aria-label={`Log a run on ${vehicle.name}`}
+            onClick={() => {
+              onLogRun(vehicle.id);
+            }}
+          >
+            <IconFlag aria-hidden className="size-4" />
+            Run
+          </Button>
+        ) : null}
+      </div>
     </article>
   );
 });

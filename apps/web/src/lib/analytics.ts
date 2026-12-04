@@ -32,7 +32,15 @@ export interface AnalyticsEvents {
   "Garage Filtered": { by: "favorites" | "search" | "type" | "status" };
   "Garage Sorted": { by: string };
   "Rigs Deleted Together": { rigs: number };
-  "Sample Rig Added": Record<string, never>;
+  "Stock Model Picked": { model: string };
+  "Stock Parts Added": { parts: number };
+  "Reminder Preset Added": { title: string };
+  "First Steps Finished": Record<string, never>;
+  "First Steps Hidden": Record<string, never>;
+  "Run Logged From Garage": Record<string, never>;
+  "Chat Preview Opened": Record<string, never>;
+  "Backup Nudge Clicked": Record<string, never>;
+  "Backup Nudge Dismissed": Record<string, never>;
   "Rig Created": { type: string; hasDates?: boolean };
   "Rig Updated": Record<string, never>;
   "Rig Deleted": Record<string, never>;

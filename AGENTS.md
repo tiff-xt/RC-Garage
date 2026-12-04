@@ -154,3 +154,15 @@ parts bin. Errors say what went wrong and how to fix it.
 - Feature switches are environment variables, documented in `docs/`:
   `NEXT_PUBLIC_SOCIAL_LOGINS`, `NEXT_PUBLIC_OFFLINE`,
   `NEXT_PUBLIC_OFFLINE_SYNC`, `GROQ_API_KEY`.
+
+## Stock models and starter reminders
+
+- `packages/core/src/catalog/models.ts` lists popular models and the parts
+  they ship with, for the "Find your model" box on the new rig form. Only
+  add a part the maker's own page names, record that page in `source`, and
+  say which version it describes. Never fill a gap from memory: a missing
+  part is fine, a wrong one is not.
+- `packages/core/src/reminder-presets.ts` holds the one-tap reminders
+  offered for each kind of rig. Keep to three or four per kind.
+- First-run hints (`first-steps.tsx`, `backup-nudge.tsx`) remember being
+  finished or dismissed with `lib/flags.ts`. Show one ask at a time.

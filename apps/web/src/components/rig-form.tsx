@@ -1,10 +1,13 @@
 "use client";
 
 import {
+  findStockModel,
   makeSuggestions,
   searchSuggestions,
   selectProfile,
+  stockModelSuggestions,
   suggestedSpecs,
+  type StockModel,
   type Vehicle,
   type VehicleType,
 } from "@rc-fleets/core";
@@ -22,6 +25,7 @@ import { IconPlus, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type SyntheticEvent } from "react";
+import { track } from "@/lib/analytics";
 import {
   fieldErrorsFrom,
   priceValue,
@@ -33,6 +37,9 @@ import { garageService, useGarage } from "@/lib/use-garage";
 import { vehicleTypeOptions } from "@/lib/vehicle-types";
 import { FormStatus } from "./form-status";
 import { GarageLoading, RigNotFound } from "./garage-states";
+
+/** Popular models whose stock parts can be filled in. Built once. */
+const stockModelList = stockModelSuggestions();
 
 interface SpecRow {
   key: string;
@@ -109,6 +116,34 @@ export function RigFormFields({
   // The chosen type decides which makers are suggested first.
   const [type, setType] = useState<VehicleType>(vehicle?.type ?? "car");
   const makes = useMemo(() => makeSuggestions(type), [type]);
+  // A new rig can start from a known model: its make, model and type are
+  // filled in, and its stock parts are offered to add with it.
+  const [stock, setStock] = useState<StockModel | null>(null);
+  const [stockSlots, setStockSlots] = useState<ReadonlySet<string>>(new Set());
+  const [name, setName] = useState(vehicle?.name ?? "");
+  // The make and model boxes are filled by picking a model. The key makes
+  // them start again from the new values; typing in them is left alone.
+  const [filled, setFilled] = useState({
+    key: 0,
+    make: vehicle?.make ?? "",
+    model: vehicle?.model ?? "",
+  });
+
+  function handleModelText(text: string) {
+    const found = findStockModel(text);
+    if (found === stock) return;
+    setStock(found);
+    if (!found) return;
+    setType(found.type);
+    setStockSlots(new Set(found.parts.map((part) => part.slot)));
+    setFilled((current) => ({
+      key: current.key + 1,
+      make: found.make,
+      model: found.model,
+    }));
+    setName((current) => (current.trim() ? current : found.model));
+    track("Stock Model Picked", { model: `${found.make} ${found.model}` });
+  }
   const suggestions = suggestedSpecs(
     type,
     rows.map((row) => row.name),
@@ -159,6 +194,17 @@ export function RigFormFields({
             ownerId,
             ...fields,
           });
+      if (!vehicle && stock) {
+        // The rig is saved. A part that fails to add is not worth losing
+        // the rig over: it can be added from the rig's page.
+        const parts = stock.parts.filter((part) => stockSlots.has(part.slot));
+        for (const part of parts) {
+          await garageService()
+            .installPart({ vehicleId: saved.id, ...part })
+            .catch(() => undefined);
+        }
+        track("Stock Parts Added", { parts: parts.length });
+      }
       if (onSaved) onSaved(saved);
       else router.push(`/garage/${saved.id}`);
     } catch (error) {
@@ -179,13 +225,26 @@ export function RigFormFields({
       noValidate
       className="flex flex-col gap-6"
     >
+      {vehicle ? null : (
+        <ComboboxField
+          label="Find your model (optional)"
+          hint="Pick a popular model to fill in its make, type and stock parts. Not listed? Skip this and fill in the rest."
+          maxLength={80}
+          suggestions={stockModelList}
+          search={searchSuggestions}
+          onValueChange={handleModelText}
+        />
+      )}
       <TextField
         label="Name"
         name="name"
         autoComplete="off"
         required
         maxLength={80}
-        defaultValue={vehicle?.name}
+        value={name}
+        onChange={(event) => {
+          setName(event.target.value);
+        }}
         error={errors.name}
       />
       <SelectField
@@ -201,23 +260,69 @@ export function RigFormFields({
       />
       <div className="grid gap-6 sm:grid-cols-2">
         <ComboboxField
+          key={`make-${String(filled.key)}`}
           label="Make (optional)"
           name="make"
           maxLength={80}
           suggestions={makes}
           search={searchSuggestions}
-          defaultValue={vehicle?.make ?? ""}
+          defaultValue={filled.make}
           error={errors.make}
         />
         <TextField
+          key={`model-${String(filled.key)}`}
           label="Model (optional)"
           name="model"
           autoComplete="off"
           maxLength={80}
-          defaultValue={vehicle?.model ?? ""}
+          defaultValue={filled.model}
           error={errors.model}
         />
       </div>
+      {stock ? (
+        <fieldset className="flex min-w-0 flex-col gap-1 rounded-control bg-surface-raised/60 p-4">
+          <legend className="float-left mb-1 w-full text-sm font-semibold">
+            Stock parts to add with it
+          </legend>
+          <p className="text-sm text-fg-muted">
+            What {stock.make} lists for {stock.version}. Untick anything your
+            rig does not have. You can change parts later.
+          </p>
+          <ul className="flex flex-col">
+            {stock.parts.map((part) => (
+              <li key={part.slot}>
+                <label className="flex min-h-11 items-center gap-3 text-[0.9375rem]">
+                  <input
+                    type="checkbox"
+                    className="size-5 shrink-0 accent-(--color-secondary)"
+                    checked={stockSlots.has(part.slot)}
+                    onChange={(event) => {
+                      setStockSlots((current) => {
+                        const next = new Set(current);
+                        if (event.target.checked) next.add(part.slot);
+                        else next.delete(part.slot);
+                        return next;
+                      });
+                    }}
+                  />
+                  <span>
+                    <span className="text-fg-muted">
+                      {part.slot === "esc"
+                        ? "ESC"
+                        : part.slot.charAt(0).toUpperCase() +
+                          part.slot.slice(1)}
+                      :
+                    </span>{" "}
+                    <span className="font-semibold">
+                      {part.brand} {part.name}
+                    </span>
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      ) : null}
       <div className="grid gap-6 sm:grid-cols-2">
         <TextField
           label="Purchase date (optional)"

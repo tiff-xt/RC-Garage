@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Dialog } from "@rc-fleets/ui";
+import { Button, buttonStyles, Dialog } from "@rc-fleets/ui";
 import { IconMessages, IconPlus, IconSend2 } from "@tabler/icons-react";
 import Link from "next/link";
 import {
@@ -11,6 +11,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { track } from "@/lib/analytics";
+import { ChatDemo } from "./chat-demo";
 import { ChatPanel } from "./chat-panel";
 
 /** The plus button: the by-hand way to do what the chat does. */
@@ -188,8 +189,10 @@ export function ChatDock({
 
 /**
  * What guests see where the chat dock would be: the same bar, with the
- * by-hand button working and the chat box leading to a free account. A
- * guest's garage never leaves their browser, so the assistant cannot see it.
+ * by-hand button working. A guest's garage never leaves their browser, so
+ * the assistant cannot see it. Instead of a bare sign-up link, the chat box
+ * opens a scripted example, so a guest can see what the assistant does
+ * before deciding. The example is a recording and costs nothing to show.
  */
 export function ChatDockTeaser({
   byHand,
@@ -199,6 +202,8 @@ export function ChatDockTeaser({
   /** What an account's chat would do here, such as "to log by chat". */
   invite: string;
 }) {
+  const [previewing, setPreviewing] = useState(false);
+
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-3 sm:bottom-6 sm:px-6 lg:left-(--sidebar-w)">
       <div className="glass pointer-events-auto mx-auto flex w-full max-w-2xl items-center gap-1 rounded-full border border-control p-1.5 shadow-card">
@@ -214,21 +219,59 @@ export function ChatDockTeaser({
         ) : (
           <span aria-hidden className="w-2 shrink-0" />
         )}
-        <Link
-          href="/signup"
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-2 text-[0.9375rem] text-fg-muted hover:text-fg"
+        <button
+          type="button"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-2 text-left text-[0.9375rem] text-fg-muted hover:text-fg"
           onClick={() => {
-            track("Chat Teaser Clicked");
+            setPreviewing(true);
+            track("Chat Preview Opened");
           }}
         >
           <IconMessages aria-hidden className="size-5 shrink-0" />
           <span className="min-w-0">
             <span className="font-semibold text-secondary underline underline-offset-2">
-              Create a free account
-            </span>{" "}
-            {invite}
+              See what the assistant does
+            </span>
+            <span className="max-sm:hidden">
+              . Free with an account, {invite}.
+            </span>
           </span>
-        </Link>
+        </button>
+      </div>
+      <div className="pointer-events-auto">
+        <Dialog
+          open={previewing}
+          onClose={() => {
+            setPreviewing(false);
+          }}
+          title="Chat with your garage"
+        >
+          <p className="text-fg-muted">
+            With a free account you can type what you did and ask about your own
+            rigs. This is an example with a made-up garage. Tap a line to try
+            it.
+          </p>
+          <ChatDemo />
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/signup"
+              className={buttonStyles()}
+              onClick={() => {
+                track("Chat Teaser Clicked");
+              }}
+            >
+              Create a free account
+            </Link>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setPreviewing(false);
+              }}
+            >
+              Keep going as a guest
+            </Button>
+          </div>
+        </Dialog>
       </div>
     </div>
   );

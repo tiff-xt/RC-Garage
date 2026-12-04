@@ -2,9 +2,11 @@
 
 import {
   countPacks,
+  firstSteps,
   isRetired,
   partLabel,
   selectBatteries,
+  selectGarageRows,
   selectProfile,
   type Component,
   type Item,
@@ -49,6 +51,7 @@ import { ShareRig } from "./share-rig";
 import { KeepReplacedCheckbox } from "./keep-checkbox";
 import { SpareRow } from "./spares";
 import { AddEntryForm, InstallPartForm, LogRunForm } from "./rig-forms";
+import { FirstSteps } from "./first-steps";
 import { RigReminders } from "./rig-reminders";
 import { RigSetups } from "./rig-setups";
 import { RigTodos } from "./rig-todos";
@@ -178,6 +181,22 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
   const specs = Object.entries(vehicle.specs);
   const makeModel = [vehicle.make, vehicle.model].filter(Boolean).join(" ");
   const latest = history[0];
+  // The first-steps list is for someone new. If the other rigs in the
+  // garage already have a part, a run and a reminder between them, there
+  // is nothing left to teach.
+  const others = selectGarageRows(garage.data, garage.ownerId).filter(
+    (row) => row.vehicle.id !== vehicle.id,
+  );
+  const veteran =
+    others.some((row) => row.partCount > 0) &&
+    others.some((row) => row.packs > 0) &&
+    others.some((row) => row.vehicle.reminders.length > 0);
+  const steps = firstSteps({
+    vehicle,
+    partCount: components.length,
+    packs: countPacks(history),
+  });
+
   const lastRun = history.find((entry) => entry.type === "run");
   // With the assistant on, a chat dock sits along the bottom of the page.
   // It needs an account, because a guest's garage never leaves the browser.
@@ -399,6 +418,21 @@ export function RigScreen({ vehicleId, assistantEnabled }: RigScreenProps) {
           </dl>
         </div>
       </div>
+
+      {vehicle.soldOn || veteran ? null : (
+        <FirstSteps
+          steps={steps}
+          onStep={(id) => {
+            if (id === "part") setLogging("install");
+            else if (id === "run") setLogging("run");
+            else {
+              const card = document.getElementById("rig-reminders");
+              card?.scrollIntoView({ block: "center" });
+              card?.querySelector("button")?.focus({ preventScroll: true });
+            }
+          }}
+        />
+      )}
 
       {/*
         Ordered by how often each part is needed at the bench: what is due
