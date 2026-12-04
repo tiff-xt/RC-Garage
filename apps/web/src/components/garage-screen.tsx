@@ -25,6 +25,7 @@ import {
 } from "@rc-fleets/ui";
 import {
   IconFileImport,
+  IconMessage,
   IconListCheck,
   IconTrash,
   IconStar,
@@ -42,6 +43,7 @@ import {
 } from "react";
 import { track } from "@/lib/analytics";
 import { compactControl } from "@/lib/compact-control";
+import { focusDock } from "@/lib/dock";
 import { useFlag } from "@/lib/flags";
 import { deletePhotoFilesForVehicle } from "@/lib/photos";
 import { useAttention } from "@/lib/use-attention";
@@ -57,7 +59,11 @@ import { LogRunForm } from "./rig-forms";
 import { ChatDock, ChatDockTeaser } from "./chat-dock";
 import { VehicleCard } from "./vehicle-card";
 
-/** First-run view: explains the payoff and offers the ways to start. */
+/**
+ * First-run view: one line on the payoff, then the three ways to start as
+ * equal choices. Typing to the assistant happens in the chat bar at the
+ * bottom, as on every page, so this points there rather than adding a box.
+ */
 function EmptyGarage({
   onAdd,
   canChat,
@@ -70,55 +76,67 @@ function EmptyGarage({
   canImport: boolean;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-card border border-border bg-surface shadow-card">
+    <section
+      aria-labelledby="empty-garage-title"
+      className="relative overflow-hidden rounded-card border border-border bg-surface shadow-card"
+    >
       <div aria-hidden className="hazard h-2" />
       <LogoMark
         aria-hidden
-        className="pointer-events-none absolute -right-10 -bottom-12 h-64 w-80 opacity-[0.07] grayscale"
+        className="pointer-events-none absolute -right-6 -bottom-8 hidden h-40 w-50 opacity-[0.07] grayscale sm:block"
       />
-      <div className="relative flex flex-col items-start gap-5 p-8 sm:p-12">
-        <h2 className="font-display text-5xl leading-none font-bold tracking-wide uppercase italic sm:text-6xl">
-          Park your first rig
-        </h2>
-        <p className="max-w-prose text-lg text-fg-muted">
-          Add a rig, then log what you change on it. Next season, when you
-          wonder which ESC is in which truck or when you last rebuilt the diffs,
-          the answer is here with a date on it.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Button size="lg" onClick={onAdd}>
+      <div className="relative flex flex-col items-start gap-4 p-6 sm:p-8">
+        <div className="flex flex-col gap-2">
+          <h2
+            id="empty-garage-title"
+            className="font-display text-3xl leading-none font-bold tracking-wide uppercase italic"
+          >
+            Park your first rig
+          </h2>
+          <p className="max-w-prose text-fg-muted">
+            Log what you change on each rig, and next season the answer&rsquo;s
+            here with a date on it.
+          </p>
+        </div>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
+          <Button onClick={onAdd}>
             <IconPlus aria-hidden className="size-5" />
-            Add your first rig
+            Add a rig
           </Button>
           {canImport ? (
             <Link
               href="/garage/import"
-              className={buttonStyles({ variant: "secondary", size: "lg" })}
+              className={buttonStyles({ variant: "secondary" })}
               onClick={() => {
                 track("Import Opened", { from: "empty garage" });
               }}
             >
               <IconFileImport aria-hidden className="size-5" />
-              Paste a list you already keep
+              Paste a list
             </Link>
           ) : null}
+          {canChat ? (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                track("Chat Focused", { from: "empty garage" });
+                focusDock();
+              }}
+            >
+              <IconMessage aria-hidden className="size-5" />
+              Tell the assistant
+            </Button>
+          ) : null}
         </div>
-        <p className="max-w-prose text-fg-muted">
-          Adding one takes under a minute: pick a popular model and its stock
-          parts are filled in for you.
-          {canImport
-            ? " A spreadsheet or notes, however messy, can be read into rigs in one go."
+        <p className="max-w-prose text-sm text-fg-muted">
+          Pick a popular model and its stock parts fill in for you.
+          {canImport ? " A list can be as messy as your notes." : ""}
+          {canChat
+            ? " Or name your whole fleet in the bar below and the assistant adds it."
             : ""}
         </p>
-        {canChat ? (
-          <p className="max-w-prose text-fg-muted">
-            Got a whole fleet? Tell the assistant in the bar below what you own,
-            such as &ldquo;a Traxxas Slash 4x4, an Arrma Kraton 6S and a 5 inch
-            FPV quad&rdquo;, and it will add them all at once.
-          </p>
-        ) : null}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -608,7 +626,10 @@ export function GarageScreen({
           }
           starters={
             rows.length === 0
-              ? ["Help me add my rigs"]
+              ? [
+                  "I have a Traxxas Slash 4x4 and an Arrma Kraton 6S",
+                  "Help me add my rigs",
+                ]
               : [
                   "What maintenance is due?",
                   "Which battery has the most cycles?",
