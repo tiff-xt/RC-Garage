@@ -157,8 +157,8 @@ parts bin. Errors say what went wrong and how to fix it.
 
 ## Stock models and starter reminders
 
-- `packages/core/src/catalog/models.ts` lists popular models and the parts
-  they ship with, for the "Find your model" box on the new rig form. Only
+- `packages/core/src/catalog/stock-models.json` lists popular models and
+  the parts they ship with (`models.ts` beside it reads the file), for the "Find your model" box on the new rig form. Only
   add a part the maker's own page names, record that page in `source`, and
   say which version it describes. Never fill a gap from memory: a missing
   part is fine, a wrong one is not. Traxxas pages are at traxxas.com and
@@ -168,3 +168,7 @@ parts bin. Errors say what went wrong and how to fix it.
   offered for each kind of rig. Keep to three or four per kind.
 - First-run hints (`first-steps.tsx`, `backup-nudge.tsx`) remember being
   finished or dismissed with `lib/flags.ts`. Show one ask at a time.
+- `scripts/check-stock-models.mjs` re-reads every model's source page and
+  the makers' listing pages. The "Stock models check" workflow runs it on
+  the 2nd of each month and opens an issue if a part has gone from a page
+  or a new model is on sale. It never edits the list.
