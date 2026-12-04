@@ -3,7 +3,10 @@
 import {
   filterGarageRows,
   isFiltering,
+  garageSorts,
   selectGarageRows,
+  sortGarageRows,
+  type GarageSort,
   type RigStatusFilter,
   type VehicleType,
 } from "@rc-fleets/core";
@@ -16,18 +19,29 @@ import {
   FilterSelect,
   LogoMark,
   SectionHeading,
+  toast,
 } from "@rc-fleets/ui";
 import {
   IconFileImport,
+  IconListCheck,
+  IconTrash,
   IconStar,
   IconStarFilled,
   IconPlus,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useDeferredValue, useId, useMemo, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useId,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { track } from "@/lib/analytics";
 import { compactControl } from "@/lib/compact-control";
+import { deletePhotoFilesForVehicle } from "@/lib/photos";
 import { addSampleRig } from "@/lib/sample";
 import { useAttention } from "@/lib/use-attention";
 import { useCovers } from "@/lib/use-covers";
@@ -137,6 +151,45 @@ const PAGE_SIZE = 60;
 
 const gridClass = "grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
+const sortLabels: Record<GarageSort, string> = {
+  name: "Sort: name",
+  lastRun: "Sort: last run",
+  packs: "Sort: most packs",
+  due: "Sort: jobs due",
+  changed: "Sort: last change",
+  added: "Sort: newest",
+};
+const sortOptions = garageSorts.map((value) => ({
+  value,
+  label: sortLabels[value],
+}));
+
+// The chosen order is remembered in this browser.
+const SORT_KEY = "rc-fleets:garage-sort";
+const sortListeners = new Set<() => void>();
+function readSort(): GarageSort {
+  try {
+    const saved = localStorage.getItem(SORT_KEY);
+    return garageSorts.find((sort) => sort === saved) ?? "name";
+  } catch {
+    return "name";
+  }
+}
+function subscribeSort(listener: () => void) {
+  sortListeners.add(listener);
+  return () => {
+    sortListeners.delete(listener);
+  };
+}
+function saveSort(sort: GarageSort) {
+  try {
+    localStorage.setItem(SORT_KEY, sort);
+  } catch {
+    // The order still holds for this visit only if it could be saved.
+  }
+  for (const listener of sortListeners) listener();
+}
+
 export function GarageScreen({
   assistantEnabled,
 }: {
@@ -152,6 +205,23 @@ export function GarageScreen({
   const [status, setStatus] = useState<RigStatusFilter>("all");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [shown, setShown] = useState(PAGE_SIZE);
+  const sort = useSyncExternalStore<GarageSort>(
+    subscribeSort,
+    readSort,
+    () => "name",
+  );
+  // Picking rigs for a bulk action. Null when not picking.
+  const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const togglePicked = useCallback((vehicleId: string) => {
+    setPicked((current) => {
+      if (!current) return current;
+      const next = new Set(current);
+      if (!next.delete(vehicleId)) next.add(vehicleId);
+      return next;
+    });
+  }, []);
   // Typing stays instant: the box updates at once and the list catches up
   // a moment later if the browser is busy.
   const deferredQuery = useDeferredValue(query);
@@ -175,7 +245,11 @@ export function GarageScreen({
     () => ({ query: deferredQuery, type, status, favoritesOnly }),
     [deferredQuery, type, status, favoritesOnly],
   );
-  const visible = useMemo(() => filterGarageRows(rows, filter), [rows, filter]);
+  // Filter first, then order, so favourites lead whatever is left.
+  const visible = useMemo(
+    () => sortGarageRows(filterGarageRows(rows, filter), sort),
+    [rows, filter, sort],
+  );
 
   if (!garage) return <GarageLoading />;
 
@@ -203,9 +277,49 @@ export function GarageScreen({
     { value: "all", label: "All types" },
     ...vehicleTypeOptions.filter((option) => typesHere.has(option.value)),
   ];
-  // Filters earn their place once there is something to sort through.
-  const showFilters = rows.length > 3 || soldCount > 0;
+  // Filters, sorting and picking earn their place from the second rig on.
+  const showFilters = rows.length > 1 || soldCount > 0;
   const favoriteCount = rows.filter((row) => row.favorite).length;
+
+  const pickedRows = picked
+    ? rows.filter((row) => picked.has(row.vehicle.id))
+    : [];
+  const pickedEntries = picked
+    ? garage.data.events.filter((event) => picked.has(event.vehicleId)).length
+    : 0;
+  const allShownPicked =
+    picked !== null &&
+    visible.length > 0 &&
+    visible.every((row) => picked.has(row.vehicle.id));
+
+  async function handleDeletePicked() {
+    if (pickedRows.length === 0 || deleting) return;
+    setDeleting(true);
+    let done = 0;
+    for (const row of pickedRows) {
+      try {
+        // Stored photo files are not covered by the database delete, so
+        // clear them first. Guests have none.
+        if (garage?.mode === "account") {
+          await deletePhotoFilesForVehicle(row.vehicle.id);
+        }
+        await garageService().deleteVehicle(row.vehicle.id);
+        done += 1;
+      } catch {
+        // Carry on with the rest and report the count.
+      }
+    }
+    setDeleting(false);
+    setConfirmingDelete(false);
+    setPicked(null);
+    track("Rigs Deleted Together", { rigs: done });
+    const missed = pickedRows.length - done;
+    toast(
+      `${done === 1 ? "Deleted 1 rig." : `Deleted ${String(done)} rigs.`}${
+        missed > 0 ? ` ${String(missed)} could not be deleted. Try again.` : ""
+      }`,
+    );
+  }
 
   function clearFilters() {
     setShown(PAGE_SIZE);
@@ -333,6 +447,32 @@ export function GarageScreen({
                   Favorites
                 </Button>
               ) : null}
+              <FilterSelect
+                label="Sort rigs"
+                name="sort"
+                options={sortOptions}
+                value={sort}
+                onChange={(event) => {
+                  const next = garageSorts.find(
+                    (option) => option === event.target.value,
+                  );
+                  if (!next) return;
+                  saveSort(next);
+                  track("Garage Sorted", { by: next });
+                }}
+              />
+              <Button
+                size="sm"
+                variant="secondary"
+                aria-pressed={picked !== null}
+                className={cn("min-h-9", picked && "border border-line")}
+                onClick={() => {
+                  setPicked((current) => (current ? null : new Set()));
+                }}
+              >
+                <IconListCheck aria-hidden className="size-4" />
+                {picked ? "Done" : "Select"}
+              </Button>
             </search>
           ) : null}
           <p role="status" className="sr-only">
@@ -355,6 +495,14 @@ export function GarageScreen({
                   <VehicleCard
                     row={row}
                     coverUrl={covers.get(row.vehicle.id)}
+                    selection={
+                      picked
+                        ? {
+                            selected: picked.has(row.vehicle.id),
+                            onToggle: togglePicked,
+                          }
+                        : undefined
+                    }
                   />
                 </li>
               ))}
@@ -378,6 +526,14 @@ export function GarageScreen({
                     <VehicleCard
                       row={row}
                       coverUrl={covers.get(row.vehicle.id)}
+                      selection={
+                        picked
+                          ? {
+                              selected: picked.has(row.vehicle.id),
+                              onToggle: togglePicked,
+                            }
+                          : undefined
+                      }
                     />
                   </li>
                 ))}
@@ -399,7 +555,52 @@ export function GarageScreen({
         </>
       )}
 
-      {hasDock ? (
+      {picked ? (
+        <div className="glass fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-border px-4 py-3 sm:bottom-0 lg:left-(--sidebar-w)">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2">
+            <p role="status" className="mr-1 text-sm font-semibold">
+              {picked.size === 1
+                ? "1 rig selected"
+                : `${String(picked.size)} rigs selected`}
+            </p>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setPicked(
+                  allShownPicked
+                    ? new Set()
+                    : new Set(visible.map((row) => row.vehicle.id)),
+                );
+              }}
+            >
+              {allShownPicked
+                ? "Select none"
+                : `Select all ${String(visible.length)} shown`}
+            </Button>
+            <Button
+              size="sm"
+              variant="danger"
+              aria-disabled={picked.size === 0}
+              onClick={() => {
+                if (picked.size > 0) setConfirmingDelete(true);
+              }}
+            >
+              <IconTrash aria-hidden className="size-4" />
+              Delete
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setPicked(null);
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
+      ) : hasDock ? (
         <ChatDock
           byHand={addByHand}
           placeholder={
@@ -419,6 +620,63 @@ export function GarageScreen({
         <ChatDockTeaser byHand={addByHand} invite="to add rigs by chat" />
       ) : null}
 
+      <Dialog
+        open={confirmingDelete}
+        onClose={() => {
+          if (!deleting) setConfirmingDelete(false);
+        }}
+        title={
+          pickedRows.length === 1
+            ? `Delete ${pickedRows[0]?.vehicle.name ?? "this rig"}?`
+            : `Delete ${String(pickedRows.length)} rigs?`
+        }
+      >
+        {pickedRows.length > 1 ? (
+          <p className="font-semibold break-words">
+            {pickedRows
+              .slice(0, 6)
+              .map((row) => row.vehicle.name)
+              .join(", ")}
+            {pickedRows.length > 6
+              ? ` and ${String(pickedRows.length - 6)} more`
+              : ""}
+          </p>
+        ) : null}
+        <p>
+          This permanently deletes{" "}
+          {pickedRows.length === 1 ? "the rig" : "these rigs"}, with{" "}
+          {pickedRows.length === 1 ? "its" : "their"} parts, photos and{" "}
+          {pickedEntries === 1
+            ? "1 history entry"
+            : `${String(pickedEntries)} history entries`}
+          . This cannot be undone.
+        </p>
+        <p className="text-fg-muted">
+          To keep a copy first, download a backup from Settings.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="danger"
+            aria-disabled={deleting}
+            onClick={() => void handleDeletePicked()}
+          >
+            {deleting
+              ? "Deleting…"
+              : pickedRows.length === 1
+                ? "Delete rig"
+                : `Delete ${String(pickedRows.length)} rigs`}
+          </Button>
+          <Button
+            variant="ghost"
+            aria-disabled={deleting}
+            onClick={() => {
+              if (!deleting) setConfirmingDelete(false);
+            }}
+          >
+            Keep {pickedRows.length === 1 ? "it" : "them"}
+          </Button>
+        </div>
+      </Dialog>
       <Dialog
         open={adding}
         onClose={() => {

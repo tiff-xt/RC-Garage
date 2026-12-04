@@ -3,6 +3,7 @@ import {
   filterGarageRows,
   isFiltering,
   selectGarageRows,
+  sortGarageRows,
 } from "./garage-index";
 import { MemoryGarageRepository } from "./memory-repository";
 import type { GarageData, Vehicle, VehicleEvent } from "./schemas";
@@ -235,5 +236,42 @@ describe("favourites", () => {
     expect(
       selectGarageRows(await service.exportGarage("o"), "o")[0]?.vehicle.name,
     ).toBe("Apex");
+  });
+});
+
+describe("sorting the garage", () => {
+  const data: GarageData = {
+    vehicles: [
+      rig("Alpha", { createdAt: at(1) }),
+      rig("Bravo", { createdAt: at(5), favorite: true }),
+      rig("Charlie", { createdAt: at(3) }),
+      rig("Delta", { createdAt: at(9), soldOn: "2026-01-20" }),
+    ],
+    components: [],
+    events: [
+      { ...entry("e1", "Alpha", 2), type: "run", after: "2" },
+      { ...entry("e2", "Charlie", 8), type: "run", after: "5" },
+      entry("e3", "Alpha", 10),
+    ],
+    items: [],
+    gearEvents: [],
+  };
+  const rows = selectGarageRows(data, "owner");
+  const names = (by?: Parameters<typeof sortGarageRows>[1]) =>
+    sortGarageRows(rows, by).map((row) => row.vehicle.name);
+
+  it("keeps favourites first and sold rigs last in every order", () => {
+    expect(names("name")).toEqual(["Bravo", "Alpha", "Charlie", "Delta"]);
+    expect(names("lastRun")).toEqual(["Bravo", "Charlie", "Alpha", "Delta"]);
+    expect(names("packs")).toEqual(["Bravo", "Charlie", "Alpha", "Delta"]);
+    expect(names("changed")).toEqual(["Bravo", "Alpha", "Charlie", "Delta"]);
+    expect(names("added")).toEqual(["Bravo", "Charlie", "Alpha", "Delta"]);
+  });
+
+  it("still leads with favourites once a filter has narrowed the list", () => {
+    const some = filterGarageRows(rows, { query: "a" });
+    expect(sortGarageRows(some, "packs").map((r) => r.vehicle.name)[0]).toBe(
+      "Bravo",
+    );
   });
 });
