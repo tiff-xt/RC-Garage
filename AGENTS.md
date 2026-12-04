@@ -141,6 +141,9 @@ parts bin. Errors say what went wrong and how to fix it.
   and never get a `NEXT_PUBLIC_` name. The Supabase publishable key is the
   only key that belongs in client code.
 - Users' own AI keys are never stored in the database.
+- New tables need row-level security and only the grants they need. Counts
+  that enforce a limit go in tables that can only be added to. See
+  `docs/SECURITY.md`.
 
 ## Shipping
 
