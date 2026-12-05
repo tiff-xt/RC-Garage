@@ -4,7 +4,8 @@ import { getSupabase } from "./supabase";
 /*
  * Feedback from the people using the app. Anyone can send it, signed in or
  * not. It lands in the `feedback` table, which nobody can read through the
- * app: it is read in the Supabase dashboard.
+ * app: it is read in the Supabase dashboard, and each one is emailed to the
+ * owner (see `feedback-email.ts`).
  */
 
 export const feedbackKinds = [
@@ -23,20 +24,36 @@ export type FeedbackInput = z.infer<typeof feedbackSchema>;
 
 export const feedbackAvailable = () => getSupabase() !== null;
 
-/** Sends feedback, with the kind of page it was sent from. */
+/**
+ * Sends feedback, with the kind of page it was sent from. The server saves
+ * it as the sender and emails the owner about it.
+ */
 export async function sendFeedback(
   input: FeedbackInput,
   page: string,
 ): Promise<void> {
   const supabase = getSupabase();
   if (!supabase) throw new Error("Feedback is not set up.");
-  const { error } = await supabase.from("feedback").insert({
-    kind: input.kind,
-    message: input.message,
-    email: input.email || null,
-    page,
-    // Helps to reproduce a bug: which browser and screen size.
-    device: `${navigator.userAgent} | ${String(window.innerWidth)}x${String(window.innerHeight)}`,
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  const response = await fetch("/api/feedback", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({
+      ...input,
+      page,
+      // Helps to reproduce a bug: which browser and screen size.
+      device:
+        `${navigator.userAgent} | ${String(window.innerWidth)}x${String(window.innerHeight)}`.slice(
+          0,
+          400,
+        ),
+    }),
   });
-  if (error) throw new Error(`Could not send feedback: ${error.message}`);
+  if (!response.ok) {
+    throw new Error(`Could not send feedback (${String(response.status)}).`);
+  }
 }
