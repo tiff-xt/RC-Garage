@@ -26,6 +26,10 @@ the owner can check in the Supabase and Vercel dashboards.
   search results by the server (web addresses only, at most six), never from
   the model's text, and saved in `messages.sources`.
 - **Guests** keep everything in their own browser. Nothing is sent.
+- **Feedback emails** go through `/api/feedback`, which saves the row as the
+  sender (so the table's rules still apply) and then emails the owner. They
+  stop for the day after 30, counted by `feedback_today()`, because Resend's
+  free daily quota is shared with sign-in and password-reset emails.
 - **Error reports** (Sentry, when `NEXT_PUBLIC_SENTRY_DSN` is set) carry no
   user details, request headers, bodies or variable values, and every
   string in them is redacted for keys, tokens, passwords, emails and share
