@@ -142,8 +142,10 @@ export const VehicleCard = memo(function VehicleCard({
           ) : null}
         </p>
       ) : null}
-      <div className="mt-auto flex items-end gap-3 border-t border-border pt-2">
-        <dl className="flex min-w-0 flex-1 justify-between gap-3 text-sm [&_dd]:font-semibold [&_dd]:tabular-nums [&_dd]:whitespace-nowrap [&_dt]:text-xs [&_dt]:text-fg-muted">
+      {/* On a narrow card the Run button drops below the figures rather
+          than squeezing the date. */}
+      <div className="mt-auto flex flex-wrap items-end gap-x-3 gap-y-2 border-t border-border pt-2">
+        <dl className="flex min-w-[12.5rem] flex-1 justify-between gap-3 text-sm [&_dd]:font-semibold [&_dd]:tabular-nums [&_dd]:whitespace-nowrap [&_dt]:text-xs [&_dt]:text-fg-muted">
           <div>
             <dt>Packs</dt>
             <dd>{row.packs}</dd>
@@ -179,7 +181,7 @@ export const VehicleCard = memo(function VehicleCard({
           <Button
             size="sm"
             variant="secondary"
-            className="relative z-10 shrink-0"
+            className="relative z-10 ml-auto shrink-0"
             aria-label={`Log a run on ${vehicle.name}`}
             onClick={() => {
               onLogRun(vehicle.id);
