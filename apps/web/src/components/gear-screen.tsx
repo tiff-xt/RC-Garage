@@ -39,6 +39,7 @@ import { formatMoney } from "@/lib/money";
 import { garageService, useGarage } from "@/lib/use-garage";
 import { BatteryForm } from "./batteries";
 import { ChatDock, ChatDockTeaser } from "./chat-dock";
+import { EmptyState } from "./empty-state";
 import { GarageLoading } from "./garage-states";
 import { BatteryTable, SpareTable } from "./gear-tables";
 import { FitSpareDialog, SpareForm } from "./spares";
@@ -171,26 +172,6 @@ function Figures({ items }: { items: { label: string; value: string }[] }) {
   );
 }
 
-function EmptyTab({
-  children,
-  addLabel,
-  onAdd,
-}: {
-  children: ReactNode;
-  addLabel: string;
-  onAdd: () => void;
-}) {
-  return (
-    <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-border-strong p-6">
-      <p className="max-w-prose text-fg-muted">{children}</p>
-      <Button onClick={onAdd}>
-        <IconPlus aria-hidden className="size-5" />
-        {addLabel}
-      </Button>
-    </div>
-  );
-}
-
 function BatteriesTab({
   batteries,
   stats,
@@ -228,10 +209,23 @@ function BatteriesTab({
 
   if (batteries.length === 0) {
     return (
-      <EmptyTab addLabel="Add a battery" onAdd={onAdd}>
-        No batteries yet. Add your packs to keep count of their cycles. When you
-        log a run you can tick the packs you used, and each one gains a cycle.
-      </EmptyTab>
+      <EmptyState
+        headingLevel={3}
+        icon={IconBattery3}
+        title="No packs yet"
+        body="Keep count of every pack’s cycles without a notebook."
+        steps={[
+          "Add your packs, with cells and capacity",
+          "When you log a run, tick the packs you used",
+          "Each one gains a cycle and a last-used date",
+        ]}
+        actions={
+          <Button onClick={onAdd}>
+            <IconPlus aria-hidden className="size-5" />
+            Add a battery
+          </Button>
+        }
+      />
     );
   }
 
@@ -354,11 +348,23 @@ function SparesTab({
 
   if (spares.length === 0) {
     return (
-      <EmptyTab addLabel="Add a spare" onAdd={onAdd}>
-        The parts bin is empty. When you take a part off a rig, choose to keep
-        it and it lands here, ready to fit to another rig with its story intact.
-        You can also add spares you bought ahead.
-      </EmptyTab>
+      <EmptyState
+        headingLevel={3}
+        icon={IconPackage}
+        title="The parts bin is empty"
+        body="Spares you bought ahead and parts you took off a rig, each with its story."
+        steps={[
+          "Add a spare, or keep a part when you take it off a rig",
+          "It waits here with its history",
+          "Fit it to another rig when you need it",
+        ]}
+        actions={
+          <Button onClick={onAdd}>
+            <IconPlus aria-hidden className="size-5" />
+            Add a spare
+          </Button>
+        }
+      />
     );
   }
 

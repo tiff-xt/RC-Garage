@@ -14,13 +14,18 @@ import {
 import {
   Button,
   buttonStyles,
-  Card,
   cn,
   PageHeader,
   FilterSelect,
   toast,
 } from "@rc-fleets/ui";
-import { IconDownload } from "@tabler/icons-react";
+import {
+  IconBattery3,
+  IconDownload,
+  IconHistory,
+  IconHome,
+  IconPlus,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { track } from "@/lib/analytics";
@@ -30,6 +35,7 @@ import { downloadFile, historyToCsv } from "@/lib/download";
 import { useGarage } from "@/lib/use-garage";
 import { eventTypeLabels } from "@/lib/vehicle-types";
 import { ChatDock, ChatDockTeaser } from "./chat-dock";
+import { EmptyState } from "./empty-state";
 import { DeleteEntryDialog, EditEntryDialog } from "./entry-dialogs";
 import { GarageLoading } from "./garage-states";
 import { HistoryList, type ListedEntry } from "./history-list";
@@ -79,6 +85,7 @@ export function HistoryScreen({
   const drawn = visible.slice(0, shown);
   const hidden = visible.length - drawn.length;
   const hasDock = Boolean(assistantEnabled) && garage.mode === "account";
+  const hasRigs = garage.data.vehicles.length > 0;
 
   return (
     <div className={cn("flex flex-col gap-5", assistantEnabled && "pb-20")}>
@@ -102,15 +109,46 @@ export function HistoryScreen({
       </PageHeader>
 
       {all.length === 0 ? (
-        <Card className="flex flex-col items-start gap-4 p-8">
-          <p className="max-w-prose text-fg-muted">
-            Nothing logged yet. Add a rig, a battery or a spare part, and every
-            change shows up here with its date.
-          </p>
-          <Link href="/garage" className={buttonStyles()}>
-            Go to the garage
-          </Link>
-        </Card>
+        <EmptyState
+          icon={IconHistory}
+          title="Your logbook starts here"
+          body="Every run, part swap, rebuild and battery change lands here with its date, so next season you can look it up."
+          steps={
+            hasRigs
+              ? [
+                  "Open a rig from the garage",
+                  "Log a run, swap a part or note a fix",
+                  "It shows up here, dated",
+                ]
+              : [
+                  "Add a rig or a battery",
+                  "Log runs, part swaps and fixes as you go",
+                  "Each one shows up here, dated",
+                ]
+          }
+          actions={
+            hasRigs ? (
+              <Link href="/garage" className={buttonStyles()}>
+                <IconHome aria-hidden className="size-5" />
+                Open the garage
+              </Link>
+            ) : (
+              <>
+                <Link href="/garage/new" className={buttonStyles()}>
+                  <IconPlus aria-hidden className="size-5" />
+                  Add a rig
+                </Link>
+                <Link
+                  href="/gear"
+                  className={buttonStyles({ variant: "secondary" })}
+                >
+                  <IconBattery3 aria-hidden className="size-5" />
+                  Add batteries
+                </Link>
+              </>
+            )
+          }
+        />
       ) : (
         <>
           <form

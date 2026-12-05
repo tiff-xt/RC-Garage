@@ -10,9 +10,10 @@ export interface LogoMarkProps extends Omit<
 }
 
 /**
- * The Launch mark: a slanted red tile with a garage roof over a wheel and
- * speed lines. The one mark everywhere, including the site icons in
- * `apps/web/public/icons` and `app/icon.svg`.
+ * The Launch mark: a slanted red tile with a garage roof, speed lines and a
+ * wheel whose hub is a three-blade prop, so it reads as a wheel, a boat or
+ * drone prop, or a rotor. The one mark everywhere, including the site icons
+ * in `apps/web/public/icons` and `app/icon.svg`.
  */
 export function LogoMark({ title, className, ...props }: LogoMarkProps) {
   return (
@@ -33,8 +34,18 @@ export function LogoMark({ title, className, ...props }: LogoMarkProps) {
           className="stroke-ink"
         >
           <polyline points="12,30 32,14 52,30" strokeWidth="6" />
-          <circle cx="38" cy="43" r="9" strokeWidth="6" />
+          <circle cx="38" cy="43" r="10.3" strokeWidth="4.2" />
           <path d="M12 40h10M9 47h13" strokeWidth="4" />
+        </g>
+        <g className="fill-ink">
+          {[0, 120, 240].map((angle) => (
+            <path
+              key={angle}
+              transform={`translate(38 43) rotate(${String(angle)})`}
+              d="M0 0C-3.41-3.78-2.48-7.98 0.8-8.4C4.03-7.14 3.72-2.94 0 0Z"
+            />
+          ))}
+          <circle cx="38" cy="43" r="2.1" />
         </g>
       </g>
     </svg>
