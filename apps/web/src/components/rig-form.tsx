@@ -15,6 +15,7 @@ import {
   ComboboxField,
   Button,
   buttonStyles,
+  cn,
   Card,
   DisplayHeading,
   SelectField,
@@ -91,6 +92,11 @@ export interface RigFormFieldsProps {
   onSaved?: (vehicle: Vehicle) => void;
   /** Called by Cancel. Defaults to a link back to where the form came from. */
   onCancel?: () => void;
+  /**
+   * On its own page: two columns when there is room, and a save bar that
+   * stays in view. In a dialog the form keeps one column.
+   */
+  page?: boolean;
 }
 
 /**
@@ -102,6 +108,7 @@ export function RigFormFields({
   ownerId,
   onSaved,
   onCancel,
+  page = false,
 }: RigFormFieldsProps) {
   const router = useRouter();
   const accountMode = useGarage()?.mode === "account";
@@ -234,264 +241,291 @@ export function RigFormFields({
     <form
       onSubmit={(event) => void handleSubmit(event)}
       noValidate
-      className="flex flex-col gap-6"
+      className={cn("flex flex-col gap-6", page && "@container")}
     >
-      {vehicle ? null : (
-        <ComboboxField
-          label="Find your model (optional)"
-          hint="Pick a popular model to fill in its make, type and stock parts. Not listed? Skip this and fill in the rest."
-          maxLength={80}
-          suggestions={stockModelList}
-          search={searchSuggestions}
-          onValueChange={handleModelText}
-        />
-      )}
-      <TextField
-        label="Name"
-        name="name"
-        autoComplete="off"
-        required
-        maxLength={80}
-        value={name}
-        onChange={(event) => {
-          setName(event.target.value);
-        }}
-        error={errors.name}
-      />
-      <SelectField
-        label="Type"
-        name="type"
-        options={vehicleTypeOptions}
-        value={type}
-        onChange={(event) => {
-          setType(event.target.value as VehicleType);
-        }}
-        required
-        error={errors.type}
-      />
-      <div className="grid gap-6 sm:grid-cols-2">
-        <ComboboxField
-          key={`make-${String(filled.key)}`}
-          label="Make (optional)"
-          name="make"
-          maxLength={80}
-          suggestions={makes}
-          search={searchSuggestions}
-          defaultValue={filled.make}
-          error={errors.make}
-        />
-        <TextField
-          key={`model-${String(filled.key)}`}
-          label="Model (optional)"
-          name="model"
-          autoComplete="off"
-          maxLength={80}
-          defaultValue={filled.model}
-          error={errors.model}
-        />
-      </div>
-      {stock ? (
-        <fieldset className="flex min-w-0 flex-col gap-1 rounded-control bg-surface-raised/60 p-4">
-          <legend className="float-left mb-1 w-full text-sm font-semibold">
-            Stock parts to add with it
-          </legend>
-          <p className="text-sm text-fg-muted">
-            What {stock.make} lists for {stock.version}. Untick anything your
-            rig does not have. You can change parts later.
-          </p>
-          <ul className="flex flex-col">
-            {stock.parts.map((part) => (
-              <li key={part.slot}>
-                <label className="flex min-h-11 items-center gap-3 text-[0.9375rem]">
-                  <input
-                    type="checkbox"
-                    className="size-5 shrink-0 accent-(--color-secondary)"
-                    checked={stockSlots.has(part.slot)}
-                    onChange={(event) => {
-                      setStockSlots((current) => {
-                        const next = new Set(current);
-                        if (event.target.checked) next.add(part.slot);
-                        else next.delete(part.slot);
-                        return next;
-                      });
-                    }}
-                  />
-                  <span>
-                    <span className="text-fg-muted">
-                      {part.slot === "esc"
-                        ? "ESC"
-                        : part.slot.charAt(0).toUpperCase() +
-                          part.slot.slice(1)}
-                      :
-                    </span>{" "}
-                    <span className="font-semibold">
-                      {[part.brand, part.name].filter(Boolean).join(" ")}
-                    </span>
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </fieldset>
-      ) : null}
-      <div className="grid gap-6 sm:grid-cols-2">
-        <TextField
-          label="Purchase date (optional)"
-          name="purchasedOn"
-          type="date"
-          defaultValue={vehicle?.purchasedOn ?? ""}
-          error={errors.purchasedOn}
-        />
-        <TextField
-          label="Sell date (optional)"
-          name="soldOn"
-          type="date"
-          defaultValue={vehicle?.soldOn ?? ""}
-          error={errors.soldOn}
-        />
-        <TextField
-          label="Purchase price (optional)"
-          name="purchasePrice"
-          type="number"
-          inputMode="decimal"
-          min={0}
-          max={1000000}
-          step="0.01"
-          hint="In dollars."
-          defaultValue={vehicle?.purchasePrice ?? ""}
-          error={errors.purchasePrice}
-        />
-        <TextField
-          label="Sale price (optional)"
-          name="soldPrice"
-          type="number"
-          inputMode="decimal"
-          min={0}
-          max={1000000}
-          step="0.01"
-          hint="In dollars, if you sold it."
-          defaultValue={vehicle?.soldPrice ?? ""}
-          error={errors.soldPrice}
-        />
-      </div>
-      <TextAreaField
-        label="Notes (optional)"
-        name="notes"
-        hint="Anything worth remembering about this rig."
-        maxLength={4000}
-        defaultValue={vehicle?.notes ?? ""}
-        error={errors.notes}
-      />
+      {/* On a full page with room, the rig on the left and what it cost and
+          its specs on the right, so the whole form fits without scrolling. */}
+      <div
+        className={cn(
+          "flex flex-col gap-6",
+          page && "@3xl:grid @3xl:grid-cols-2 @3xl:items-start @3xl:gap-x-10",
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-6">
+          {vehicle ? null : (
+            <ComboboxField
+              label="Find your model (optional)"
+              hint="Pick a popular model to fill in its make, type and stock parts. Not listed? Skip this and fill in the rest."
+              maxLength={80}
+              suggestions={stockModelList}
+              search={searchSuggestions}
+              onValueChange={handleModelText}
+            />
+          )}
+          <TextField
+            label="Name"
+            name="name"
+            autoComplete="off"
+            required
+            maxLength={80}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+            }}
+            error={errors.name}
+          />
+          <SelectField
+            label="Type"
+            name="type"
+            options={vehicleTypeOptions}
+            value={type}
+            onChange={(event) => {
+              setType(event.target.value as VehicleType);
+            }}
+            required
+            error={errors.type}
+          />
+          <div className="grid gap-6 sm:grid-cols-2">
+            <ComboboxField
+              key={`make-${String(filled.key)}`}
+              label="Make (optional)"
+              name="make"
+              maxLength={80}
+              suggestions={makes}
+              search={searchSuggestions}
+              defaultValue={filled.make}
+              error={errors.make}
+            />
+            <TextField
+              key={`model-${String(filled.key)}`}
+              label="Model (optional)"
+              name="model"
+              autoComplete="off"
+              maxLength={80}
+              defaultValue={filled.model}
+              error={errors.model}
+            />
+          </div>
+          {stock ? (
+            <fieldset className="flex min-w-0 flex-col gap-1 rounded-control bg-surface-raised/60 p-4">
+              <legend className="float-left mb-1 w-full text-sm font-semibold">
+                Stock parts to add with it
+              </legend>
+              <p className="text-sm text-fg-muted">
+                What {stock.make} lists for {stock.version}. Untick anything
+                your rig does not have. You can change parts later.
+              </p>
+              <ul className="flex flex-col">
+                {stock.parts.map((part) => (
+                  <li key={part.slot}>
+                    <label className="flex min-h-11 items-center gap-3 text-[0.9375rem]">
+                      <input
+                        type="checkbox"
+                        className="size-5 shrink-0 accent-(--color-secondary)"
+                        checked={stockSlots.has(part.slot)}
+                        onChange={(event) => {
+                          setStockSlots((current) => {
+                            const next = new Set(current);
+                            if (event.target.checked) next.add(part.slot);
+                            else next.delete(part.slot);
+                            return next;
+                          });
+                        }}
+                      />
+                      <span>
+                        <span className="text-fg-muted">
+                          {part.slot === "esc"
+                            ? "ESC"
+                            : part.slot.charAt(0).toUpperCase() +
+                              part.slot.slice(1)}
+                          :
+                        </span>{" "}
+                        <span className="font-semibold">
+                          {[part.brand, part.name].filter(Boolean).join(" ")}
+                        </span>
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          ) : null}
+          <TextAreaField
+            label="Notes (optional)"
+            name="notes"
+            hint="Anything worth remembering about this rig."
+            maxLength={4000}
+            defaultValue={vehicle?.notes ?? ""}
+            error={errors.notes}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <div className="grid gap-6 sm:grid-cols-2">
+            <TextField
+              label="Purchase date (optional)"
+              name="purchasedOn"
+              type="date"
+              defaultValue={vehicle?.purchasedOn ?? ""}
+              error={errors.purchasedOn}
+            />
+            <TextField
+              label="Sell date (optional)"
+              name="soldOn"
+              type="date"
+              defaultValue={vehicle?.soldOn ?? ""}
+              error={errors.soldOn}
+            />
+            <TextField
+              label="Purchase price (optional)"
+              name="purchasePrice"
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={1000000}
+              step="0.01"
+              hint="In dollars."
+              defaultValue={vehicle?.purchasePrice ?? ""}
+              error={errors.purchasePrice}
+            />
+            <TextField
+              label="Sale price (optional)"
+              name="soldPrice"
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={1000000}
+              step="0.01"
+              hint="In dollars, if you sold it."
+              defaultValue={vehicle?.soldPrice ?? ""}
+              error={errors.soldPrice}
+            />
+          </div>
 
-      <fieldset className="flex min-w-0 flex-col gap-3">
-        <legend className="text-sm font-semibold">Specs (optional)</legend>
-        <p className="text-sm text-fg-muted">
-          Anything you want at a glance, such as battery, gearing or prop size.
-        </p>
-        {rows.map((row, index) => (
-          <div key={row.key} className="flex items-end gap-2">
-            <TextField
-              label={`Spec ${index + 1} name`}
-              hideLabel
-              placeholder="Name"
-              autoComplete="off"
-              maxLength={60}
-              value={row.name}
-              onChange={(event) => {
-                updateRow(row.key, { name: event.target.value });
-              }}
-              className="min-w-0 flex-1"
-            />
-            <TextField
-              label={`Spec ${index + 1} value`}
-              hideLabel
-              placeholder="Value"
-              autoComplete="off"
-              maxLength={200}
-              value={row.value}
-              onChange={(event) => {
-                updateRow(row.key, { value: event.target.value });
-              }}
-              className="min-w-0 flex-1"
-            />
+          <fieldset className="flex min-w-0 flex-col gap-3">
+            <legend className="text-sm font-semibold">Specs (optional)</legend>
+            <p className="text-sm text-fg-muted">
+              Anything you want at a glance, such as battery, gearing or prop
+              size.
+            </p>
+            {rows.map((row, index) => (
+              <div key={row.key} className="flex items-end gap-2">
+                <TextField
+                  label={`Spec ${index + 1} name`}
+                  hideLabel
+                  placeholder="Name"
+                  autoComplete="off"
+                  maxLength={60}
+                  value={row.name}
+                  onChange={(event) => {
+                    updateRow(row.key, { name: event.target.value });
+                  }}
+                  className="min-w-0 flex-1"
+                />
+                <TextField
+                  label={`Spec ${index + 1} value`}
+                  hideLabel
+                  placeholder="Value"
+                  autoComplete="off"
+                  maxLength={200}
+                  value={row.value}
+                  onChange={(event) => {
+                    updateRow(row.key, { value: event.target.value });
+                  }}
+                  className="min-w-0 flex-1"
+                />
+                <Button
+                  variant="ghost"
+                  className="w-11 shrink-0 px-0"
+                  aria-label={`Remove spec ${row.name.trim() || index + 1}`}
+                  onClick={() => {
+                    setRows((current) =>
+                      current.filter((r) => r.key !== row.key),
+                    );
+                  }}
+                >
+                  <IconTrash aria-hidden className="size-5" />
+                </Button>
+              </div>
+            ))}
+            {suggestions.length > 0 ? (
+              <div className="flex flex-col gap-2">
+                <p className="text-sm text-fg-muted">
+                  Common for this kind of rig. Tap to add, then fill in the
+                  value:
+                </p>
+                <ul className="flex flex-wrap gap-2">
+                  {suggestions.map((name) => (
+                    <li key={name}>
+                      <Button
+                        variant="secondary"
+                        className="rounded-full"
+                        aria-label={`Add spec: ${name}`}
+                        onClick={() => {
+                          setRows((current) => [
+                            ...current,
+                            { key: crypto.randomUUID(), name, value: "" },
+                          ]);
+                        }}
+                      >
+                        <IconPlus aria-hidden className="size-4" />
+                        {name}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {errors.specs ? (
+              <p className="text-sm font-medium text-danger-text">
+                <span className="font-semibold">Error: </span>
+                {errors.specs}
+              </p>
+            ) : null}
             <Button
-              variant="ghost"
-              className="w-11 shrink-0 px-0"
-              aria-label={`Remove spec ${row.name.trim() || index + 1}`}
+              variant="secondary"
+              className="self-start"
               onClick={() => {
-                setRows((current) => current.filter((r) => r.key !== row.key));
+                setRows((current) => [
+                  ...current,
+                  { key: crypto.randomUUID(), name: "", value: "" },
+                ]);
               }}
             >
-              <IconTrash aria-hidden className="size-5" />
+              <IconPlus aria-hidden className="size-5" />
+              Add spec
             </Button>
-          </div>
-        ))}
-        {suggestions.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-sm text-fg-muted">
-              Common for this kind of rig. Tap to add, then fill in the value:
-            </p>
-            <ul className="flex flex-wrap gap-2">
-              {suggestions.map((name) => (
-                <li key={name}>
-                  <Button
-                    variant="secondary"
-                    className="rounded-full"
-                    aria-label={`Add spec: ${name}`}
-                    onClick={() => {
-                      setRows((current) => [
-                        ...current,
-                        { key: crypto.randomUUID(), name, value: "" },
-                      ]);
-                    }}
-                  >
-                    <IconPlus aria-hidden className="size-4" />
-                    {name}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        {errors.specs ? (
-          <p className="text-sm font-medium text-danger-text">
-            <span className="font-semibold">Error: </span>
-            {errors.specs}
-          </p>
-        ) : null}
-        <Button
-          variant="secondary"
-          className="self-start"
-          onClick={() => {
-            setRows((current) => [
-              ...current,
-              { key: crypto.randomUUID(), name: "", value: "" },
-            ]);
-          }}
-        >
-          <IconPlus aria-hidden className="size-5" />
-          Add spec
-        </Button>
-      </fieldset>
-
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" variant="confirm" aria-disabled={isSaving}>
-          {isSaving ? "Saving…" : vehicle ? "Save changes" : "Add rig"}
-        </Button>
-        {onCancel ? (
-          <Button variant="ghost" onClick={onCancel}>
-            Cancel
-          </Button>
-        ) : (
-          <Link
-            href={cancelHref}
-            className={buttonStyles({ variant: "ghost" })}
-          >
-            Cancel
-          </Link>
-        )}
+          </fieldset>
+        </div>
       </div>
-      <FormStatus status={status} />
+
+      {/* On a full page the save bar stays in view while the form scrolls,
+          above the tab bar on phones. */}
+      <div
+        className={cn(
+          "flex flex-col gap-3",
+          page &&
+            "sticky z-10 -mx-4 -mb-4 rounded-b-card border-t border-border bg-surface px-4 py-3 max-sm:bottom-[calc(4rem+env(safe-area-inset-bottom))] sm:-mx-5 sm:-mb-5 sm:bottom-0 sm:px-5",
+        )}
+      >
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" variant="confirm" aria-disabled={isSaving}>
+            {isSaving ? "Saving…" : vehicle ? "Save changes" : "Add rig"}
+          </Button>
+          {onCancel ? (
+            <Button variant="ghost" onClick={onCancel}>
+              Cancel
+            </Button>
+          ) : (
+            <Link
+              href={cancelHref}
+              className={buttonStyles({ variant: "ghost" })}
+            >
+              Cancel
+            </Link>
+          )}
+        </div>
+        <FormStatus status={status} />
+      </div>
     </form>
   );
 }
@@ -507,12 +541,12 @@ export function RigForm({ vehicleId }: { vehicleId?: string }) {
   if (vehicleId && !vehicle) return <RigNotFound />;
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <DisplayHeading>
         {vehicle ? `Edit ${vehicle.name}` : "Add rig"}
       </DisplayHeading>
       <Card>
-        <RigFormFields vehicle={vehicle} ownerId={garage.ownerId} />
+        <RigFormFields vehicle={vehicle} ownerId={garage.ownerId} page />
       </Card>
     </div>
   );
