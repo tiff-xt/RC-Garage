@@ -22,14 +22,18 @@ const links = [
  * dock sits where it would be, and the legal links are in the sidebar, the
  * More menu and Settings instead.
  */
+// The current year. A page built last year can briefly disagree with the
+// browser around New Year, so that one line is allowed to differ.
+const copyrightYear = new Date().getFullYear();
+
 export function SiteFooter() {
   const pathname = usePathname();
   if (isAppRoute(pathname)) return null;
   return (
     <footer className="mt-auto border-t border-border">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-6 sm:px-6">
-        <p className="text-[0.9375rem] text-fg-muted">
-          {brand.name}. {brand.tagline}
+        <p suppressHydrationWarning className="text-[0.9375rem] text-fg-muted">
+          &copy; {copyrightYear} {brand.name}. {brand.tagline}
         </p>
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-2">
